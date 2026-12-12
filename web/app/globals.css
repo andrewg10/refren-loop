@@ -92,9 +92,9 @@ body {
 @keyframes phase-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .phase-in { animation: phase-in 360ms cubic-bezier(.2,.8,.2,1); }
 
-/* Rezultate: pe proiector (>=1366px lățime) textul secundar rămâne la 28px; pe ferestre mici scade proporțional */
-:root { --res-t: 28px; }
-@media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
+/* --t = textul de bază pe proiector: 28px la 1080p (regula lui Mario), dar scade pe ferestre joase/înguste
+   (laptopul lui Andrei, 1728x877: la 28px fix totul părea mărit și etichetele se rupeau pe două rânduri). */
+:root { --t: clamp(15px, min(2.05vw, 2.6vh), 28px); --res-t: var(--t); }
 
 /* KineticCaption: caption TikTok peste video (alb, contur negru) */
 .kc { color: var(--ink); -webkit-text-stroke: 0.09em #000; paint-order: stroke fill; text-shadow: 0 0.06em 0.3em rgb(0 0 0 / .55); }
