@@ -83,3 +83,8 @@ body {
 /* Placeholder „se randează”: pulsație discretă */
 @keyframes breathe { 0%,100% { opacity: .45; } 50% { opacity: .9; } }
 .breathe { animation: breathe 1.8s ease-in-out infinite; }
+
+/* text lung într-un card cu înălțime fixă: ultimul rând se stinge în loc să iasă din card */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
