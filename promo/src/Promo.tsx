@@ -85,7 +85,7 @@ const Placeholder: React.FC<{ label: string }> = ({ label }) => {
   </AbsoluteFill>;
 };
 
-const GRADE = "contrast(1.22) saturate(1.4) brightness(0.93)";
+const GRADE = ""; // natural image (Andrei): no colour grade
 const ShotSeg: React.FC<{ seg: Seg; next?: Transition }> = ({ seg, next }) => {
   const f = useCurrentFrame();
   const d = seg.end - seg.start;
@@ -105,10 +105,8 @@ const ShotSeg: React.FC<{ seg: Seg; next?: Transition }> = ({ seg, next }) => {
     const fAbs = seg.start + f;
     const lastBeat = Math.max(...C.beats.map(T).filter((b) => b <= fAbs));
     scale *= 1 + 0.15 * Math.exp(-(fAbs - lastBeat) / 2.5);
-    if (f < 5) { const k = 5 - f; tx += (random(`sx${fAbs}`) - 0.5) * k * 1.4; rgb = Math.max(rgb, k * 5); }
-    if (seg.start === DROP && f < 8) sat = 1.7;
+    if (f < 5) { const k = 5 - f; tx += (random(`sx${fAbs}`) - 0.5) * k * 1.4; }
   }
-  if (seg.part === "build" && seg.start >= T(B(16)) && f < 3) rgb = Math.max(rgb, 14);
   const shakeY = seg.part === "drop" && f < 5 ? (random(`sy${seg.start}${f}`) - 0.5) * (5 - f) * 1.4 : 0;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -208,7 +206,7 @@ const Hero: React.FC = () => {
       <AbsoluteFill style={{ transform: `scale(${interpolate(f, [0, d], [1.02, 1.2])})`, filter: `${GRADE} blur(${f < 5 ? (1 - f / 5) * 14 : 0}px)` }}>
         <Clip shot={C.hero} dur={d} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: `radial-gradient(circle at ${leakX}% 30%, ${C.colors.orange}cc, transparent 40%), radial-gradient(circle at ${100 - leakX}% 80%, ${C.colors.accent}88, transparent 35%)`, mixBlendMode: "screen", opacity: 0.75 }} />
+      <AbsoluteFill style={{ display: "none", background: `radial-gradient(circle at ${leakX}% 30%, ${C.colors.orange}cc, transparent 40%), radial-gradient(circle at ${100 - leakX}% 80%, ${C.colors.accent}88, transparent 35%)`, mixBlendMode: "screen", opacity: 0.75 }} />
       <AbsoluteFill style={{ padding: 64 * u, justifyContent: "flex-end", paddingBottom: 220 * u, gap: 10 * u }}>
         {C.text.features.map((t, i) => (
           <div key={t} style={{ overflow: "hidden" }}>
@@ -314,7 +312,6 @@ export const Promo: React.FC<{ landscape?: boolean }> = () => {
       ))}
       <Sequence from={HERO[0]} durationInFrames={HERO[1] - HERO[0]}><Hero /></Sequence>
       <Sequence from={PRODUCT[0]} durationInFrames={PRODUCT[1] - PRODUCT[0]}><Product /></Sequence>
-      <Look />
       <BuildText />
       <DropText />
       <Sequence from={END}><EndCard /></Sequence>
