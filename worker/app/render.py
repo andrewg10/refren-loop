@@ -60,21 +60,19 @@ NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
 
 
 def festival_png(caption: str, title: str, artist: str, path: Path):
-    """Small lowercase caption mid-frame + lower-third badge (song/artist, REFREN violet/gold) + AI label."""
+    """Small lowercase caption + gold song tag, text only, in the top quarter + AI label."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     cap = ImageFont.truetype(NEUE, 50, index=10)  # Helvetica Neue Medium
-    y = int(H * 0.40)
+    y = int(H * 0.11)  # top quarter only (Andrei), below the reel app bar
     for ln in _wrap(d, caption, cap, W - 300):
         d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma"); y += 62
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * .8))
     img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img); d = ImageDraw.Draw(img)
+    # song tag: text only, no box (Andrei), gold title under the caption, still inside the top quarter
     b1, b2 = ImageFont.truetype(NEUE, 26, index=1), ImageFont.truetype(NEUE, 40, index=1)
-    bw = min(max(d.textlength(artist.upper(), font=b1), d.textlength(title.upper(), font=b2)) + 70, W - 80)
-    x0, y0 = (W - bw) // 2, int(H * 0.72)
-    d.rounded_rectangle((x0 - 6, y0 - 6, x0 + bw + 6, y0 + 112), 14, outline="#c9a96e", width=4)
-    d.rounded_rectangle((x0, y0, x0 + bw, y0 + 106), 10, fill="#9250e8")
-    d.text((W // 2, y0 + 14), artist.upper(), font=b1, fill="white", anchor="ma")
-    d.text((W // 2, y0 + 50), title.upper(), font=b2, fill="white", anchor="ma")
+    y += 18
+    d.text((W // 2, y), title.upper(), font=b2, fill="#e3c27f", anchor="ma", stroke_width=3, stroke_fill="black")
+    d.text((W // 2, y + 50), artist.upper(), font=b1, fill="white", anchor="ma", stroke_width=3, stroke_fill="black")
     d.text((W // 2, H - 150), AI_LABEL, font=ImageFont.truetype(FONT, 34), fill=(255, 255, 255, 220), anchor="ma",
            stroke_width=3, stroke_fill="black")
     img.save(path)
