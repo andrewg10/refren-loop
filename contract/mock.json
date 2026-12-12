@@ -1,0 +1,21 @@
+{
+  "phase": "voting",
+  "vote_url": "https://example.invalid/vote",
+  "song": {"id": "s1", "title": "Piesa demo", "artist": "Artist Global Records", "duration_s": 187},
+  "hooks": [
+    {"id": "h1", "song_id": "s1", "start_s": 42.0, "end_s": 52.5, "score": 0.91, "reason_ro": "Refren, energie maximă"},
+    {"id": "h2", "song_id": "s1", "start_s": 88.0, "end_s": 98.0, "score": 0.84, "reason_ro": "Drop după pauză"},
+    {"id": "h3", "song_id": "s1", "start_s": 131.0, "end_s": 141.5, "score": 0.77, "reason_ro": "Replică memorabilă"}
+  ],
+  "clips": [
+    {"id": "c1", "hook_id": "h1", "batch": 1, "format": "pov_text", "moment_ro": "POV: ai ajuns la timp la concert", "video_url": "/media/c1.mp4", "status": "ready", "votes": 12},
+    {"id": "c2", "hook_id": "h1", "batch": 1, "format": "lyric_slideshow", "moment_ro": "Versul care ți-a rămas în cap", "video_url": "/media/c2.mp4", "status": "ready", "votes": 7},
+    {"id": "c3", "hook_id": "h2", "batch": 1, "format": "pov_text", "moment_ro": "POV: începe drop-ul", "video_url": "/media/c3.mp4", "status": "ready", "votes": 3},
+    {"id": "c4", "hook_id": "h2", "batch": 1, "format": "lyric_slideshow", "moment_ro": "Când intră basul", "video_url": "/media/c4.mp4", "status": "rendering", "votes": 0},
+    {"id": "c5", "hook_id": "h3", "batch": 1, "format": "pov_text", "moment_ro": "POV: o știi pe de rost", "video_url": "/media/c5.mp4", "status": "queued", "votes": 0},
+    {"id": "c6", "hook_id": "h3", "batch": 1, "format": "lyric_slideshow", "moment_ro": "Refrenul, încă o dată", "video_url": "/media/c6.mp4", "status": "queued", "votes": 0}
+  ],
+  "learnings": [
+    {"batch": 1, "ranked_clip_ids": ["c1", "c2", "c3"], "text_ro": "Publicul preferă POV-ul pe refren; hook-ul 1 bate drop-ul."}
+  ]
+}
