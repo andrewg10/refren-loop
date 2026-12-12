@@ -6,6 +6,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/results";
 import { WallClip } from "@/components/WallClip";
+import { feedOf } from "@/components/FeedChrome";
 import { PhoneSwitch } from "@/lib/phone";
 import { useWallSlots } from "@/lib/wallSlots";
 import { ProgressRing } from "@/components/ProgressRing";
@@ -142,8 +143,8 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
         </div>
       ) : (
         <div className="flex min-w-0 items-stretch gap-[2.5vw]">
-          {shown.map((c) => (
-            <WallClip key={c.id} clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} />
+          {shown.map((c, i) => (
+            <WallClip key={c.id} clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} feed={feedOf(i)} />
           ))}
         </div>
       )}
