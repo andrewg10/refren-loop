@@ -6,3 +6,4 @@ librosa
 scenedetect
 opencv-python-headless
 anthropic
+pillow

@@ -1,8 +1,8 @@
-"""Batch-1 pipeline: hooks -> shots -> moments -> clip rows (queued). Rendering = render.py (task 3)."""
+"""Batch-1 pipeline: hooks -> shots -> moments -> clip rows (queued) -> render.py renders them."""
 import threading, traceback
 from psycopg.types.json import Jsonb
 from scenedetect import detect, ContentDetector
-from . import db, llm
+from . import db, llm, render
 from .hooks import find_hooks
 
 FORMATS = ["pov_text", "lyric_slideshow"]
@@ -55,6 +55,7 @@ def run(song_id: str):
                               (f"{song_id}_b1_{n}", h["id"], f, moments[(i, f)],
                                Jsonb(pick_shots(shots, h["start_s"], h["end_s"]))))
         print(f"[pipeline] {song_id}: {len(hook_rows)} hooks, {len(shots)} shots, {n} clips queued")
+        render.render_queued(song_id)
     except Exception:
         traceback.print_exc()
         db.set_phase("idle")

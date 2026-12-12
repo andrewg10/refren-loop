@@ -3,7 +3,7 @@ Cod scris în timpul evenimentului (12-13 Dec 2026) cu asistență Claude (Anthr
 
 ## Biblioteci
 FastAPI, uvicorn, psycopg (+pool), python-dotenv, librosa (hook finder, semnal audio, fără AI generativ),
-PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Anthropic SDK (texte), Postgres 17, Next.js + Tailwind (web/, Mario).
+PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay, font Arial Bold de sistem macOS), Anthropic SDK (texte), Postgres 17, Next.js + Tailwind (web/, Mario).
 
 ## Ce este generat de AI
 - Textele „moment" în română (pov_text / lyric_slideshow) și propoziția de „learning": generate de Claude via `worker/app/llm.py`,
