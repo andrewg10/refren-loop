@@ -10,20 +10,13 @@ import { useDemoPhase } from "@/lib/useDemoPhase";
 type Decision = "like" | "skip";
 const STORE = "refren_decisions";
 const RUN_STORE = "refren_run_id"; // run_id-ul pentru care sunt valabile deciziile din STORE
-const SWIPE_PX = 110; // cât trebuie tras ca să conteze ca vot
-const EXIT_MS = 260;
 
 export function VoteScreen() {
   const state = useDemoPhase(useRefrenState());
   const [decided, setDecided] = useState<Record<string, Decision>>({});
-  const [drag, setDrag] = useState(0);
-  const [exiting, setExiting] = useState<Decision | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const start = useRef<{ x: number; id: number } | null>(null);
   // 409 de la /api/vote: votul e închis chiar dacă polling-ul încă arată faza veche
   const [closedPhase, setClosedPhase] = useState<Phase | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const rejected = useRef(new Set<string>()); // voturi respinse (409/429): cardul revine în coadă
 
   // Faza s-a schimbat (ex. learning -> batch2 sau un start nou): uităm 409-ul vechi
   useEffect(() => {
@@ -51,7 +44,6 @@ export function VoteScreen() {
     if (localStorage.getItem(RUN_STORE) === runId) return;
     localStorage.setItem(RUN_STORE, runId);
     localStorage.removeItem(STORE);
-    rejected.current.clear();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resetare când worker-ul pornește un run nou
     setDecided({});
     setClosedPhase(null);
@@ -63,44 +55,52 @@ export function VoteScreen() {
   const queue = ready.filter((c) => !decided[c.id]);
   const pending = state.clips.filter((c) => c.batch === batch && (c.status === "queued" || c.status === "rendering")).length;
   const current = queue[0];
-  const next = queue[1];
   const doneCount = ready.length - queue.length;
 
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const lock = useRef(false);
+
+  useEffect(() => {
+    if (!confirm) return;
+    const t = setTimeout(() => setConfirm(null), 1400);
+    return () => clearTimeout(t);
+  }, [confirm]);
+
+  const save = (next: Record<string, Decision>) => { localStorage.setItem(STORE, JSON.stringify(next)); return next; };
+
   const decide = useCallback((d: Decision) => {
-    if (!current || exiting) return;
-    setExiting(d);
+    if (!current || lock.current) return;
+    lock.current = true;
+    setTimeout(() => { lock.current = false; }, 350); // anti dublu-tap
     const id = current.id;
     const phaseNow = state.phase;
-    if (d === "like") {
-      sendVote(id).then((res) => {
-        if (res === "ok" || res === "unknown_clip") return; // 404: clipul nu mai există, nu-l readucem
-        // votul nu s-a numărat: scoatem decizia, ca să nu pară votat
-        rejected.current.add(id);
-        setDecided((prev) => {
-          if (!(id in prev)) return prev;
-          const { [id]: _, ...rest } = prev; // eslint-disable-line @typescript-eslint/no-unused-vars
-          localStorage.setItem(STORE, JSON.stringify(rest));
-          return rest;
-        });
-        if (res === "closed") setClosedPhase(phaseNow);
-        else if (res === "too_fast") setNotice("Prea repede. Mai încearcă peste câteva secunde.");
-        else setNotice("Votul nu a ajuns. Încearcă din nou.");
-      });
-    }
+    setDecided((prev) => save({ ...prev, [id]: d })); // optimist: trecem la clipul următor imediat
+    setConfirm(d === "like" ? "Vot înregistrat: aș posta ✓" : "Ai trecut peste acest clip");
     navigator.vibrate?.(12);
-    setTimeout(() => {
-      if (rejected.current.delete(id)) { setExiting(null); setDrag(0); return; }
+    if (d !== "like") return;
+    sendVote(id).then((res) => {
+      if (res === "ok" || res === "unknown_clip") return; // 404: clipul nu mai există, nu-l readucem
+      // votul nu s-a numărat: scoatem decizia, ca să nu pară votat
+      setConfirm(null);
       setDecided((prev) => {
-        const nextState = { ...prev, [id]: d };
-        localStorage.setItem(STORE, JSON.stringify(nextState));
-        return nextState;
+        if (!(id in prev)) return prev;
+        const { [id]: _, ...rest } = prev; // eslint-disable-line @typescript-eslint/no-unused-vars
+        return save(rest);
       });
-      setExiting(null);
-      setDrag(0);
-    }, EXIT_MS);
-  }, [current, exiting, state.phase]);
+      if (res === "closed") setClosedPhase(phaseNow);
+      else if (res === "too_fast") setNotice("Prea repede. Mai încearcă peste câteva secunde.");
+      else setNotice("Votul nu a ajuns. Încearcă din nou.");
+    });
+  }, [current, state.phase]);
 
-  // Tastatură (pentru test pe laptop și accesibilitate): ← nu, → da
+  // Înapoi: doar la clipul anterior la care ai spus „nu” (un vot „aș posta” trimis nu se mai poate retrage)
+  const prevSkipped = [...ready].reverse().find((c) => decided[c.id] === "skip" && (!current || ready.indexOf(c) < ready.indexOf(current)));
+  const goBack = () => {
+    if (!prevSkipped) return;
+    setDecided((prev) => { const { [prevSkipped.id]: _, ...rest } = prev; return save(rest); }); // eslint-disable-line @typescript-eslint/no-unused-vars
+  };
+
+  // Tastatură (pentru test pe laptop și accesibilitate): ← nu aș posta, → aș posta
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") decide("like");
@@ -110,127 +110,85 @@ export function VoteScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [decide]);
 
-  const onDown = (e: React.PointerEvent) => {
-    if (exiting) return;
-    start.current = { x: e.clientX, id: e.pointerId };
-    setDragging(true);
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (start.current?.id === e.pointerId) setDrag(e.clientX - start.current.x);
-  };
-  const onUp = () => {
-    if (!start.current) return;
-    start.current = null;
-    setDragging(false);
-    if (drag > SWIPE_PX) decide("like");
-    else if (drag < -SWIPE_PX) decide("skip");
-    else setDrag(0);
-  };
-
-  const dx = exiting === "like" ? 520 : exiting === "skip" ? -520 : drag;
-  const likeO = Math.min(Math.max(dx / SWIPE_PX, 0), 1);
-  const skipO = Math.min(Math.max(-dx / SWIPE_PX, 0), 1);
-
   const votingOpen = (state.phase === "voting" || state.phase === "batch2") && state.phase !== closedPhase;
   const closed = closedPhase !== null || state.phase === "learning";
 
   if (isLoading(state)) return <LoadingScreen />;
 
+  const pos = Math.min(doneCount + 1, ready.length);
+
   return (
     <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
-      <header className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · Votează</p>
-          <h1 className="font-display mt-1 truncate text-xl font-bold">{state.song.title}</h1>
-        </div>
-        {votingOpen && ready.length > 0 && (
-          <p className="shrink-0 font-mono text-sm text-dim" aria-live="polite">
-            <span className="text-ink">{Math.min(doneCount + 1, ready.length)}</span> / {ready.length}
-          </p>
+      <header>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · {state.song.title}</p>
+        {votingOpen && ready.length > 0 ? (
+          <>
+            <h1 className="mt-1 text-lg font-semibold leading-snug">Ai posta acest clip pe contul tău?</h1>
+            <div className="mt-3 flex items-center gap-3" aria-live="polite">
+              <p className="shrink-0 text-sm text-dim">Clipul <span className="text-ink">{current ? pos : ready.length}</span> din {ready.length}</p>
+              <div className="flex h-1.5 flex-1 gap-1" aria-hidden>
+                {ready.map((c) => (
+                  <span key={c.id} className={`flex-1 rounded-full ${decided[c.id] ? "bg-gold" : c.id === current?.id ? "bg-ink/60" : "bg-line"}`} />
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <h1 className="mt-1 text-lg font-semibold leading-snug">Votează clipurile</h1>
         )}
       </header>
 
-      {/* Zona cardului: container-query ca să păstrăm 9:16 și pe ecrane scurte */}
-      <section className="relative my-4 min-h-0 flex-1" style={{ containerType: "size" }}>
+      <section className="relative my-3 min-h-0 flex-1" style={{ containerType: "size" }}>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: "min(100cqw, calc(100cqh * 9 / 16))", aspectRatio: "9 / 16" }}>
           {!votingOpen ? (
             closed ? (
-              <Empty title="Votul s-a închis" text="Uită-te pe ecranul mare: AI-ul învață din voturi și pregătește batch 2. Ține pagina deschisă." />
+              <Empty title="Votul s-a închis" text="Mulțumim! Uită-te pe ecranul mare: AI-ul învață din voturi și pregătește batch 2. Ține pagina deschisă." />
             ) : (
               <Empty title="Votul se deschide curând" text="Clipurile se generează acum. Ține pagina deschisă." />
             )
           ) : !current ? (
             <Empty
-              title={ready.length ? "Gata, ai votat tot!" : "Primele clipuri sunt pe drum"}
-              text={pending ? `Încă ${pending} ${pending === 1 ? "clip se randează" : "clipuri se randează"}. Apar aici automat.` : "Uită-te pe ecranul mare: vezi cum câștigă clipurile tale."}
+              title={ready.length ? "Gata, ai votat tot. Mulțumim!" : "Primele clipuri sunt pe drum"}
+              text={pending ? `Încă ${pending} ${pending === 1 ? "clip se randează" : "clipuri se randează"}. Apar aici automat.` : "Uită-te pe ecranul mare: vezi cum câștigă clipurile."}
             />
           ) : (
-            <>
-              {next && (
-                <div className="absolute inset-0 scale-[0.94] opacity-60 transition-transform" style={{ transform: `scale(${0.94 + 0.06 * Math.max(likeO, skipO)})` }} aria-hidden>
-                  <ClipCard key={next.id} clip={next} state={state} active={false} />
-                </div>
-              )}
-              <div
-                key={current.id}
-                className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
-                style={{
-                  transform: `translateX(${dx}px) rotate(${dx / 22}deg)`,
-                  transition: dragging ? "none" : `transform ${EXIT_MS}ms cubic-bezier(.2,.8,.2,1)`,
-                }}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-              >
-                <ClipCard clip={current} state={state} active />
-                {/* „Ștampilele” apar în timp ce tragi: feedback clar înainte să dai drumul */}
-                <Stamp side="left" label="♥ Da" color="var(--gold)" opacity={likeO} />
-                <Stamp side="right" label="✕ Nu" color="var(--dim)" opacity={skipO} />
-              </div>
-            </>
+            <ClipCard key={current.id} clip={current} state={state} active />
+          )}
+          {confirm && (
+            <p className="phase-in pointer-events-none absolute inset-x-4 top-[14%] z-20 rounded-xl bg-bg/90 px-4 py-3 text-center text-sm font-medium text-ink ring-1 ring-gold/60" role="status">{confirm}</p>
           )}
         </div>
       </section>
 
-      <div className="flex items-center justify-center gap-8">
-        <VoteButton kind="skip" disabled={!current || !votingOpen} onClick={() => decide("skip")} />
-        <VoteButton kind="like" disabled={!current || !votingOpen} onClick={() => decide("like")} />
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => decide("skip")}
+          disabled={!current || !votingOpen}
+          className="h-14 rounded-xl border border-line bg-card px-3 text-base font-semibold text-ink transition-transform active:scale-[0.98] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          Nu aș posta
+        </button>
+        <button
+          type="button"
+          onClick={() => decide("like")}
+          disabled={!current || !votingOpen}
+          className="h-14 rounded-xl bg-gold px-3 text-base font-semibold text-bg transition-transform hover:bg-gold-hi active:scale-[0.98] active:bg-gold-hi disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Aș posta
+        </button>
       </div>
-      <p className={`mt-3 text-center text-xs ${notice ? "text-gold" : "text-dim"}`} role="status" aria-live="polite">
-        {notice ?? "Trage cardul sau apasă. ♥ = vot pentru clip."}
-      </p>
+      <div className="mt-2 flex min-h-6 items-center justify-between gap-3 text-xs">
+        <p className={notice ? "text-gold" : "text-dim"} role="status" aria-live="polite">
+          {notice ?? "Un singur vot pe clip. Poți trece mai departe oricând."}
+        </p>
+        {votingOpen && prevSkipped && (
+          <button type="button" onClick={goBack} className="shrink-0 text-dim underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-gold">
+            ← Înapoi la clipul anterior
+          </button>
+        )}
+      </div>
     </main>
-  );
-}
-
-function VoteButton({ kind, disabled, onClick }: { kind: "like" | "skip"; disabled: boolean; onClick: () => void }) {
-  const like = kind === "like";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={like ? "Îmi place, votez clipul" : "Nu, următorul clip"}
-      className={`grid size-[72px] place-items-center rounded-full text-3xl transition-transform active:scale-90 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${
-        like ? "bg-gold text-bg shadow-[0_10px_30px_-8px_var(--gold)] hover:bg-gold-hi active:bg-gold-hi" : "border-2 border-line bg-card text-dim"
-      }`}
-    >
-      <span aria-hidden>{like ? "♥" : "✕"}</span>
-    </button>
-  );
-}
-
-function Stamp({ side, label, color, opacity }: { side: "left" | "right"; label: string; color: string; opacity: number }) {
-  return (
-    <span
-      aria-hidden
-      className={`pointer-events-none absolute top-20 ${side === "left" ? "left-5 -rotate-12" : "right-5 rotate-12"} rounded-lg border-4 px-3 py-1 font-mono text-2xl font-medium uppercase tracking-widest`}
-      style={{ color, borderColor: color, opacity }}
-    >
-      {label}
-    </span>
   );
 }
 
