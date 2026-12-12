@@ -1,9 +1,9 @@
-import os, time
+import hmac, os, time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 import psycopg
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -11,6 +11,15 @@ from . import db, pipeline
 
 MEDIA = Path(os.getenv("MEDIA_DIR", db.ROOT / "worker" / "media"))
 (MEDIA / "clips").mkdir(parents=True, exist_ok=True)
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+
+
+def require_admin(x_admin_token: str = Header("")):
+    # fail closed: no ADMIN_TOKEN in .env => operator endpoints are disabled
+    if not ADMIN_TOKEN or not hmac.compare_digest(x_admin_token, ADMIN_TOKEN):
+        raise HTTPException(401, "admin token lipsă/greșit")
+
+
 PHASES = ("idle", "rendering", "voting", "learning", "batch2")
 
 
@@ -52,6 +61,9 @@ def _limited(voter_id: str) -> bool:
     if len(q) >= RATE_N:
         return True
     q.append(now)
+    if len(_hits) > 5000:  # evict idle voters so rotating fake ids can't grow memory forever
+        for k in [k for k, d in _hits.items() if not d or now - d[-1] > RATE_S]:
+            del _hits[k]
     return False
 
 
@@ -78,7 +90,7 @@ def vote(v: Vote):
     return {"ok": True}  # duplicate vote is also ok:true (idempotent), count just doesn't move
 
 
-@app.post("/api/start")
+@app.post("/api/start", dependencies=[Depends(require_admin)])
 def start(body: Start, bg: BackgroundTasks):
     with db.pool.connection() as c:
         if not c.execute("select 1 from songs where id=%s", (body.song_id,)).fetchone():
@@ -89,7 +101,7 @@ def start(body: Start, bg: BackgroundTasks):
     return {"ok": True}
 
 
-@app.post("/api/phase")
+@app.post("/api/phase", dependencies=[Depends(require_admin)])
 def phase(body: Phase):
     if body.phase not in PHASES:
         raise HTTPException(422, f"phase in {PHASES}")
