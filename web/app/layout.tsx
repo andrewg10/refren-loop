@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Caslon_Text, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Libre_Caslon_Text, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 const caslon = Libre_Caslon_Text({
@@ -12,10 +12,9 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500"],
 });
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "600"],
 });
 
 export const metadata: Metadata = {
@@ -26,7 +25,7 @@ export const viewport: Viewport = { themeColor: "#080808" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ro" className={`${caslon.variable} ${plexMono.variable} ${plexSans.variable} h-full antialiased`}>
+    <html lang="ro" className={`${caslon.variable} ${plexMono.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
