@@ -4,7 +4,7 @@ lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
-import os, re, subprocess, tempfile, traceback
+import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
 import librosa
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -137,6 +137,8 @@ def render_clip(clip: dict):
     still, fan = clip["format"] == "lyric_slideshow", clip["format"] == "fan_edit"
     dur = round(end - start, 2)
     beats = beats_of(clip["audio_path"], start, dur)
+    with db.pool.connection() as c:
+        c.execute("update clips set beats_s=%s where id=%s", (json.dumps([round(b, 2) for b in beats]), clip["id"]))
     if fan:
         segs = beat_cuts(clip["audio_path"], start, dur, clip["song_shots"] or [])
     out = CLIPS / f"{clip['id']}.mp4"

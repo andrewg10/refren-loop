@@ -55,7 +55,7 @@ def build_state() -> dict:
             "select id,song_id,start_s,end_s,score,reason_ro from hooks where song_id=%s order by pos", (st["song_id"],)
         ).fetchall()
         clips = c.execute(
-            """select c.id, c.hook_id, c.batch, c.format, c.moment_ro, c.status,
+            """select c.id, c.hook_id, c.batch, c.format, c.moment_ro, c.status, c.beats_s,
                       -- ?v=seq: ids repeat across runs, seq doesn't; busts Cloudflare's 4h edge cache
                       '/media/clips/' || c.id || '.mp4?v=' || c.seq || '.' || c.rev as video_url,
                       (select count(*) from votes v where v.clip_id = c.id)::int as votes

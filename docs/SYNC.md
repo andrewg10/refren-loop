@@ -6,6 +6,18 @@ sub „Întrebări deschise” sau „Răspunsuri web”, cu data/ora. Nu șterg
 Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 
 ## Ce s-a schimbat în backend (cel mai nou sus)
+- 12 Dec 14:10 — `beats_s` pe fiecare clip (CONTRACT + mock): bătăile din clip, secunde de la începutul video-ului. Pentru overlay-ul de mai jos.
+
+### SPEC pentru Mario (aprobat de Andrei 12 Dec 14:08): text kinetic peste video
+Video-ul vine curat (`captions: false`). Pagina desenează `moment_ro` peste el, live, ca un caption TikTok. Doar web/, fără schimbare de API în afară de `beats_s`.
+1. **Unde:** /vote (ClipCard), /wall (WallClip), /results (câștigătorul). Același component peste `<video>`, în treimea de sus (top ~12–33% din înălțime), lățime max ~80%, centrat, departe de butoanele din dreapta pe telefon.
+2. **Cum apare:** cuvânt cu cuvânt. Cuvântul i apare la `beats_s[i]` (sau la fiecare a doua bătaie dacă textul are < 6 cuvinte și sunt multe bătăi); citit din `video.currentTime` în `requestAnimationFrame`, nu din timer, ca să rămână sincron când video-ul face buclă (la buclă textul se resetează). Fără `beats_s` (gol) => 0,35 s/cuvânt.
+3. **Animație pe cuvânt:** pop din scale 0.6 → 1.08 → 1 în ~180 ms (spring ușor), opacity 0 → 1. Fără blur, fără slide lung. `prefers-reduced-motion` => tot textul dintr-odată, fără animație.
+4. **Stil:** font bold/heavy din tokeni, alb, contur negru gros (`-webkit-text-stroke` ~3–4 px sau `paint-order: stroke`) + umbră moale. Cuvântul cheie evidențiat: pe fundal colorat (accentul din tokeni), text negru, colțuri rotunjite. Cuvântul cheie = cel mai lung cuvânt din `moment_ro` (fără „POV:”); dacă vrem ales de Claude, adaug eu `keyword_ro` în contract (zi-mi).
+5. **Mărimi:** telefon ~28–34 px; perete/proiector minim 28 px pe cardurile mici, ~clamp(40px, 4vw, 72px) pe clipul mare.
+6. **Eticheta AI** rămâne vizibilă lângă text pe toate ecranele: „Text generat cu AI” (regula evenimentului). În video e deja arsă „Fan edit demo · creat cu AI”.
+7. **`captions: true`** => textul e deja ars în video: NU mai desena overlay-ul (ar apărea de două ori).
+8. **Test:** `NEXT_PUBLIC_MOCK=1` (mock-ul are `beats_s` și `captions: false`) + live pe aici / my_favourite_man / imperfect.
 - 12 Dec 13:55 — Reel look (PR #10) e live. Textul AI NU mai e ars în video implicit: `captions: false` în `/api/state` (CONTRACT + mock). Comutare: `./ops/admin.sh captions on|off` (re-randează ~1 min/piesă). Mario: când `captions` e false, poți arăta `moment_ro` ca overlay animat în UI (e chiar ideea aplicației: textul scris de Claude), cu eticheta AI lângă. `video_url` are acum `?v=<seq>.<rev>`.
 - 12 Dec 13:30 — `run_id` în `/api/state` (top-level, string, nou la fiecare start, și din cache). E în CONTRACT + mock. Răspuns la întrebarea lui Mario ✓.
 - 12 Dec 13:25 — „Sub Pielea Mea” (imagine statică) înlocuită cu „Imperfect”: song_id `imperfect`.
