@@ -6,14 +6,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 detach() { nohup python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@" < /dev/null & }
 
+# build first: a failed build exits here (set -e) and leaves the running web untouched
+if [[ "${BUILD:-0}" == 1 || ! -d web/.next ]]; then
+  (cd web && npm ci --silent && npm run build >> web.log 2>&1)
+fi
+
 pkill -f "uvicorn app.main:app" || true
 pkill -f "next start -p 3000" || true
 pkill -f "cloudflared tunnel --no-autoupdate run" || true
 sleep 1
 
-if [[ "${BUILD:-0}" == 1 || ! -d web/.next ]]; then
-  (cd web && npm ci --silent && npm run build >> web.log 2>&1)
-fi
 
 (cd worker && detach .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 >> worker.log 2>&1)
 (cd web && detach npx next start -p 3000 >> web.log 2>&1)
