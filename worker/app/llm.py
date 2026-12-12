@@ -1,6 +1,6 @@
 """The ONLY module that talks to an LLM. Swap provider by rewriting ask_json().
 AI-generated output (moment texts, learnings) must be labelled as AI in the UI (Art. 5.2)."""
-import json, os, re
+import json, os
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -18,11 +18,13 @@ def ask_json(system: str, user: str, max_tokens: int = 600) -> dict:
     """Returns parsed JSON object or raises. Caller owns the fallback."""
     import anthropic
     client = anthropic.Anthropic(timeout=15.0, max_retries=1)  # reads ANTHROPIC_API_KEY
+    # forced tool call: the SDK hands back parsed JSON, so quotes like „..." in Romanian text can't break parsing
     msg = client.messages.create(model=MODEL, max_tokens=max_tokens, system=system,
-                                 messages=[{"role": "user", "content": user}])
-    text = "".join(b.text for b in msg.content if b.type == "text")
-    m = re.search(r"\{.*\}", text, re.S)
-    return json.loads(m.group(0))
+                                 messages=[{"role": "user", "content": user}],
+                                 tools=[{"name": "answer", "description": "Return the JSON answer.",
+                                         "input_schema": {"type": "object", "additionalProperties": True}}],
+                                 tool_choice={"type": "tool", "name": "answer"})
+    return next(b.input for b in msg.content if b.type == "tool_use")
 
 
 def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tuple[int, str], str]:
@@ -38,7 +40,10 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
             json.dumps({"song": f'{song["title"]} - {song["artist"]}',
                         "hooks": [{"hook": i, "reason": h["reason_ro"], "dur_s": round(h["end_s"] - h["start_s"], 1)}
                                   for i, h in enumerate(hooks)],
-                        "formats": formats}, ensure_ascii=False))
+                        "formats": formats,
+                        "need": [{"hook": i, "format": f} for i in range(len(hooks)) for f in formats],
+                        "instr": f"Scrie exact {len(hooks) * len(formats)} texte, câte unul pentru fiecare element din 'need'."},
+                       ensure_ascii=False))
         for m in data["moments"]:
             k, t = (int(m["hook"]), m["format"]), str(m["text"]).strip()
             if k in out and 3 <= len(t) <= 90:
