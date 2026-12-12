@@ -1,17 +1,19 @@
 import Link from "next/link";
+import { AppShell } from "@/components/AppShell";
 
 // Meniu de demo: de aici deschizi fiecare ecran pe dispozitivul potrivit.
 const SCREENS = [
   { href: "/wall", title: "Perete", note: "Pe proiector, pe tot ecranul (F11). Se schimbă singur după fază.", primary: true },
   { href: "/vote", title: "Telefon", note: "Ecranul de vot. Publicul intră din codul QR de pe perete." },
   { href: "/results", title: "Rezultate", note: "Clipul câștigător, ce am învățat, hook-urile și batch 2." },
-  { href: "/live", title: "Consolă live", note: "Pentru operator, pe laptop: faze, clipuri, voturi, lider." },
+  { href: "/live", title: "Dashboard live", note: "Pentru operator, pe laptop: voturi, ritm, clasament, lider." },
   { href: "/raport", title: "Raport", note: "Sesiunea curentă pe alb, bună de printat sau PDF." },
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col justify-center gap-10 p-6">
+    <AppShell active="/">
+    <main className="flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 p-8">
       <header>
         <p className="font-label text-xs uppercase tracking-widest text-dim">Ventira Studio · Hackstage</p>
         <h1 className="mt-3 font-display text-5xl font-bold">REFREN Loop</h1>
@@ -36,5 +38,6 @@ export default function Home() {
         Repetiție fără worker: adaugă <span className="text-ink">?faza=voting</span>, <span className="text-ink">learning</span> sau <span className="text-ink">batch2</span> la link.
       </p>
     </main>
+    </AppShell>
   );
 }

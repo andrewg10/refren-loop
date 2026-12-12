@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { isLoading, useRefrenState, useStale } from "@/lib/useRefrenState";
 import { LoadingScreen } from "@/components/LoadingScreen";
@@ -68,7 +69,7 @@ function WallHeader({ title, artist, stale }: { title: string; artist: string; s
   return (
     <header className="flex items-baseline justify-between gap-8">
       <p className="flex items-baseline gap-4 font-label text-[length:var(--t)] uppercase tracking-widest text-dim">
-        REFREN Loop
+        <Link href="/live" title="Înapoi la dashboard">REFREN Loop</Link>
         {/* worker-ul nu mai răspunde: semn discret, peretele păstrează ultima stare */}
         {stale && <span className="breathe normal-case tracking-normal" role="status">· reconectare…</span>}
       </p>

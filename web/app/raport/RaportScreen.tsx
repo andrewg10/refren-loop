@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { isLoading, useRefrenState } from "@/lib/useRefrenState";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { clipsOf, conclusion, formatTallies, hookTallies, leader, pct, resultsBatch, totalVotes } from "@/lib/results";
 import { HookStrip } from "@/components/HookStrip";
+import { AppShell } from "@/components/AppShell";
 
 // Hârtie albă peste tokenii de culoare (raportul V1 al lui Mario): aceleași componente, alt set de variabile.
 const PAPER = { "--bg": "#f7f7f5", "--card": "#fff", "--ink": "#222f30", "--dim": "#5e6b6b", "--line": "#d6d6d1", "--accent": "#d6304f" } as React.CSSProperties;
@@ -25,13 +25,11 @@ export function RaportScreen() {
   const batch2 = clipsOf(state, 2).length;
 
   return (
-    <div style={PAPER} className="min-h-dvh bg-bg text-ink">
+    <AppShell active="/raport">
+    <div style={PAPER} className="min-h-dvh flex-1 bg-bg text-ink">
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-8 py-10">
         <nav className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-          <p className="flex items-baseline gap-3">
-            <Link href="/" className="font-display text-xl font-extrabold">REFREN Loop</Link>
-            <span className="font-label text-xs uppercase tracking-widest text-dim">Raport sesiune</span>
-          </p>
+          <p className="font-label text-xs uppercase tracking-widest text-dim">Raport sesiune</p>
           <button type="button" onClick={() => window.print()} className="rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg">Descarcă PDF</button>
         </nav>
 
@@ -68,6 +66,7 @@ export function RaportScreen() {
         <p className="font-label text-xs uppercase tracking-widest text-dim">Textele de pe clipuri și lecția sunt generate cu AI · Ventira Studio</p>
       </main>
     </div>
+    </AppShell>
   );
 }
 
