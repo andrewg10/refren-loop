@@ -1,0 +1,22 @@
+{
+  "name": "refren-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "setup": "sh scripts/setup.sh",
+    "preview": "remotion render Promo out/preview-8s.mp4 --frames=0-239 --concurrency=2",
+    "render": "remotion render Promo out/promo.mp4 --concurrency=2",
+    "render:16x9": "remotion render Promo out/promo-16x9.mp4 --concurrency=2 --props='{\"landscape\":true}'"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
