@@ -62,10 +62,10 @@ def pov_case(text: str) -> str:
 
 def pov_png(text: str, path: Path, tag: tuple[str, str] | None = None):
     """BeachPlease POV reel: white TikTok Sans Bold, sentence case, centred on the black band above the video.
-    No stroke, no box, no glow (black background). Measured on their reels: ~36px on a 1080 frame, tight leading,
+    No stroke, no box, no glow (black background). Measured on their reels: ~36px on a 1080 frame (Andrei: a bit smaller, 34), tight leading,
     lines up to ~820px, block ~150px above the video. Optional song tag on the black band under the video."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    f, lh = tt(38, 700), 44
+    f, lh = tt(34, 700), 40
     lines = _wrap(d, pov_case(text), f, 860)
     y = VID_Y - 150 - lh * len(lines)
     for ln in lines:
@@ -85,9 +85,9 @@ def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False)
     d = ImageDraw.Draw(img)
     if text and not boxed:
         text = text.upper()
-    big = tt(56, 700) if boxed else tt(64, 600)
+    big = tt(50, 700) if boxed else tt(52, 600)
     lines = _wrap(d, text, big, W - 220) if text else []  # stays clear of the reel UI buttons on the right
-    lh = 76 if boxed else 70
+    lh = 68 if boxed else 58
     y = (H - lh * len(lines)) // 2 if center else (250 if boxed else int(H * 0.705) - lh * len(lines) - 40)
     if boxed and lines:
         bw = max(d.textlength(ln, font=big) for ln in lines) + 70
