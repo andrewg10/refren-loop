@@ -1,9 +1,12 @@
 """Render queued clips -> media/clips/<id>.mp4 (1080x1920, H.264, ~10s, hook audio from the song).
 pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
+fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
+song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import subprocess, tempfile, traceback
 from pathlib import Path
+import librosa
 from PIL import Image, ImageDraw, ImageFont
 from . import db
 
@@ -24,27 +27,34 @@ def _wrap(d, text, font, max_w):
     return lines + [cur] if cur else lines
 
 
-def overlay_png(text: str, center: bool, path: Path):
+def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    big, small = ImageFont.truetype(FONT, 76), ImageFont.truetype(FONT, 34)
-    lines = _wrap(d, text, big, W - 160)
-    lh = 96
+    big, small = ImageFont.truetype(FONT, 64 if boxed else 76), ImageFont.truetype(FONT, 34)
+    lines = _wrap(d, text, big, W - 220 if boxed else W - 160)
+    lh = 84 if boxed else 96
     y = (H - lh * len(lines)) // 2 if center else 360
+    if boxed:
+        bw = max(d.textlength(ln, font=big) for ln in lines) + 80
+        d.rounded_rectangle(((W - bw) // 2, y - 30, (W + bw) // 2, y + lh * len(lines) + 20), 28, fill="white")
     for ln in lines:
-        d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=6, stroke_fill="black")
+        if boxed:
+            d.text((W // 2, y), ln, font=big, fill="black", anchor="ma")
+        else:
+            d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=6, stroke_fill="black")
         y += lh
     d.text((W // 2, H - 150), AI_LABEL, font=small, fill=(255, 255, 255, 220), anchor="ma",
            stroke_width=3, stroke_fill="black")
     img.save(path)
 
 
-def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out):
+def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False):
     parts = []
     for i, (s, e) in enumerate(segs):
         src = f"trim=start={s}:end={s + 0.05},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={e - s}" \
             if still else f"trim=start={s}:end={e},setpts=PTS-STARTPTS"
-        parts.append(f"[0:v]{src},scale=-2:{H},crop={W}:{H},setsar=1,fps={FPS}[v{i}]")
+        h = int(H * 1.15) if punch and i % 2 else H  # punch-in: every other cut 15% closer
+        parts.append(f"[0:v]{src},scale=-2:{h},crop={W}:{H},setsar=1,fps={FPS}[v{i}]")
     look = ",eq=brightness=-0.12" if still else ""
     fade_out = max(dur - 0.5, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
@@ -56,25 +66,42 @@ def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out):
             "-movflags", "+faststart", str(out)]
 
 
+def beat_cuts(audio: str, start: float, dur: float, song_shots: list, min_len=0.7) -> list[list[float]]:
+    """One segment per beat of the hook, each from a different shot of the whole video (fan-edit montage)."""
+    y, sr = librosa.load(audio, sr=22050, offset=start, duration=dur)
+    _, b = librosa.beat.beat_track(y=y, sr=sr, units="time")
+    pts = [0.0]
+    for t in list(b) + [dur]:
+        if t - pts[-1] >= min_len and dur - t >= min_len or t == dur:
+            pts.append(float(t))
+    lens = [b - a for a, b in zip(pts, pts[1:])]
+    pool = [s for s in song_shots if s[1] - s[0] >= max(lens) + 0.2] or [[0.0, 1e9]]
+    step = max(1, len(pool) // len(lens))
+    return [[round(pool[(i * step) % len(pool)][0] + 0.1, 2), round(pool[(i * step) % len(pool)][0] + 0.1 + L, 2)]
+            for i, L in enumerate(lens)]
+
+
 def render_clip(clip: dict):
     CLIPS.mkdir(parents=True, exist_ok=True)
     start, end = clip["start_s"], clip["end_s"]
     segs = clip["shots"] or [[start, end]]
-    still = clip["format"] == "lyric_slideshow"
+    still, fan = clip["format"] == "lyric_slideshow", clip["format"] == "fan_edit"
+    if fan:
+        segs = beat_cuts(clip["audio_path"], start, round(end - start, 2), clip["song_shots"] or [])
     out = CLIPS / f"{clip['id']}.mp4"
     tmp = out.with_suffix(".part.mp4")  # rename at the end: the wall never sees a half-written file
     with tempfile.TemporaryDirectory() as td:
         png = Path(td) / "o.png"
-        overlay_png(clip["moment_ro"], center=still, path=png)
+        overlay_png(clip["moment_ro"], center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
-                                  round(end - start, 2), still, tmp), check=True)
+                                  round(end - start, 2), still, tmp, punch=fan), check=True)
     tmp.replace(out)
 
 
 def render_queued(song_id: str | None = None):
     with db.pool.connection() as c:
         rows = c.execute(
-            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path
+            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots
                from clips c join hooks h on h.id=c.hook_id join songs s on s.id=h.song_id
                where c.status='queued' and (%s::text is null or s.id=%s) order by c.batch, c.seq""",
             (song_id, song_id)).fetchall()

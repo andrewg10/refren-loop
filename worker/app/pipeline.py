@@ -1,11 +1,12 @@
 """Batch-1 pipeline: hooks -> shots -> moments -> clip rows (queued) -> render.py renders them."""
-import threading, traceback
+import os, threading, traceback
 from psycopg.types.json import Jsonb
 from scenedetect import detect, ContentDetector
 from . import db, llm, render
 from .hooks import find_hooks
 
-FORMATS = ["pov_text", "lyric_slideshow"]
+# BATCH1_FORMATS=pov_text,lyric_slideshow => back to the 6-clip core (cut order: formats 3-4 go first)
+FORMATS = os.getenv("BATCH1_FORMATS", "pov_text,lyric_slideshow,fan_edit,song_when").split(",")
 RUNNING = threading.Lock()  # one pipeline at a time; endpoint acquires, run() releases
 
 

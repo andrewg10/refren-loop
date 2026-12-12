@@ -11,6 +11,9 @@ MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
 FALLBACK = {
     "pov_text": ["POV: ai ajuns la timp la concert", "POV: începe drop-ul", "POV: o știi pe de rost"],
     "lyric_slideshow": ["Versul care ți-a rămas în cap", "Când intră basul", "Refrenul, încă o dată"],
+    "fan_edit": ["Partea asta, pe repeat", "Aici intră refrenul", "Încă o dată, mai tare"],
+    "song_when": ["Piesa asta când ajungi acasă după o zi lungă", "Piesa asta când ești cu prietenii în mașină",
+                  "Piesa asta când vine vara"],
 }
 
 
@@ -35,7 +38,9 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
             "Scrii texte scurte în limba română pentru clipuri verticale de muzică, în stil fan (TikTok). "
             "Max 9 cuvinte, fără hashtaguri, fără emoji, fără citate din versuri, fără a pretinde că ești un fan real. "
             "Formate: pov_text = începe cu 'POV:' și descrie o situație relatabilă; "
-            "lyric_slideshow = un titlu-întrebare sau o frază care introduce refrenul. "
+            "lyric_slideshow = un titlu-întrebare sau o frază care introduce refrenul; "
+            "fan_edit = o replică scurtă (max 6 cuvinte) peste un montaj rapid pe beat; "
+            "song_when = începe cu 'Piesa asta când' și descrie un moment din viață. "
             'Răspunde DOAR cu JSON: {"moments":[{"hook":0,"format":"pov_text","text":"..."}]}',
             json.dumps({"song": f'{song["title"]} - {song["artist"]}',
                         "hooks": [{"hook": i, "reason": h["reason_ro"], "dur_s": round(h["end_s"] - h["start_s"], 1)}
@@ -53,7 +58,8 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
     return out
 
 
-FORMAT_RO = {"pov_text": "POV-ul", "lyric_slideshow": "slideshow-ul cu text"}
+FORMAT_RO = {"pov_text": "POV-ul", "lyric_slideshow": "slideshow-ul cu text", "fan_edit": "fan edit-ul",
+             "song_when": "formatul „Piesa asta când…”"}
 
 
 def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) -> tuple[str, list[str]]:
@@ -68,7 +74,7 @@ def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) ->
             "1) learning: O SINGURĂ propoziție (max 25 cuvinte) despre ce a preferat sala, bazată DOAR pe cifrele primite; "
             "nu inventa cifre, fără nume tehnice (pov_text, hook 0); spune „momentul 1/2/3”, nu „hook”. 2) moments: câte un text nou pentru fiecare hook, în formatul câștigător, în stilul "
             "textului câștigător dar diferit de el. Max 9 cuvinte, fără hashtaguri, emoji sau citate din versuri. "
-            'pov_text începe cu "POV:". Răspunde cu JSON: {"learning":"...","moments":[{"hook":0,"text":"..."}]}',
+            'pov_text începe cu "POV:", song_when cu "Piesa asta când". Răspunde cu JSON: {"learning":"...","moments":[{"hook":0,"text":"..."}]}',
             json.dumps({"song": f'{song["title"]} - {song["artist"]}', "winning_format": FORMAT_RO.get(fmt, fmt),
                         "votes": [{"format": FORMAT_RO.get(c["format"], c["format"]), "hook_nr": c["hook_pos"] + 1, "text": c["moment_ro"],
                                    "votes": c["votes"]} for c in ranked],
