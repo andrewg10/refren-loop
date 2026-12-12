@@ -7,8 +7,18 @@ import type { RefrenState } from "./contract";
 // NEXT_PUBLIC_API_BASE = alt domeniu pentru worker. NEXT_PUBLIC_MOCK=1 => mock.json (design offline).
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 export const USE_MOCK = process.env.NEXT_PUBLIC_MOCK === "1";
-// live: pornim fără clipurile din mock, ca să nu cerem /media/c1.mp4 (404) până vine primul /api/state
-const START = (USE_MOCK ? mock : { ...mock, hooks: [], clips: [], learnings: [] }) as RefrenState;
+// live: până vine primul /api/state nu arătăm nimic din mock (nici „Piesa demo”, nici /media/c1.mp4 => 404).
+// vote_url gol = „încă se încarcă”; worker-ul trimite mereu un vote_url.
+const LOADING: RefrenState = {
+  phase: "idle", vote_url: "", song: { id: "", title: "", artist: "", duration_s: 0 },
+  hooks: [], clips: [], learnings: [],
+};
+const START = USE_MOCK ? (mock as RefrenState) : LOADING;
+
+/** true până la primul răspuns de la /api/state (doar live). Ecranele arată atunci un fundal neutru. */
+export function isLoading(state: RefrenState) {
+  return !USE_MOCK && state.vote_url === "";
+}
 
 export function useRefrenState(): RefrenState {
   const [state, setState] = useState<RefrenState>(START);
@@ -34,14 +44,22 @@ function voterId() {
   return id;
 }
 
-export async function sendVote(clipId: string) {
+/** Rezultatul votului, după CONTRACT.md: 409 = vot închis, 429 = prea repede, 404 = clip necunoscut. */
+export type VoteResult = "ok" | "closed" | "too_fast" | "unknown_clip" | "error";
+
+export async function sendVote(clipId: string): Promise<VoteResult> {
   const voter_id = voterId();
-  if (USE_MOCK) { console.info("[mock] vot", { clip_id: clipId, voter_id }); return; }
+  if (USE_MOCK) { console.info("[mock] vot", { clip_id: clipId, voter_id }); return "ok"; }
   try {
-    await fetch(`${API_BASE}/api/vote`, {
+    const r = await fetch(`${API_BASE}/api/vote`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ clip_id: clipId, voter_id }),
     });
-  } catch { /* votul nu blochează UI-ul */ }
+    if (r.ok) return "ok";
+    if (r.status === 409) return "closed";
+    if (r.status === 429) return "too_fast";
+    if (r.status === 404) return "unknown_clip";
+    return "error";
+  } catch { return "error"; /* rețea picată: votul nu blochează UI-ul */ }
 }
