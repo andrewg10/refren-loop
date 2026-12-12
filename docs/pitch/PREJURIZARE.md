@@ -11,10 +11,11 @@ Scriptul de 4 min din `DEMO-SCRIPT.md` și Q&A-ul de 3 min din `QA.md` rămân p
 
 ## 1. Categoria și ideea
 
-**Categoria: fani și implicare** (pe foaie: „mai mulți fani și mai multă implicare”). Alegeți din formular numele care înseamnă asta.
+**Categoria: Jackpot – conținut automat pentru artiști.** Blocată de Andrei pe pass-ul Hackstage, nu se mai schimbă.
 
-De ce: Impactul (30%) se judecă în categoria aleasă. Ce arătăm live e publicul care votează, deci acolo avem dovada pe masă. La „conținut produs mai ușor” concurăm cu orice generator de clipuri și exact votul, partea noastră nouă, ar fi în afara categoriei. Rezervă, doar dacă „fani” nu există în formular: conținut produs mai ușor.
-**[Nu am lista oficială de categorii, doar exemplele de pe foaie. Verificați numele în formular.]**
+Ideea blocată pe pass **[rezumat; lipiți aici textul literal de pe pass, eu nu îl am]**: motor pentru piese, care pornește de la videoclipul oficial al casei de discuri, găsește momentele, scrie texte în română și face clipuri TikTok/Reels în stil de fan, fiecare cu o ipoteză; oamenii votează live prin QR, iar rezultatele (mai târziu și cifrele reale de pe platforme) rescriu următorul set. Fără fani AI, fără deepfake, fără conturi false, cu aprobarea artistului.
+
+**Produsul rămâne pe muzică.** Schimbarea completă a ideii = descalificare. Tot ce e mai jos la „Ce urmează” e extensie a aceleiași idei, nu altă idee.
 
 **Ideea, în două fraze (copy-paste în formular):**
 
@@ -40,8 +41,8 @@ Când vedem jurații că se apropie (resetează voturile, votul e deschis):
 | **1:15–1:30** | se uită la voturi | Citește liderul de pe ecran: „Conduce clipul ăsta, cu N voturi. Închidem votul.” |
 | **1:30** | rulează comanda de mai jos | — |
 | **1:30–2:15** Originalitate | cronometrează până apare setul 2 | „Sistemul citește voturile voastre și spune într-o frază ce a ales sala.” Citește fraza de pe ecran cuvânt cu cuvânt. „Și face imediat al doilea set: trei clipuri noi, toate în formatul câștigător. Asta e partea nouă: generezi, testezi pe oameni reali, înveți, generezi mai bine, în minute.” |
-| **2:15–2:45** Aplicabilitate | — | „Setul doi e deja votabil, pe același cod. Ce trebuie ca să meargă la o casă de discuri: videoclipul oficial, un laptop și un QR pe un ecran, la un listening party, la un concert sau în biroul de marketing. Ies fișiere gata de postat, iar omul decide ce postează.” |
-| **2:45–3:00** | — | „Fără fani falși, fără deepfake, fără postare automată. REFREN Loop: sala decide ce clip merită postat. Întrebări?” |
+| **2:15–2:40** Aplicabilitate | — | „Setul doi e deja votabil, pe același cod. Ce trebuie ca să meargă la o casă de discuri: videoclipul oficial, un laptop și un QR pe un ecran, la un listening party, la un concert sau în biroul de marketing. Ies fișiere gata de postat, iar omul decide ce postează.” |
+| **2:40–3:00** | — | „Ce urmează: același motor învață din cifrele reale de după postare și, mai târziu, merge pe orice video lung. Fără fani falși, fără deepfake, fără postare automată. REFREN Loop: sala decide ce clip merită postat.” |
 
 Comanda de la 1:30:
 
@@ -67,9 +68,17 @@ O propoziție, maxim două, apoi tăcere. Andrei ia tehnicul, Mario produsul.
 4. **Reguli, drepturi, artiști?** „Zero voce, față sau fani generați. Doar videoclipuri oficiale, folosite doar la eveniment, care nu sunt în repo; tot textul AI e etichetat.”
 5. **Cum l-ar folosi o casă de discuri luni?** „Pornește piesa care iese vineri, pune QR-ul pe un ecran la un listening party sau în birou și pleacă cu clipul câștigător plus trei clipuri în formatul lui.”
 6. **Vot multiplu?** „Un vot pe clip pe telefon și limită de viteză pe server. Ajunge pentru o sală; pentru un concert mare ar trebui mai mult.”
-7. **Ce mai faceți până mâine?** „Aceeași idee, șlefuită: măsurăm timpul setului doi, filmăm video-ul, curățăm interfața.” (Nu promitem funcții noi și nu spunem nimic care sună a idee schimbată.)
+7. **Și după postare? Ce urmează?** „Același motor învață și din cifrele reale: le citim prin API-urile oficiale TikTok și Meta, doar în citire. Clipurile pleacă doar ca draft, fiecare aprobat de un om, și niciodată același clip de două ori.” (Plan, nu e construit. Spunem „urmează”, nu „avem”.)
+8. **Merge și pe podcast sau vlog?** „Azi e făcut pentru piese. Același motor poate merge mai târziu pe orice video lung, podcast, vlog, interviu, cu un detector de momente pe transcript în loc de refren. E pasul următor, nu ce prezentăm azi.”
+9. **Ce mai faceți până mâine?** „Aceeași idee, șlefuită: măsurăm timpul setului doi, filmăm video-ul, curățăm interfața.” (Nu promitem funcții noi și nu spunem nimic care sună a idee schimbată.)
 
 Nu spunem: „viral”, „prezicem”, procente, preț. Ce nu știm: „Nu am măsurat asta.”
+
+## Ce urmează (aceeași idee, extinsă)
+
+Doar plan, nimic din asta nu e construit. Pe scenă: „urmează”, niciodată „avem”, niciodată „pivot”.
+1. **Învață din cifrele reale.** După postare, sistemul citește statisticile prin API-urile oficiale, doar în citire (TikTok, Meta), și le pune lângă votul sălii ca să rescrie următorul set. Postarea rămâne la om: doar draft, aprobare pe fiecare clip, niciodată conținut duplicat. **[Neverificat de mine: ce acces dau concret API-urile; vine din cercetarea despre shadowban.]**
+2. **Orice video lung.** Același motor, mai târziu, pe podcast, vlog sau interviu, cu un detector de momente pe transcript în locul celui de refren. Nu-l construim la Hackstage.
 
 ## 4. Ce încărcăm până la 22:00
 
