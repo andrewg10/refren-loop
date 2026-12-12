@@ -1,40 +1,119 @@
-import json, os
+import hmac, os, time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI
+import psycopg
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from . import db, pipeline
 
-ROOT = Path(__file__).resolve().parents[2]
-MEDIA = Path(os.getenv("MEDIA_DIR", ROOT / "worker" / "media"))
-MEDIA.mkdir(parents=True, exist_ok=True)
+MEDIA = Path(os.getenv("MEDIA_DIR", db.ROOT / "worker" / "media"))
+(MEDIA / "clips").mkdir(parents=True, exist_ok=True)
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 
-app = FastAPI(title="REFREN Loop worker")
+
+def require_admin(x_admin_token: str = Header("")):
+    # fail closed: no ADMIN_TOKEN in .env => operator endpoints are disabled
+    if not ADMIN_TOKEN or not hmac.compare_digest(x_admin_token, ADMIN_TOKEN):
+        raise HTTPException(401, "admin token lipsă/greșit")
+
+
+PHASES = ("idle", "rendering", "voting", "learning", "batch2")
+
+
+@asynccontextmanager
+async def lifespan(_):
+    db.init()
+    yield
+    db.pool.close()
+
+
+app = FastAPI(title="REFREN Loop worker", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/media", StaticFiles(directory=MEDIA), name="media")
 
-# TODO: replace with Postgres. Until then state = contract/mock.json (same shape).
-STATE = json.loads((ROOT / "contract" / "mock.json").read_text(encoding="utf-8"))
-VOTES: set[tuple[str, str]] = set()
 
 class Vote(BaseModel):
-    clip_id: str
-    voter_id: str
+    clip_id: str = Field(max_length=64)
+    voter_id: str = Field(min_length=8, max_length=64)
+
+
+class Start(BaseModel):
+    song_id: str
+
+
+class Phase(BaseModel):
+    phase: str
+
+
+# Rate limit per voter_id (NOT per IP: the whole room shares the venue's public IP).
+# shortcut: in-memory, single process, keys never pruned; fine for one night, upgrade if we ever scale out.
+_hits: dict[str, deque] = defaultdict(deque)
+RATE_N, RATE_S = 10, 10.0
+
+
+def _limited(voter_id: str) -> bool:
+    now, q = time.monotonic(), _hits[voter_id]
+    while q and now - q[0] > RATE_S:
+        q.popleft()
+    if len(q) >= RATE_N:
+        return True
+    q.append(now)
+    if len(_hits) > 5000:  # evict idle voters so rotating fake ids can't grow memory forever
+        for k in [k for k, d in _hits.items() if not d or now - d[-1] > RATE_S]:
+            del _hits[k]
+    return False
+
 
 @app.get("/api/health")
 def health():
     return {"ok": True}
 
+
 @app.get("/api/state")
 def state():
-    return STATE
+    return db.build_state()
+
 
 @app.post("/api/vote")
 def vote(v: Vote):
-    key = (v.clip_id, v.voter_id)
-    if key not in VOTES:
-        VOTES.add(key)
-        for c in STATE["clips"]:
-            if c["id"] == v.clip_id:
-                c["votes"] += 1
+    if _limited(v.voter_id):
+        raise HTTPException(429, "prea multe voturi, încearcă mai târziu")
+    try:
+        with db.pool.connection() as c:
+            if db.get_phase(c) not in ("voting", "batch2"):
+                raise HTTPException(409, "votul nu e deschis acum")
+            c.execute("insert into votes (clip_id, voter_id) values (%s,%s) on conflict do nothing",
+                      (v.clip_id, v.voter_id))
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(404, "clip necunoscut")
+    return {"ok": True}  # duplicate vote is also ok:true (idempotent), count just doesn't move
+
+
+@app.post("/api/start", dependencies=[Depends(require_admin)])
+def start(body: Start, bg: BackgroundTasks):
+    with db.pool.connection() as c:
+        if not c.execute("select 1 from songs where id=%s", (body.song_id,)).fetchone():
+            raise HTTPException(404, "song necunoscut")
+    if not pipeline.RUNNING.acquire(blocking=False):
+        raise HTTPException(409, "pipeline deja pornit")
+    bg.add_task(pipeline.run, body.song_id)  # releases RUNNING when done
+    return {"ok": True}
+
+
+@app.post("/api/phase", dependencies=[Depends(require_admin)])
+def phase(body: Phase, bg: BackgroundTasks):
+    if body.phase not in PHASES:
+        raise HTTPException(422, f"phase in {PHASES}")
+    if body.phase == "learning":  # closes the vote, builds the learning + batch 2, then -> batch2
+        with db.pool.connection() as c:
+            song_id = c.execute("select song_id from app_state").fetchone()["song_id"]
+        if not pipeline.RUNNING.acquire(blocking=False):
+            raise HTTPException(409, "pipeline deja pornit")
+        db.set_phase("learning")
+        bg.add_task(pipeline.run_batch2, song_id)  # releases RUNNING when done
+        return {"ok": True}
+    db.set_phase(body.phase)
     return {"ok": True}

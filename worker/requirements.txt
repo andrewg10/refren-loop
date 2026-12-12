@@ -1,7 +1,9 @@
 fastapi
 uvicorn[standard]
-psycopg[binary]
+psycopg[binary,pool]
 python-dotenv
 librosa
-scenedetect[opencv]
+scenedetect
+opencv-python-headless
 anthropic
+pillow

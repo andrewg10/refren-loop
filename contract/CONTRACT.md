@@ -9,10 +9,10 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
 
 ## Scriere
-- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter.
+- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2.
 - `POST /api/start` {song_id} (Andrei, intern) pornește pipeline-ul.
-- `POST /api/phase` {phase} (Andrei, intern) schimbă faza.
+- `POST /api/phase` {phase} (Andrei, intern) schimbă faza. "learning" închide votul, scrie learning-ul + 3 clipuri batch 2, apoi trece singur în "batch2". După /api/start + randare, faza trece singură în "voting".
 
 ## Reguli
-- UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker.
+- UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker (poate avea ?v=..., folosește-o exact cum vine).
 - Câmp nou = Andrei adaugă în mock.json + anunță. Mario nu redenumește chei.
