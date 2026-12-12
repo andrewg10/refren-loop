@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
 import { FORMAT_RO, fmtTime, hookToken, type Clip, type RefrenState } from "@/lib/contract";
+import { KineticCaption } from "@/components/KineticCaption";
 
 // Cardul 9:16 = același raport ca un Reel/TikTok, ca publicul să judece clipul în forma finală.
 export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenState; active: boolean }) {
@@ -37,6 +38,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
       )}
       {/* Gradient jos/sus ca textul să rămână lizibil peste orice video */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/80 via-transparent to-bg/90" />
+      {showVideo && !state.captions && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} className="text-[clamp(26px,8vw,34px)]" />}
 
       <header className="relative flex items-center gap-2 p-4">
         <span className="grid size-7 place-items-center rounded-full text-sm font-bold text-bg" style={{ background: tok.color }}>

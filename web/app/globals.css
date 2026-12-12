@@ -96,3 +96,11 @@ body {
 /* Rezultate: pe proiector (>=1366px lățime) textul secundar rămâne la 28px; pe ferestre mici scade proporțional */
 :root { --res-t: 28px; }
 @media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
+
+/* KineticCaption: caption TikTok peste video (alb, contur negru, cuvânt cheie pe accent) */
+.kc { color: #fff; -webkit-text-stroke: 0.09em #000; paint-order: stroke fill; text-shadow: 0 0.06em 0.3em rgb(0 0 0 / .55); }
+.kc-off { opacity: 0; }
+.kc-on { display: inline; opacity: 1; }
+.kc-on > span { display: inline-block; animation: kc-pop 180ms cubic-bezier(.3,1.6,.5,1) both; }
+.kc-key { background: var(--gold-hi); color: #000; -webkit-text-stroke: 0; padding: 0 .18em; border-radius: .22em; text-shadow: none; }
+@keyframes kc-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }

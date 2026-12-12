@@ -4,6 +4,7 @@ import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
 import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contract";
 import { noBreak } from "@/lib/text";
 import { HookDot } from "./HookDot";
+import { KineticCaption } from "./KineticCaption";
 
 // Card 9:16 pentru proiector: video mut în buclă (sau poster tipografic), voturile mari jos.
 export function WallClip({ clip, state, share, lead }: { clip: Clip; state: RefrenState; share: number; lead: boolean }) {
@@ -29,6 +30,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
         />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
+      {showVideo && !state.captions && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} className="text-[clamp(28px,2.4vw,48px)]" />}
 
       <header className="relative flex items-center gap-3 p-5">
         <HookDot letter={tok.letter} color={tok.color} size={40} />
