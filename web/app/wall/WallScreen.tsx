@@ -5,8 +5,9 @@ import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/re
 import { WallClip } from "@/components/WallClip";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ResultsView } from "@/app/results/ResultsView";
+import { VoteQr } from "@/components/VoteQr";
 
-const MAX_CARDS = 4; // peste 4 carduri 9:16 nu mai încap mari pe 16:9
+const MAX_CARDS = 3; // 3 carduri 9:16 mari + coloana cu QR încap pe 16:9
 
 // Peretele pentru proiector: o singură URL, ecranul se schimbă singur după `phase`.
 export function WallScreen() {
@@ -18,7 +19,7 @@ export function WallScreen() {
   return (
     <main className="flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[4vh]">
       <WallHeader title={state.song.title} artist={state.song.artist} />
-      {state.phase === "idle" && <Idle />}
+      {state.phase === "idle" && <Idle url={state.vote_url} />}
       {state.phase === "rendering" && <Rendering state={state} />}
       {state.phase === "voting" && <Voting state={state} />}
     </main>
@@ -45,10 +46,11 @@ function Message({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-function Idle() {
+function Idle({ url }: { url: string }) {
   return (
-    <section className="grid flex-1 place-items-center">
-      <Message title="O melodie intră. Clipurile ies. Voi alegeți." sub="Începem în câteva momente." />
+    <section className="flex flex-1 items-center justify-center gap-[5vw]">
+      <Message title="O melodie intră. Clipurile ies. Voi alegeți." sub="Deschide pagina de vot de acum." />
+      <div className="shrink-0" style={{ width: "min(40vh, 24vw)" }}><VoteQr url={url} /></div>
     </section>
   );
 }
@@ -66,6 +68,7 @@ function Rendering({ state }: { state: ReturnType<typeof useRefrenState> }) {
         </div>
       </ProgressRing></div>
       <Message title="Generăm clipurile acum" sub="Votul se deschide când apar primele." />
+      <div className="shrink-0" style={{ width: "min(34vh, 20vw)" }}><VoteQr url={state.vote_url} label="Intră de acum" /></div>
     </section>
   );
 }
@@ -91,7 +94,7 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
         </p>
       </div>
 
-      <section className="mt-[3vh] flex min-h-0 flex-1 items-stretch justify-center gap-[2vw]">
+      <section className="mt-[3vh] mb-[1vh] flex min-h-0 flex-1 items-stretch justify-center gap-[2vw]">
         {shown.length === 0 ? (
           <div className="grid flex-1 place-items-center">
             <Message title="Primele clipuri sunt pe drum" />
@@ -103,19 +106,14 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
             </div>
           ))
         )}
+        {/* Coloana QR: de aici intră publicul la vot */}
+        <aside className="flex shrink-0 flex-col justify-between" style={{ width: "min(36vh, 19vw)" }}>
+          <VoteQr url={state.vote_url} compact />
+          <p className="text-center font-mono text-[28px] text-dim">
+            {pending > 0 ? `încă ${pending} în lucru` : `${batch.length} clipuri`}
+          </p>
+        </aside>
       </section>
-
-      <footer className="mt-[3vh] flex items-center justify-between gap-8 text-[28px]">
-        <p className="font-mono text-ink">{prettyUrl(state.vote_url)}</p>
-        <p className="font-mono text-dim">
-          {pending > 0 ? `încă ${pending} în lucru` : `${batch.length} clipuri`}
-        </p>
-      </footer>
     </>
   );
-}
-
-// „https://exemplu.ro/vote” => „exemplu.ro/vote” (mai ușor de citit de la distanță)
-function prettyUrl(u: string) {
-  return u.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
