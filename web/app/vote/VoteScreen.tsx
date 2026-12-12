@@ -119,32 +119,30 @@ export function VoteScreen() {
 
   const pos = Math.min(doneCount + 1, ready.length);
 
+  // Telefon real (<640px): clipul umple ecranul ca un reel, antetul și butoanele stau peste el.
+  // Desktop: același arbore, cu rama de telefon și butoanele dedesubt (clasele max-sm: fac diferența, video-ul nu se re-montează).
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
-      <header>
-        <div className="flex items-center justify-between gap-2">
-          <p className="truncate font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · {state.song.title}</p>
-          <PhoneSwitch />
-        </div>
-        {votingOpen && ready.length > 0 ? (
-          <>
-            <h1 className="mt-1 text-lg font-semibold leading-snug">Ai posta acest clip pe contul tău?</h1>
-            <div className="mt-3 flex items-center gap-3" aria-live="polite">
-              <p className="shrink-0 text-sm text-dim">Clipul <span className="text-ink">{current ? pos : ready.length}</span> din {ready.length}</p>
-              <div className="flex h-1.5 flex-1 gap-1" aria-hidden>
-                {ready.map((c) => (
-                  <span key={c.id} className={`flex-1 rounded-full ${decided[c.id] ? "bg-ink/85" : c.id === current?.id ? "bg-ink/40" : "bg-line"}`} />
-                ))}
-              </div>
-            </div>
-          </>
-        ) : (
-          <h1 className="mt-1 text-lg font-semibold leading-snug">Votează clipurile</h1>
+    <main className="relative mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] max-sm:max-w-none max-sm:p-0">
+      <header className="max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-20 max-sm:px-4 max-sm:pt-[max(env(safe-area-inset-top),0.75rem)]">
+        {votingOpen && ready.length > 0 && (
+          <div className="flex h-1 gap-1" aria-hidden>
+            {ready.map((c) => (
+              <span key={c.id} className={`flex-1 rounded-full ${decided[c.id] ? "bg-ink" : c.id === current?.id ? "bg-ink/50" : "bg-ink/20"}`} />
+            ))}
+          </div>
         )}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="truncate font-label text-[11px] font-semibold uppercase tracking-widest text-ink">REFREN Loop · {state.song.title}</p>
+          {votingOpen && ready.length > 0 && (
+            <p className="shrink-0 font-label text-xs text-dim" aria-live="polite">Clipul <span className="text-ink">{current ? pos : ready.length}</span> din {ready.length}</p>
+          )}
+          {/* unealtă de regie: doar pe desktop */}
+          <PhoneSwitch className="max-sm:hidden" />
+        </div>
       </header>
 
-      <section className="relative my-3 min-h-0 flex-1" style={{ containerType: "size" }}>
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: `calc(min(100cqw, 100cqh * ${ph.ratio}) * ${ph.scale})`, aspectRatio: `${ph.w} / ${ph.h}` }}>
+      <section className="relative my-3 min-h-0 flex-1 max-sm:absolute max-sm:inset-0 max-sm:my-0" style={{ containerType: "size" }}>
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-sm:!aspect-auto max-sm:!h-full max-sm:!w-full" style={{ width: `calc(min(100cqw, 100cqh * ${ph.ratio}) * ${ph.scale})`, aspectRatio: `${ph.w} / ${ph.h}` }}>
           {!votingOpen ? (
             closed ? (
               <Empty title="Votul s-a închis" text="Mulțumim! Uită-te pe ecranul mare: AI-ul învață din voturi și pregătește batch 2. Ține pagina deschisă." />
@@ -160,38 +158,43 @@ export function VoteScreen() {
             <ClipCard key={current.id} clip={current} state={state} active />
           )}
           {confirm && (
-            <p className="phase-in pointer-events-none absolute inset-x-4 top-[14%] z-20 rounded-xl bg-bg/90 px-4 py-3 text-center text-sm font-medium text-ink ring-1 ring-gold/60" role="status">{confirm}</p>
+            <p className="phase-in pointer-events-none absolute inset-x-4 top-[24%] z-20 rounded-xl bg-bg/90 px-4 py-3 text-center text-sm font-medium text-ink ring-1 ring-ink/40" role="status">{confirm}</p>
           )}
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => decide("skip")}
-          disabled={!current || !votingOpen}
-          className="h-14 rounded-xl border border-line bg-card px-3 text-base font-semibold text-ink transition-transform active:scale-[0.98] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-        >
-          Nu aș posta
-        </button>
-        <button
-          type="button"
-          onClick={() => decide("like")}
-          disabled={!current || !votingOpen}
-          className="h-14 rounded-xl bg-gold px-3 text-base font-semibold text-bg transition-transform hover:bg-gold-hi active:scale-[0.98] active:bg-gold-hi disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        >
-          Aș posta
-        </button>
-      </div>
-      <div className="mt-2 flex min-h-6 items-center justify-between gap-3 text-xs">
-        <p className={notice ? "text-gold" : "text-dim"} role="status" aria-live="polite">
-          {notice ?? "Un singur vot pe clip. Poți trece mai departe oricând."}
-        </p>
-        {votingOpen && prevSkipped && (
-          <button type="button" onClick={goBack} className="shrink-0 text-dim underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-gold">
-            ← Înapoi la clipul anterior
+      <div className="max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:bg-gradient-to-t max-sm:from-bg max-sm:via-bg/85 max-sm:to-transparent max-sm:px-4 max-sm:pt-10 max-sm:pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <h1 className="mb-3 font-display text-xl font-extrabold leading-snug">
+          {votingOpen && ready.length > 0 ? "Ai posta acest clip pe contul tău?" : "Votează clipurile"}
+        </h1>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => decide("skip")}
+            disabled={!current || !votingOpen}
+            className="h-14 rounded-full border border-ink/40 bg-bg/60 px-3 text-base font-semibold text-ink backdrop-blur transition-transform active:scale-[0.97] disabled:opacity-30"
+          >
+            Nu aș posta
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => decide("like")}
+            disabled={!current || !votingOpen}
+            className="h-14 rounded-full bg-accent px-3 text-base font-bold text-bg transition-transform hover:bg-accent-hi active:scale-[0.97] active:bg-accent-hi disabled:opacity-30 focus-visible:outline-ink"
+          >
+            Aș posta
+          </button>
+        </div>
+        <div className="mt-2 flex min-h-6 items-center justify-between gap-3 text-xs">
+          <p className={notice ? "text-accent-hi" : "text-dim"} role="status" aria-live="polite">
+            {notice ?? "Un singur vot pe clip. Poți trece mai departe oricând."}
+          </p>
+          {votingOpen && prevSkipped && (
+            <button type="button" onClick={goBack} className="shrink-0 text-dim underline underline-offset-2">
+              ← Înapoi la clipul anterior
+            </button>
+          )}
+        </div>
       </div>
     </main>
   );
@@ -199,9 +202,9 @@ export function VoteScreen() {
 
 function Empty({ title, text }: { title: string; text: string }) {
   return (
-    <div className="grid h-full place-items-center rounded-3xl border border-dashed border-line bg-card/50 p-8 text-center">
+    <div className="grid h-full place-items-center rounded-3xl border border-dashed border-line bg-card/50 p-8 text-center max-sm:rounded-none max-sm:border-0">
       <div>
-        <p className="font-display text-2xl">{title}</p>
+        <p className="font-display text-2xl font-bold">{title}</p>
         <p className="mt-3 text-sm text-dim">{text}</p>
       </div>
     </div>

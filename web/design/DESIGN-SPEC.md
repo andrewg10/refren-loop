@@ -1,3 +1,5 @@
+> **12 Dec seara: paleta, fonturile și layoutul din acest spec sunt înlocuite de redesign (vezi `docs/SYNC.md`, „Răspunsuri web”).** Negru/alb/un accent coral, Inter Tight pentru titluri, fără serif, auriu sau glow violet. Regulile de mărime (min 28px pe proiector), stările și textele rămân valabile.
+
 # REFREN Loop — spec de design (web)
 
 Autor: Mario (Ventira Studio) · 12 dec 2026 · pentru: Andrei (implementare) · status: **deciziile din §9 luate și aplicate (12 dec); de aprobat de Andrei**

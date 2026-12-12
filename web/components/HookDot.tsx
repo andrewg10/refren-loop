@@ -1,9 +1,9 @@
-// Hook-ul apare DOAR ca punct mic cu literă (regula de design: culorile de hook nu colorează suprafețe).
-export function HookDot({ letter, color, size = 40 }: { letter: string; color: string; size?: number }) {
+// Hook-ul apare ca punct mic cu literă, monocrom (redesign 12 Dec: un singur accent pe ecran, deci fără culori de hook).
+export function HookDot({ letter, size = 40 }: { letter: string; color?: string; size?: number }) {
   return (
     <span
-      className="inline-grid shrink-0 place-items-center rounded-full font-sans font-bold text-bg"
-      style={{ background: color, width: size, height: size, fontSize: Math.round(size * 0.5) }}
+      className="inline-grid shrink-0 place-items-center rounded-full border-2 border-ink font-sans font-bold text-ink"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
       aria-label={`Hook ${letter}`}
     >
       {letter}

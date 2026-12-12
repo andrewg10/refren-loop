@@ -40,7 +40,7 @@ export function PhoneSwitch({ className = "" }: { className?: string }) {
           type="button"
           aria-pressed={model === m}
           onClick={() => { localStorage.setItem(KEY, m); window.dispatchEvent(new Event(EVT)); }}
-          className={`whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11px] ${model === m ? "bg-gold text-bg" : "text-dim"}`}
+          className={`whitespace-nowrap rounded-full px-2.5 py-1 font-label text-[11px] ${model === m ? "bg-accent text-bg" : "text-dim"}`}
         >
           {PHONES[m].label}
         </button>
