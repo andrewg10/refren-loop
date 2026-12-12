@@ -30,8 +30,8 @@ export function KineticCaption({ text, beats, className = "" }: { text: string; 
   }, [text, b.join(",")]);
 
   return (
-    // Doar în primul sfert al ecranului (Andrei): banda 9–25% din înălțime, sub header; fontul scade cu banda (cqh).
-    <div ref={box} className={`pointer-events-none absolute inset-x-0 top-[9%] z-10 flex h-[16%] items-center justify-center px-[8%] [container-type:size] ${className}`} aria-hidden>
+    // Doar în primul sfert al ecranului (Andrei): banda 11–25% din înălțime, sub header; fontul scade cu banda (cqh).
+    <div ref={box} className={`pointer-events-none absolute inset-x-0 top-[11%] z-10 flex h-[14%] items-center justify-center px-[8%] [container-type:size] ${className}`} aria-hidden>
       <p className="kc text-center font-sans font-extrabold leading-[1.15] text-balance" style={{ fontSize: `min(1em, ${100 / (3 * 1.15)}cqh)` }}>
         {words.map((w, i) => (
           <span key={i} className={i < shown ? "kc-on" : "kc-off"}>
