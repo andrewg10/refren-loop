@@ -1,4 +1,4 @@
-import hmac, os, time
+import hmac, os, threading, time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -27,7 +27,17 @@ PHASES = ("idle", "rendering", "voting", "learning", "batch2")
 async def lifespan(_):
     db.init()
     pipeline.resume_after_restart()
+    stop = threading.Event()
+
+    def expiry_loop():  # closes a round left open longer than VOTE_MAX_MIN (checked every 20 s)
+        while not stop.wait(20):
+            try:
+                db.expire_vote()
+            except Exception as e:
+                print(f"[vote] expiry check failed: {e}")
+    threading.Thread(target=expiry_loop, daemon=True).start()
     yield
+    stop.set()
     db.pool.close()
 
 
@@ -93,6 +103,7 @@ def state():
 def vote(v: Vote):
     if _limited(v.voter_id):
         raise HTTPException(429, "prea multe voturi, încearcă mai târziu")
+    db.expire_vote()  # exact cut-off, not up to 20 s late
     try:
         with db.pool.connection() as c:
             if db.get_phase(c) not in ("voting", "batch2"):
@@ -119,6 +130,23 @@ def start(body: Start, bg: BackgroundTasks):
         return {"ok": True, "cached": True}
     bg.add_task(pipeline.run, body.song_id)  # releases RUNNING when done
     return {"ok": True}
+
+
+@app.post("/api/reset", dependencies=[Depends(require_admin)])
+def reset():
+    """Manual reset: fresh round on the current song's cached batch 1 (votes, learning, batch 2 wiped, vote open,
+    new run_id so phones forget their local votes, expiry clock restarts). Same as `start <current song>`."""
+    with db.pool.connection() as c:
+        song_id = c.execute("select song_id from app_state").fetchone()["song_id"]
+    if not pipeline.RUNNING.acquire(blocking=False):
+        raise HTTPException(409, "pipeline deja pornit")
+    try:
+        if not pipeline.cached(song_id):
+            raise HTTPException(409, f"{song_id} nu are batch 1 randat: folosește `fresh {song_id}`")
+        pipeline.reuse(song_id)
+    finally:
+        pipeline.RUNNING.release()
+    return {"ok": True, "song_id": song_id}
 
 
 @app.post("/api/settings", dependencies=[Depends(require_admin)])

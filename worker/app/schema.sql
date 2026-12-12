@@ -51,3 +51,18 @@ alter table clips add column if not exists rev int not null default 0;
 alter table clips drop constraint if exists clips_format_check;
 alter table clips add constraint clips_format_check check (format in ('pov_text','lyric_slideshow','fan_edit','song_when','festival'));
 alter table clips add column if not exists beats_s jsonb not null default '[]';  -- beat times in the clip (s from its start), for the web caption overlay  -- bumped on every re-render (busts the edge cache)
+-- Vote auto-expiry: when the current round opened. Set by the trigger below on every path that opens a round
+-- (pipeline.run, run_batch2, reuse, resume, /api/phase), so no Python call site can forget it.
+alter table app_state add column if not exists vote_opened_at timestamptz;
+create or replace function app_state_vote_opened() returns trigger language plpgsql as $$
+begin
+  if new.phase in ('voting','batch2')
+     and (old.phase is distinct from new.phase or old.run_id is distinct from new.run_id) then
+    new.vote_opened_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists app_state_vote_opened on app_state;
+create trigger app_state_vote_opened before update on app_state for each row execute function app_state_vote_opened();
+-- round already open when this column first appears: start its clock now instead of expiring it at once
+update app_state set vote_opened_at = now() where vote_opened_at is null and phase in ('voting','batch2');
