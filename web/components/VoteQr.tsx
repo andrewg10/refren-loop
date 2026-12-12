@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 
-// Cod QR spre pagina de vot. Module închise pe crem: contrastul clasic e singurul pe care
+// Cod QR spre pagina de vot. Module negre pe alb: contrastul clasic e singurul pe care
 // îl citesc toate camerele de telefon (QR-ul inversat, alb pe negru, eșuează pe unele).
-// E singura suprafață cremă de pe perete: funcțională, nu decor.
+// E singura suprafață albă de pe perete: funcțională, nu decor.
 export function VoteQr({ url: stateUrl, label = "Scanează și votează", compact = false }: { url: string; label?: string; compact?: boolean }) {
   const url = useVoteUrl(stateUrl);
   const { size, path } = useMemo(() => {
@@ -16,14 +16,14 @@ export function VoteQr({ url: stateUrl, label = "Scanează și votează", compac
 
   return (
     <figure className="flex w-full flex-col items-center gap-4">
-      <div className="w-full rounded-[var(--radius-card)] p-[6%]" style={{ background: "var(--ink)", boxShadow: "0 0 50px -12px color-mix(in srgb, var(--glow) 60%, transparent)" }}>
+      <div className="w-full rounded-[var(--radius-card)] p-[6%]" style={{ background: "var(--ink)" }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="block h-auto w-full" shapeRendering="crispEdges" role="img" aria-label={`Cod QR: ${url}`}>
           <path d={path} fill="var(--bg)" />
         </svg>
       </div>
       <figcaption className="text-center">
-        <p className="text-[28px] font-semibold text-ink">{label}</p>
-        <p className={`mt-1 break-all font-mono text-[28px] leading-tight text-dim ${compact ? "max-[1500px]:hidden" : ""}`}>{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
+        <p className="font-display text-[clamp(28px,2.2vw,44px)] font-extrabold leading-tight text-ink">{label}</p>
+        <p className={`mt-1 whitespace-nowrap font-label text-[clamp(14px,min(1.46vw,2.6vh),28px)] leading-tight text-dim ${compact ? "max-[1500px]:hidden" : ""}`}>{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
       </figcaption>
     </figure>
   );

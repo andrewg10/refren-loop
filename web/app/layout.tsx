@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Caslon_Text, IBM_Plex_Mono, Inter } from "next/font/google";
+import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
-const caslon = Libre_Caslon_Text({
-  variable: "--font-caslon",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
-});
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
+  weight: ["700", "800"],
 });
 const inter = Inter({
   variable: "--font-inter",
@@ -21,11 +16,11 @@ export const metadata: Metadata = {
   title: "REFREN Loop",
   description: "O melodie intră. Douăsprezece clipuri ies. Publicul votează.",
 };
-export const viewport: Viewport = { themeColor: "#080808" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ro" className={`${caslon.variable} ${plexMono.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="ro" className={`${interTight.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

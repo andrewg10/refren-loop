@@ -1,19 +1,14 @@
 @import "tailwindcss";
 
-/* REFREN Loop — design tokens (paleta din demo + culorile de hook) */
+/* REFREN Loop — tokeni (redesign 12 Dec): negru pur, alb, UN singur accent coral. Fără serif, fără glow. */
 :root {
-  --bg: #080808;
-  --card: #111010;
-  --line: #24211c;
-  --ink: #f0e6d3;
-  --dim: #a39b8c;
-  --gold: #c9a96e;
-  --hook-a: #6fa8dc;
-  --hook-b: #c9a96e;
-  --hook-c: #b48be0;
-  /* atmosfera: violet saturat, doar lumina discreta; hook C ramane punct plin deschis */
-  --glow: #9250e8;
-  --gold-hi: #e3c27f;
+  --bg: #000;
+  --card: #0e0e0e;
+  --line: #2a2a2a;
+  --ink: #fff;
+  --dim: #a3a3a3;
+  --accent: #ff4d6d;
+  --accent-hi: #ff7189;
   --radius-card: 24px;
 }
 
@@ -23,16 +18,12 @@
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-dim: var(--dim);
-  --color-gold: var(--gold);
-  --color-hook-a: var(--hook-a);
-  --color-hook-b: var(--hook-b);
-  --color-hook-c: var(--hook-c);
-  --color-glow: var(--glow);
-  --color-gold-hi: var(--gold-hi);
+  --color-accent: var(--accent);
+  --color-accent-hi: var(--accent-hi);
   --radius-card: var(--radius-card);
-  --font-display: var(--font-caslon), Georgia, serif;
+  --font-display: var(--font-inter-tight), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-label: var(--font-inter), system-ui, sans-serif;
 }
 
 body {
@@ -40,44 +31,32 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
 }
+.font-display { letter-spacing: -0.03em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Carduri: negre, colt mare, contur fin, lumina violet discreta (niciodata fundal plin) */
-.card-glow {
+.card {
   background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--glow) 35%, var(--line));
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  box-shadow: 0 0 40px -12px color-mix(in srgb, var(--glow) 55%, transparent);
 }
-/* Actiunea principala: auriu plin */
-.btn-gold {
-  background: var(--gold);
-  color: var(--bg);
-  border-radius: 16px;
-  min-height: 48px;
-  font-weight: 600;
-  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--gold) 60%, transparent);
-}
-/* Bara activa din grafic: aurie, cu glow */
-.bar-on { background: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
-.bar-off { background: #3a352d; } /* pistă: se vede pe proiector, rămâne discretă */
+.bar-on { background: var(--accent); }
+.bar-off { background: var(--line); }
 
 /* ——— Perete (proiector) și rezultate ——— */
-/* Arcul cercului: auriu cu glow, animat scurt când se schimbă procentul */
+/* Arcul cercului: animat scurt când se schimbă procentul */
 .ring-arc {
   transition: stroke-dashoffset 600ms cubic-bezier(.2,.8,.2,1);
 }
-/* Clipul care conduce: contur auriu în loc de violet (singurul accent de pe ecran) */
 /* Telefon (Andrei, 12 Dec): clipul se vede 1:1, 9:16, ca pe un telefon real, într-un ecran cu ramă și dynamic island. Păstrează-l așa. */
 .phone {
   position: relative;
   background: #000;
-  border: 7px solid #17150f;
+  border: 7px solid #1a1a1a;
   border-radius: 2.6rem;
-  box-shadow: 0 0 0 1.5px #3a352d, 0 28px 60px -22px rgb(0 0 0 / .85);
+  box-shadow: 0 0 0 1.5px var(--line), 0 28px 60px -22px rgb(0 0 0 / .85);
 }
 .phone::before {
   content: ""; position: absolute; z-index: 30; pointer-events: none;
@@ -87,10 +66,14 @@ body {
 
 .phone[data-notch="true"]::before { top: 0; width: 46%; height: 3.4%; border-radius: 0 0 1rem 1rem; }
 
-.card-lead {
-  border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--gold) 55%, transparent) !important;
+.card-lead { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent) !important; }
+/* /vote pe telefon real: clipul umple ecranul ca un reel, fără ramă (rama rămâne pe perete și pe desktop) */
+@media (max-width: 639px) {
+  .phone-bare { border: 0; border-radius: 0; box-shadow: none; }
+  .phone-bare::before { display: none; }
 }
+/* Reveal în trepte la rezultate: --d = întârzierea fiecărui bloc */
+.rise { animation: phase-in 520ms cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
 /* Numărul de voturi „sare” scurt la fiecare vot nou */
 @keyframes bump { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .bump { animation: bump 320ms cubic-bezier(.2,.8,.2,1); display: inline-block; }
@@ -109,16 +92,16 @@ body {
 @keyframes phase-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .phase-in { animation: phase-in 360ms cubic-bezier(.2,.8,.2,1); }
 
-/* Rezultate: pe proiector (>=1366px lățime) textul secundar rămâne la 28px; pe ferestre mici scade proporțional */
-:root { --res-t: 28px; }
-@media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
+/* --t = textul de bază pe proiector: 28px la 1080p (regula lui Mario), dar scade pe ferestre joase/înguste
+   (laptopul lui Andrei, 1728x877: la 28px fix totul părea mărit și etichetele se rupeau pe două rânduri). */
+:root { --t: clamp(15px, min(2.05vw, 2.6vh), 28px); --res-t: var(--t); }
 
-/* KineticCaption: caption TikTok peste video (crem, contur negru; cuvântul cheie alb pur, fără auriu: un singur accent pe ecran) */
+/* KineticCaption: caption TikTok peste video (alb, contur negru) */
 .kc { color: var(--ink); -webkit-text-stroke: 0.09em #000; paint-order: stroke fill; text-shadow: 0 0.06em 0.3em rgb(0 0 0 / .55); }
 .kc-off { opacity: 0; }
 .kc-on { display: inline; opacity: 1; }
 .kc-on > span { display: inline-block; animation: kc-pop 180ms cubic-bezier(.3,1.6,.5,1) both; }
-.kc-key { color: #fff; }  /* doar culoare, fără fundal (Andrei); auriul rămâne pentru acțiune/lider (spec §1) */
+.kc-key { color: #fff; }  /* doar culoare, fără fundal (Andrei); accentul rămâne pentru acțiune/lider */
 @keyframes kc-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 
 /* Desktop: tot UI-ul ~12% mai mic (Andrei: „pare prea zoomed in” în Chrome). zoom scade și 100dvh, deci îl compensăm.
@@ -130,11 +113,11 @@ body {
 }
 
 /* Polish (Andrei, 12 Dec): detalii de suprafață care veneau cu valorile implicite ale browserului */
-::selection { background: color-mix(in srgb, var(--gold) 38%, transparent); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
+::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; border-radius: 6px; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
-.font-mono, [class*="tabular"] { font-variant-numeric: tabular-nums; }
+.font-label, [class*="tabular"] { font-variant-numeric: tabular-nums; }
 html { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
 a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {

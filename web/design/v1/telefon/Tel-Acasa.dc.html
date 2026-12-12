@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Acasă (telefon)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+.lb{font:600 11px/1.3 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a3a3a3}
+.dp{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.03em;margin:0}
+label{display:block}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#000;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif">
+<header style="display:flex;justify-content:space-between;align-items:center;padding:56px 20px 12px"><span class="dp" style="font-size:18px">REFREN Loop</span><a href="Tel-Live.dc.html" style="display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;border:1px solid #2a2a2a;border-radius:99px;text-decoration:none;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:#ff4d6d"></span>Live</a></header>
+<main style="padding:8px 20px 110px;display:flex;flex-direction:column;gap:20px">
+<h1 class="dp" style="font-size:40px;line-height:1">Ce piesă testăm azi?</h1>
+<form style="display:flex;flex-direction:column;gap:10px">
+<label for="l" class="lb">Link YouTube (titlu, artist, copertă)</label>
+<input id="l" placeholder="https://youtube.com/watch?v=…" style="min-height:52px;padding:0 14px;border:1px solid #2a2a2a;border-radius:14px;background:#0e0e0e;color:#fff;font:16px Inter,sans-serif">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<a href="Tel-Import.dc.html" style="display:grid;place-items:center;min-height:52px;border:1px dashed #2a2a2a;border-radius:14px;text-decoration:none;color:#a3a3a3">Urcă fișier</a>
+<a href="Tel-Import.dc.html" style="display:grid;place-items:center;min-height:52px;border-radius:14px;background:#ff4d6d;color:#000;font-weight:700;text-decoration:none">Continuă</a>
+</div>
+</form>
+<a href="Tel-Live.dc.html" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid #2a2a2a;border-radius:16px;text-decoration:none"><span><span class="lb" style="display:block">Sesiune în desfășurare</span><span style="font-weight:600">Aici · vot · 48 voturi</span></span><span style="color:#a3a3a3">→</span></a>
+<div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><h2 class="dp" style="font-size:22px">Piesele tale</h2><span class="lb">3</span></div>
+<a href="Tel-Live.dc.html" style="display:flex;gap:14px;align-items:center;min-height:64px;border-bottom:1px solid #2a2a2a;text-decoration:none"><span style="width:48px;height:48px;border-radius:10px;background:#1a1a1a;flex:none"></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">Aici</span><span style="color:#a3a3a3;font-size:13px">12 clipuri · live</span></span><span style="color:#a3a3a3">›</span></a>
+<a href="Tel-Live.dc.html" style="display:flex;gap:14px;align-items:center;min-height:64px;border-bottom:1px solid #2a2a2a;text-decoration:none"><span style="width:48px;height:48px;border-radius:10px;background:#1a1a1a;flex:none"></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">My Favourite Man</span><span style="color:#a3a3a3;font-size:13px">9 clipuri · gata</span></span><span style="color:#a3a3a3">›</span></a>
+<a href="Tel-Live.dc.html" style="display:flex;gap:14px;align-items:center;min-height:64px;border-bottom:1px solid #2a2a2a;text-decoration:none"><span style="width:48px;height:48px;border-radius:10px;background:#1a1a1a;flex:none"></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">Imperfect</span><span style="color:#a3a3a3;font-size:13px">9 clipuri · gata</span></span><span style="color:#a3a3a3">›</span></a>
+</div><p class="lb" style="margin:0">Cifrele sunt exemple</p></main>
+<nav aria-label="Navigare" style="position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2a2a2a;background:rgba(0,0,0,.92);padding:6px 8px 22px">
+<a href="Tel-Acasa.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;justify-content:center;text-decoration:none;font-size:13px;color:#fff;font-weight:700"><span style="width:6px;height:6px;border-radius:50%;background:#ff4d6d"></span>Acasă</a>
+<a href="Tel-Live.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;justify-content:center;text-decoration:none;font-size:13px;color:#a3a3a3"><span style="width:6px;height:6px;border-radius:50%;background:transparent"></span>Live</a>
+<a href="Tel-Istoric.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;justify-content:center;text-decoration:none;font-size:13px;color:#a3a3a3"><span style="width:6px;height:6px;border-radius:50%;background:transparent"></span>Istoric</a>
+<a href="Tel-Setari.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;justify-content:center;text-decoration:none;font-size:13px;color:#a3a3a3"><span style="width:6px;height:6px;border-radius:50%;background:transparent"></span>Setări</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

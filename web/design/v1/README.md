@@ -37,3 +37,18 @@ Sursa ecranelor e în acest folder: `*.dc.html` (HTML cu CSS inline, citibil dir
 1. Poate worker-ul primi fișiere video urcate (limită de mărime) și să extragă titlu/artist din link?
 2. Unde ținem istoricul: DB-ul existent? Cât timp se păstrează?
 3. Telefon: ecranele de acum sunt doar desktop; variantele mobile urmează.
+
+## Telefon (12 dec, după redesignul lui Andrei de pe main)
+Pornește din sistemul de pe `main` (PR #17/#19): negru `#000`, alb `#fff`, secundar `#a3a3a3`, linii `#2a2a2a`, un singur accent coral `#ff4d6d` (pe raport `#d6304f`), Inter Tight 800 pe titluri, Inter pe text și etichete. Ecranele desktop de mai sus au încă paleta veche (Caslon/auriu); în cod contează `globals.css` de pe main.
+Fișiere: `telefon/Tel-*.dc.html`, 390 px lățime (iPhone 16), canvas: https://claude.ai/artifact/Ao3ZMGiGJKbNTLbxrtekXN (rândul „Telefon”).
+
+| Fișier | Rută | Ce e diferit față de desktop |
+|---|---|---|
+| Tel-Acasa | `/` | o coloană; link + „Urcă fișier” / „Continuă”; banda sesiunii live; piesele ca listă |
+| Tel-Import | `/piese/noua` | pașii unul sub altul; progres upload; bifă drepturi; butonul „Analizează piesa” fix jos |
+| Tel-Live | `/live` | voturi + lider sus; taburi Clipuri / Faze / QR în loc de 3 panouri; `HookStrip`; lista clipurilor; „Închide votul” doar când există endpoint (acum `./ops/admin.sh`) |
+| Tel-Istoric | `/istoric` | tabelul devine carduri (piesă, dată, voturi, câștigător, stare); filtre care se derulează orizontal |
+| Tel-Raport | `/raport` | pe alb, ca `RaportScreen`; cifre 2×2; bare; „Clipul câștigător” + „Descarcă PDF” fixe jos |
+| Tel-Setari | `/setari` | listă grupată cu comutatoare (alb = pornit), 64 px pe rând |
+- Navigare: bară jos cu 4 taburi (Acasă, Live, Istoric, Setări), ținte ≥ 48 px, punct coral pe tabul activ. `/vote` rămâne cel de pe main (reel pe tot ecranul) și nu are bara.
+- Pragul: sub 640 px (același ca `.phone-bare` de pe main) se trece pe layoutul de telefon.
