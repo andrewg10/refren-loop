@@ -115,6 +115,8 @@ body {
   html:not(:has([data-projector])) { zoom: 0.88; }
   html:not(:has([data-projector])) .h-dvh { height: calc(100dvh / 0.88); }
   html:not(:has([data-projector])) .min-h-dvh { min-height: calc(100dvh / 0.88); }
+  /* pe ecranele de proiector doar bara laterală ia același zoom, ca să nu sară între pagini */
+  html:has([data-projector]) [data-rail] { zoom: 0.88; height: calc(100dvh / 0.88); }
 }
 
 /* Polish (Andrei, 12 Dec): detalii de suprafață care veneau cu valorile implicite ale browserului */
@@ -128,3 +130,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   button, a { transition: transform 160ms cubic-bezier(.2,.8,.2,1), background-color 160ms, opacity 160ms, border-color 160ms; }
 }
+
+/* Prezentare: în fullscreen (butonul din bară sau F11) bara laterală dispare, rămâne doar ecranul */
+:root:fullscreen [data-rail] { display: none; }
+@media (display-mode: fullscreen) { [data-rail] { display: none; } }

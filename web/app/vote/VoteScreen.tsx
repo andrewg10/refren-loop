@@ -4,6 +4,7 @@ import { isLoading, sendVote, useRefrenState } from "@/lib/useRefrenState";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import type { Phase } from "@/lib/contract";
 import { ClipCard } from "./ClipCard";
+import { feedOf } from "@/components/FeedChrome";
 import { liveBatch } from "@/lib/results";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { PhoneSwitch, usePhone } from "@/lib/phone";
@@ -155,7 +156,7 @@ export function VoteScreen() {
               text={pending ? `Încă ${pending} ${pending === 1 ? "clip se randează" : "clipuri se randează"}. Apar aici automat.` : "Uită-te pe ecranul mare: vezi cum câștigă clipurile."}
             />
           ) : (
-            <ClipCard key={current.id} clip={current} state={state} active />
+            <ClipCard key={current.id} clip={current} state={state} active feed={feedOf(ready.indexOf(current))} onLike={() => decide("like")} />
           )}
           {confirm && (
             <p className="phase-in pointer-events-none absolute inset-x-4 top-[24%] z-20 rounded-xl bg-bg/90 px-4 py-3 text-center text-sm font-medium text-ink ring-1 ring-ink/40" role="status">{confirm}</p>
@@ -164,7 +165,7 @@ export function VoteScreen() {
       </section>
 
       <div className="max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:bg-gradient-to-t max-sm:from-bg max-sm:via-bg/85 max-sm:to-transparent max-sm:px-4 max-sm:pt-10 max-sm:pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <h1 className="mb-3 font-display text-xl font-extrabold leading-snug">
+        <h1 className="mb-3 font-display text-xl font-extrabold leading-snug max-sm:mb-2 max-sm:text-base">
           {votingOpen && ready.length > 0 ? "Ai posta acest clip pe contul tău?" : "Votează clipurile"}
         </h1>
         <div className="grid grid-cols-2 gap-3">
