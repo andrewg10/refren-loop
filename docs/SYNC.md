@@ -6,6 +6,7 @@ sub „Întrebări deschise” sau „Răspunsuri web”, cu data/ora. Nu șterg
 Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 
 ## Ce s-a schimbat în backend (cel mai nou sus)
+- 12 Dec 14:42 — Eticheta AI scoasă din video (Andrei): video-ul e curat; doar clipurile cu text AI ars (festival / captions on) au „text AI” mic în colț. Eticheta „Text generat cu AI” din web (ClipCard, WallClip, rezultate) e acum SINGURA pe ecran: nu o scoate.
 - 12 Dec 14:35 — Format nou `festival` (CONTRACT, aditiv): stil reel de festival (docs/REEL-STYLE.md), text mic lowercase ars mereu în video + badge piesă/artist. Web: `FORMAT_RO.festival = "Festival"`, `KineticCaption` sărit pentru `festival` (ClipCard, WallClip). `./ops/admin.sh addformat <song> <format>` adaugă un format la o piesă din cache. Aici are acum 12 clipuri (pov, versuri, fan edit, festival).
 - 12 Dec 14:10 — `beats_s` pe fiecare clip (CONTRACT + mock): bătăile din clip, secunde de la începutul video-ului. Pentru overlay-ul de mai jos.
 

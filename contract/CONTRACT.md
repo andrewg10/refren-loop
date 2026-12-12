@@ -9,7 +9,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - learning: {batch, ranked_clip_ids[], text_ro (o frază)}
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
 - run_id: string, nou la fiecare `/api/start` (și din cache). Schimbat => telefonul uită voturile locale.
-- captions: bool. false = textul AI (`moment_ro`) NU e ars în video (doar eticheta „Fan edit demo · creat cu AI”); true = e ars. Web-ul poate afișa `moment_ro` peste video când e false.
+- captions: bool. false = textul AI (`moment_ro`) NU e ars în video (video curat, fără etichetă: web-ul etichetează fiecare clip „Text generat cu AI”); true = e ars. Web-ul poate afișa `moment_ro` peste video când e false.
 - `POST /api/settings {captions: bool}` (admin token): re-randează toate clipurile ready în fundal (~10 s/clip, piesa curentă prima). `video_url` își schimbă `?v=` când fișierul nou e gata. 409 dacă rulează deja pipeline-ul.
 
 ## Scriere
@@ -22,7 +22,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - song_id: `aici`, `my_favourite_man`, `imperfect` (toate pre-randate).
 - batch 1 = 3 hook-uri × 2 formate (pov_text, lyric_slideshow) = 6 clipuri; cu BATCH1_FORMATS pot fi 12 (toate 4 formatele).
 - batch 2 = 3 clipuri, un hook fiecare, toate în formatul câștigător. learnings[0] = batch 1, text_ro e generat cu AI.
-- Clipurile au deja textul și eticheta „Text generat cu AI” arse în video (1080x1920, ~10.7s, cu sunet).
+- Clipurile: 1080x1920, ~10.7s, cu sunet. Text AI ars doar cu `captions: true` sau la `festival` (cu „text AI” mic în colț); web-ul arată mereu „Text generat cu AI” lângă fiecare clip.
 
 ## Reguli
 - UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker (poate avea ?v=..., folosește-o exact cum vine).

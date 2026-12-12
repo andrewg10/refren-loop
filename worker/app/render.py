@@ -3,7 +3,7 @@ pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
-festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption mid-frame, lower-third song badge.
+festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption + gold song tag in the top quarter.
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
@@ -16,8 +16,13 @@ CLIPS = db.ROOT / "worker" / "media" / "clips"
 FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 CAPTION_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"  # heavier, reel-caption look
 FG_W, FG_H = 1404, 790  # source fit inside the vertical frame (slightly zoomed), blurred copy fills the rest
-AI_LABEL = "Text generat cu AI · fan edit demo"  # event rule: all AI content labelled
-AI_LABEL_NO_TEXT = "Fan edit demo · creat cu AI"  # captions off: the clip is still an AI pick
+AI_LABEL = "text AI"  # event rule: AI text burned into a file stays labelled (small corner tag); the web UI labels every clip
+
+
+def ai_tag(d):
+    """Discreet corner tag, only on clips that carry burned-in AI text (Andrei: label out of the video, into the UI)."""
+    d.text((W - 60, H - 90), AI_LABEL, font=ImageFont.truetype(FONT, 26), fill=(255, 255, 255, 150), anchor="rs",
+           stroke_width=2, stroke_fill=(0, 0, 0, 150))
 
 
 def _wrap(d, text, font, max_w):
@@ -51,8 +56,8 @@ def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False)
     shadow.putalpha(img.getchannel("A").point(lambda a: a * 0.7))
     img = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), img)
     d = ImageDraw.Draw(img)
-    d.text((W // 2, H - 150), AI_LABEL if text else AI_LABEL_NO_TEXT, font=small, fill=(255, 255, 255, 220), anchor="ma",
-           stroke_width=3, stroke_fill="black")
+    if text:
+        ai_tag(d)
     img.save(path)
 
 
@@ -73,8 +78,7 @@ def festival_png(caption: str, title: str, artist: str, path: Path):
     y += 18
     d.text((W // 2, y), title.upper(), font=b2, fill="#e3c27f", anchor="ma", stroke_width=3, stroke_fill="black")
     d.text((W // 2, y + 50), artist.upper(), font=b1, fill="white", anchor="ma", stroke_width=3, stroke_fill="black")
-    d.text((W // 2, H - 150), AI_LABEL, font=ImageFont.truetype(FONT, 34), fill=(255, 255, 255, 220), anchor="ma",
-           stroke_width=3, stroke_fill="black")
+    ai_tag(d)
     img.save(path)
 
 

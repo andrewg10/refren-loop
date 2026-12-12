@@ -27,7 +27,7 @@ Making clips automatically is not new. The new part is the loop: generate, test 
 - No AI fans, no fake accounts, no bot votes.
 - No deepfakes: no generated voice, face or footage of artists. Only official video.
 - No auto-posting. It outputs ready files; a human decides what goes live.
-- All AI text is labelled "Text generat cu AI" on every screen, and clips carry "Fan edit demo · creat cu AI".
+- All AI text is labelled "Text generat cu AI" on every screen, and any video with AI text burned in carries a small "text AI" tag in the corner.
 - It does not claim to predict virality. A room of 50 is a fast signal from real people, not a TikTok sample.
 
 ## Who it helps and after the event

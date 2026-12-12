@@ -3,11 +3,11 @@ Cod scris în timpul evenimentului (12-13 Dec 2026) cu asistență Claude (Anthr
 
 ## Biblioteci
 FastAPI, uvicorn, psycopg (+pool), python-dotenv, librosa (hook finder, semnal audio, fără AI generativ),
-PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay, font Arial Bold de sistem macOS; textul AI e ars în video doar cu `captions` pornit, altfel clipul poartă eticheta „Fan edit demo · creat cu AI”), Anthropic SDK (texte), Postgres 17, Next.js + Tailwind (web/, Mario).
+PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay, font Arial Bold de sistem macOS; textul AI e ars în video doar cu `captions` pornit sau în formatul festival, și atunci clipul poartă în colț eticheta mică „text AI”; altfel video-ul e curat și textul AI apare doar în web, etichetat), Anthropic SDK (texte), Postgres 17, Next.js + Tailwind (web/, Mario).
 
 ## Ce este generat de AI
 - Textele „moment" în română (pov_text / lyric_slideshow / fan_edit / song_when) și propoziția de „learning": generate de Claude via `worker/app/llm.py`,
-  cu texte de rezervă scrise de om. Etichetate „Text generat cu AI" în fiecare clip și în UI (perete, vot, rezultate).
+  cu texte de rezervă scrise de om. Etichetate „Text generat cu AI" în UI lângă fiecare clip (perete, vot, rezultate) și „text AI" în colțul oricărui video care are text AI ars.
 - Cod: scris cu Claude Code, revizuit de echipă.
 
 ## Ce NU este AI
