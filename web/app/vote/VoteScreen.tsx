@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sendVote, useRefrenState } from "@/lib/useRefrenState";
 import { ClipCard } from "./ClipCard";
+import { liveBatch } from "@/lib/results";
+import { useDemoPhase } from "@/lib/useDemoPhase";
 
 type Decision = "like" | "skip";
 const STORE = "refren_decisions";
@@ -9,7 +11,7 @@ const SWIPE_PX = 110; // cât trebuie tras ca să conteze ca vot
 const EXIT_MS = 260;
 
 export function VoteScreen() {
-  const state = useRefrenState();
+  const state = useDemoPhase(useRefrenState());
   const [decided, setDecided] = useState<Record<string, Decision>>({});
   const [drag, setDrag] = useState(0);
   const [exiting, setExiting] = useState<Decision | null>(null);
@@ -22,9 +24,11 @@ export function VoteScreen() {
     try { setDecided(JSON.parse(localStorage.getItem(STORE) ?? "{}")); } catch {}
   }, []);
 
-  const ready = useMemo(() => state.clips.filter((c) => c.status === "ready"), [state.clips]);
+  // Doar batch-ul activ: în „voting” batch 1, în „batch2” batch 2 (altfel apar clipuri din runda greșită)
+  const batch = liveBatch(state);
+  const ready = useMemo(() => state.clips.filter((c) => c.status === "ready" && c.batch === batch), [state.clips, batch]);
   const queue = ready.filter((c) => !decided[c.id]);
-  const pending = state.clips.filter((c) => c.status === "queued" || c.status === "rendering").length;
+  const pending = state.clips.filter((c) => c.batch === batch && (c.status === "queued" || c.status === "rendering")).length;
   const current = queue[0];
   const next = queue[1];
   const doneCount = ready.length - queue.length;
