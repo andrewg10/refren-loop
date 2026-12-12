@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { API_BASE } from "@/lib/useRefrenState";
+import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
 import { FORMAT_RO, fmtTime, hookToken, type Clip, type RefrenState } from "@/lib/contract";
 
 // Cardul 9:16 = același raport ca un Reel/TikTok, ca publicul să judece clipul în forma finală.
@@ -10,7 +10,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
   const [videoOk, setVideoOk] = useState(true);
   const [muted, setMuted] = useState(true);
   // Pe mock nu există fișiere video => afișăm posterul tipografic.
-  const showVideo = Boolean(API_BASE) && clip.status === "ready" && videoOk;
+  const showVideo = !USE_MOCK && clip.status === "ready" && videoOk;
 
   return (
     <article
@@ -66,7 +66,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
       )}
 
       <footer className="relative mt-auto p-5">
-        {showVideo && <p className="font-display text-2xl leading-tight text-balance">{noBreak(clip.moment_ro)}</p>}
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-dim">Text generat cu AI</p>
         {hook && <p className="mt-2 text-sm text-dim">{hook.reason_ro}</p>}
         <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-dim">
           {state.song.title} · {state.song.artist}
