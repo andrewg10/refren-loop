@@ -19,7 +19,7 @@ REFREN Loop, Hackstage. Predare 13 dec, 10:00 (București). Mario face `web/` (N
 - `GET /api/state` (polling 1s): `phase, vote_url, song, hooks, clips, learnings`. Faze: idle → rendering → voting → learning → batch2 (se schimbă singure).
 - `POST /api/vote` {clip_id, voter_id}: 409 vot închis, 429 prea repede, 404 clip necunoscut. `voter_id` = uuid din localStorage.
 - `video_url` vine cu `?v=<n>`: folosește-l exact cum vine. Textul și eticheta „Text generat cu AI” sunt deja arse în video.
-- Piese pre-randate: `aici`, `my_favourite_man`, `sub_pielea_mea`. Batch 1 = 6 clipuri (pot fi 12 cu 4 formate), batch 2 = 3.
+- Piese pre-randate: `aici`, `my_favourite_man`, `imperfect`. Batch 1 = 6 clipuri (pot fi 12 cu 4 formate), batch 2 = 3.
 - API implicit pe același domeniu; `NEXT_PUBLIC_MOCK=1` = date din `contract/mock.json` (design offline). Nu mai trebuie `.env.local`.
 - Până la primul `/api/state` ecranele arată `LoadingScreen` (`isLoading` în `lib/useRefrenState.ts`).
 
