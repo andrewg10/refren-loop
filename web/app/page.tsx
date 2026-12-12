@@ -4,7 +4,9 @@ import Link from "next/link";
 const SCREENS = [
   { href: "/wall", title: "Perete", note: "Pe proiector, pe tot ecranul (F11). Se schimbă singur după fază.", primary: true },
   { href: "/vote", title: "Telefon", note: "Ecranul de vot. Publicul intră din codul QR de pe perete." },
-  { href: "/results", title: "Rezultate", note: "Cercul, barele pe hook-uri, ce am învățat și batch 2." },
+  { href: "/results", title: "Rezultate", note: "Clipul câștigător, ce am învățat, hook-urile și batch 2." },
+  { href: "/live", title: "Consolă live", note: "Pentru operator, pe laptop: faze, clipuri, voturi, lider." },
+  { href: "/raport", title: "Raport", note: "Sesiunea curentă pe alb, bună de printat sau PDF." },
 ];
 
 export default function Home() {
