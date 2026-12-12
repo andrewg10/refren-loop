@@ -44,6 +44,11 @@ body {
 }
 .bar-on { background: var(--accent); }
 .bar-off { background: var(--line); }
+/* Carduri de dashboard: se ridică puțin la hover (doar cu mouse) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift { transition: transform 200ms cubic-bezier(.2,.8,.2,1); }
+  .lift:hover { transform: translateY(-4px); }
+}
 
 /* ——— Perete (proiector) și rezultate ——— */
 /* Arcul cercului: animat scurt când se schimbă procentul */
@@ -110,6 +115,8 @@ body {
   html:not(:has([data-projector])) { zoom: 0.88; }
   html:not(:has([data-projector])) .h-dvh { height: calc(100dvh / 0.88); }
   html:not(:has([data-projector])) .min-h-dvh { min-height: calc(100dvh / 0.88); }
+  /* pe ecranele de proiector doar bara laterală ia același zoom, ca să nu sară între pagini */
+  html:has([data-projector]) [data-rail] { zoom: 0.88; height: calc(100dvh / 0.88); }
 }
 
 /* Polish (Andrei, 12 Dec): detalii de suprafață care veneau cu valorile implicite ale browserului */
@@ -123,3 +130,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   button, a { transition: transform 160ms cubic-bezier(.2,.8,.2,1), background-color 160ms, opacity 160ms, border-color 160ms; }
 }
+
+/* Prezentare: în fullscreen (butonul din bară sau F11) bara laterală dispare, rămâne doar ecranul */
+:root:fullscreen [data-rail] { display: none; }
+@media (display-mode: fullscreen) { [data-rail] { display: none; } }
+
+/* Acasă (moodboard premium): titlul urcă rând cu rând, formele din fundal plutesc încet */
+@keyframes line-rise { from { transform: translateY(105%); } }
+.line-rise { animation: line-rise 1.1s cubic-bezier(.22,1,.36,1) both; }
+@keyframes orb-drift { to { transform: translate3d(-9vmin, 6vmin, 0) scale(1.12); } }
+.orb { animation: orb-drift 18s cubic-bezier(.22,1,.36,1) infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .line-rise, .orb { animation: none; } }

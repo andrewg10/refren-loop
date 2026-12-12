@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { hookToken, type RefrenState } from "@/lib/contract";
 import { clipsOf, conclusion, hookTallies, leader, pct, resultsBatch, totalVotes } from "@/lib/results";
 import { HookStrip } from "@/components/HookStrip";
@@ -22,7 +23,7 @@ export function ResultsView({ state }: { state: RefrenState }) {
   return (
     <main className="flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[3.5vh]">
       <header className="flex shrink-0 items-baseline justify-between gap-8">
-        <p className="shrink-0 whitespace-nowrap font-label text-[length:var(--res-t)] uppercase tracking-widest text-dim">REFREN Loop · Rezultate batch {b}</p>
+        <p className="shrink-0 whitespace-nowrap font-label text-[length:var(--res-t)] uppercase tracking-widest text-dim"><Link href="/live" title="Înapoi la dashboard">REFREN Loop</Link> · Rezultate batch {b}</p>
         <p className="min-w-0 truncate text-[length:var(--res-t)] text-dim"><span className="font-semibold text-ink">{state.song.title}</span> · {state.song.artist}</p>
       </header>
 

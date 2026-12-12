@@ -5,9 +5,10 @@ import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contrac
 import { noBreak } from "@/lib/text";
 import { KineticCaption } from "./KineticCaption";
 import { usePhone } from "@/lib/phone";
+import { FEED_RO, FeedChrome, type Feed } from "./FeedChrome";
 
 // Telefon 9:16 pentru proiector: video mut în buclă (sau poster tipografic), voturile mari sub telefon.
-export function WallClip({ clip, state, share, lead }: { clip: Clip; state: RefrenState; share: number; lead: boolean }) {
+export function WallClip({ clip, state, share, lead, feed = "tiktok" }: { clip: Clip; state: RefrenState; share: number; lead: boolean; feed?: Feed }) {
   const tok = hookToken(state, clip.hook_id);
   const ph = usePhone();
   const [videoOk, setVideoOk] = useState(true);
@@ -36,13 +37,17 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
             />
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-bg/75 to-transparent" />
-          {/* sub imaginea din clip (cadrul 16:9 stă între 34% și 66%), nu peste fețe */}
-          {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[67%] h-[29%]" minPx={16} className="text-[clamp(16px,min(1.7vw,3.3vh),36px)]" />}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg/85 to-transparent" />
+          {/* textul din clip: peste imagine, ca într-un feed real (cadrul 16:9 stă între 34% și 66%) */}
+          {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[35%] h-[30%] pl-[6%] pr-[20%]" className="text-[clamp(13px,min(1.05vw,2vh),24px)]" />}
+          {ready && <FeedChrome feed={feed} votes={clip.votes} lead={lead} top={ph.headerPad} who={`Hook ${tok.letter} · ${FORMAT_RO[clip.format]}`} sound={`${state.song.title} · ${state.song.artist}`} />}
 
-          <header className="relative px-5" style={{ paddingTop: ph.headerPad }}>
-            <p className="font-label text-[length:var(--t)] font-semibold uppercase leading-tight tracking-wider text-ink">{tok.letter} · {FORMAT_RO[clip.format]}</p>
-            {ready && <p className="mt-1 font-label text-[length:calc(var(--t)*.72)] uppercase tracking-wider text-dim">Text generat cu AI</p>}
-          </header>
+          {/* clip încă nerandat: doar eticheta, fără interfața de feed */}
+          {!ready && (
+            <header className="relative px-5" style={{ paddingTop: ph.headerPad }}>
+              <p className="font-label text-[length:var(--t)] font-semibold uppercase leading-tight tracking-wider text-ink">{tok.letter} · {FORMAT_RO[clip.format]}</p>
+            </header>
+          )}
 
           {!showVideo && (
             <div className="relative flex flex-1 items-center px-6">
@@ -66,7 +71,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
             <span key={clip.votes} className="bump font-display text-[clamp(48px,4vw,80px)] font-extrabold leading-none">{clip.votes}</span>
             <span className="ml-4 font-label text-[length:var(--t)] uppercase tracking-wider">{lead ? "lider" : clip.votes === 1 ? "vot" : "voturi"}</span>
           </p>
-          <span className="font-label text-[length:var(--t)] text-dim">{share}%</span>
+          <span className="text-right font-label text-[length:calc(var(--t)*.72)] uppercase tracking-wider text-dim">{FEED_RO[feed]} · <span className="text-[length:var(--t)]">{share}%</span></span>
         </div>
         <div className="mt-2 h-3 overflow-hidden rounded-full bar-off">
           <div className={`bar-grow h-full rounded-full ${lead ? "bar-on" : "bg-ink"}`} style={{ width: `${share}%` }} />

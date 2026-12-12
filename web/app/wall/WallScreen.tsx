@@ -1,17 +1,19 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { isLoading, useRefrenState, useStale } from "@/lib/useRefrenState";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/results";
 import { WallClip } from "@/components/WallClip";
+import { feedOf } from "@/components/FeedChrome";
 import { PhoneSwitch } from "@/lib/phone";
 import { useWallSlots } from "@/lib/wallSlots";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ResultsView } from "@/app/results/ResultsView";
 import { VoteQr } from "@/components/VoteQr";
 
-const MAX_CARDS = 3; // 3 carduri 9:16 mari + coloana cu QR încap pe 16:9
+const MAX_CARDS = 4; // 4 telefoane 9:16 + coloana cu QR (Andrei, 12 Dec: toate cele 4 formate rămân, 4 pe ecran)
 
 // Peretele pentru proiector: o singură URL, ecranul se schimbă singur după `phase`.
 export function WallScreen() {
@@ -68,7 +70,7 @@ function WallHeader({ title, artist, stale }: { title: string; artist: string; s
   return (
     <header className="flex items-baseline justify-between gap-8">
       <p className="flex items-baseline gap-4 font-label text-[length:var(--t)] uppercase tracking-widest text-dim">
-        REFREN Loop
+        <Link href="/live" title="Înapoi la dashboard">REFREN Loop</Link>
         {/* worker-ul nu mai răspunde: semn discret, peretele păstrează ultima stare */}
         {stale && <span className="breathe normal-case tracking-normal" role="status">· reconectare…</span>}
       </p>
@@ -125,7 +127,7 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
   // sloturi stabile: un vot nou nu mută și nu re-montează video-urile (altfel sacadează/îngheață)
   const shown = useWallSlots(wallOrder(batch), MAX_CARDS);
   const pending = batch.filter((c) => c.status === "queued" || c.status === "rendering").length;
-  const hidden = Math.max(0, batch.length - shown.length); // ex. 12 clipuri: 3 pe perete, restul doar pe telefoane
+  const hidden = Math.max(0, batch.length - shown.length); // ex. 12 clipuri: 4 pe perete, restul doar pe telefoane
   const [tools, setTools] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === "p") setTools((t) => !t); };
@@ -140,14 +142,14 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
           <Message title="Primele clipuri sunt pe drum" />
         </div>
       ) : (
-        <div className="flex min-w-0 items-stretch gap-[2.5vw]">
-          {shown.map((c) => (
-            <WallClip key={c.id} clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} />
+        <div className="flex min-w-0 items-stretch gap-[1.5vw]">
+          {shown.map((c, i) => (
+            <WallClip key={c.id} clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} feed={feedOf(i)} />
           ))}
         </div>
       )}
       {/* Coloana din dreapta: QR mare (de aici intră publicul) + totalul de voturi */}
-      <aside className="flex shrink-0 flex-col items-center justify-between gap-[2vh]" style={{ width: "min(46vh, 26vw)" }}>
+      <aside className="flex shrink-0 flex-col items-center justify-between gap-[2vh]" style={{ width: "min(36vh, 17vw)" }}>
         <VoteQr url={state.vote_url} compact />
         <div className="text-center">
           <p>
