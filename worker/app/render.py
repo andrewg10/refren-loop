@@ -7,12 +7,14 @@ Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import os, re, subprocess, tempfile, traceback
 from pathlib import Path
 import librosa
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from . import db
 
 W, H, FPS = 1080, 1920, 30
 CLIPS = db.ROOT / "worker" / "media" / "clips"
 FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+CAPTION_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"  # heavier, reel-caption look
+FG_W, FG_H = 1404, 790  # source fit inside the vertical frame (slightly zoomed), blurred copy fills the rest
 AI_LABEL = "Text generat cu AI · fan edit demo"  # event rule: all AI content labelled
 
 
@@ -30,10 +32,10 @@ def _wrap(d, text, font, max_w):
 def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    big, small = ImageFont.truetype(FONT, 64 if boxed else 76), ImageFont.truetype(FONT, 34)
-    lines = _wrap(d, text, big, W - 220 if boxed else W - 160)
+    big, small = ImageFont.truetype(CAPTION_FONT, 60 if boxed else 72), ImageFont.truetype(FONT, 34)
+    lines = _wrap(d, text, big, W - 260)  # stays clear of the reel UI buttons on the right
     lh = 84 if boxed else 96
-    y = (H - lh * len(lines)) // 2 if center else 360
+    y = (H - lh * len(lines)) // 2 if center else 250  # above the video band, below the top app bar
     if boxed:
         bw = max(d.textlength(ln, font=big) for ln in lines) + 80
         d.rounded_rectangle(((W - bw) // 2, y - 30, (W + bw) // 2, y + lh * len(lines) + 20), 28, fill="white")
@@ -43,6 +45,10 @@ def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
         else:
             d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=6, stroke_fill="black")
         y += lh
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow.putalpha(img.getchannel("A").point(lambda a: a * 0.7))
+    img = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), img)
+    d = ImageDraw.Draw(img)
     d.text((W // 2, H - 150), AI_LABEL, font=small, fill=(255, 255, 255, 220), anchor="ma",
            stroke_width=3, stroke_fill="black")
     img.save(path)
@@ -67,29 +73,51 @@ def letterbox_crop(video: str) -> str:
     return _CROP[video]
 
 
-def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False):
+def _bumps(times, amp, decay):
+    """Expression in t: a spike of `amp` at each time, decaying exponentially (punch-ins, flashes)."""
+    return "+".join(f"{amp}*exp(-(t-{t:.3f})/{decay})*gte(t,{t:.3f})" for t in times) or "0"
+
+
+def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=()):
+    """Reel look: source fit in the middle over a blurred copy of itself, punch-in on every other beat,
+    slow-mo open + faster alternate cuts (speed ramp), white flash on each cut, light grade, loudnorm."""
     lb = letterbox_crop(video)
-    parts = []
+    parts, cuts, t = [], [], 0.0
     for i, (s, e) in enumerate(segs):
+        # shortcut: a sped-up segment reads up to 15% past its shot end (may show the next source shot); fine for a reel
+        r = 1.0 if still else 0.85 if i == 0 else 1.15 if i % 2 else 1.0
         src = f"trim=start={s}:end={s + 0.05},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={e - s}" \
-            if still else f"trim=start={s}:end={e},setpts=PTS-STARTPTS"
-        h = int(H * 1.15) if punch and i % 2 else H  # punch-in: every other cut 15% closer
-        parts.append(f"[0:v]{src},{lb}scale=-2:{h},crop={W}:{H},setsar=1,fps={FPS}[v{i}]")
-    look = ",eq=brightness=-0.12" if still else ""
-    fade_out = max(dur - 0.5, 0)
+            if still else f"trim=start={s}:end={s + (e - s) * r},setpts=(PTS-STARTPTS)/{r}"
+        parts.append(f"[0:v]{src},{lb}scale={FG_W}:{FG_H}:force_original_aspect_ratio=increase,"
+                     f"crop={FG_W}:{FG_H},setsar=1,fps={FPS},trim=duration={e - s}[v{i}]")
+        t += e - s
+        cuts.append(t)
+    zoom = f"1+{0.04 / dur:.4f}*t+" + (
+        _bumps(beats, 0.09, 0.1) if punch else _bumps(beats[::4], 0.04, 0.2) if still else _bumps(beats[::2], 0.07, 0.12))
+    flash = _bumps(cuts[:-1], 0.35, 0.07)
+    dark = -0.12 if still else 0
+    fade_out = max(dur - 0.4, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
-        f"concat=n={len(segs)}:v=1:a=0{look}[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
-        f"[1:a]afade=t=in:d=0.3,afade=t=out:st={fade_out}:d=0.5[a]"
+        f"concat=n={len(segs)}:v=1:a=0,split[a][b];" \
+        f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];" \
+        f"[b]scale=w='trunc({FG_W}*({zoom})/2)*2':h=-2:eval=frame,crop={W}:{FG_H}[fg];" \
+        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=contrast=1.08:saturation=1.2:brightness='{dark}+{flash}':eval=frame," \
+        f"vignette=PI/6[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
+        f"[1:a]loudnorm=I=-11:TP=-1.5:LRA=11,aresample=48000,afade=t=in:d=0.15,afade=t=out:st={fade_out}:d=0.4[a]"
     return ["ffmpeg", "-y", "-v", "error", "-i", video, "-ss", str(start), "-t", str(dur), "-i", audio,
             "-i", str(png), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", str(dur),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-c:a", "aac", "-b:a", "160k",
+            "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
             "-movflags", "+faststart", str(out)]
+
+
+def beats_of(audio: str, start: float, dur: float) -> list[float]:
+    y, sr = librosa.load(audio, sr=22050, offset=start, duration=dur)
+    return [float(t) for t in librosa.beat.beat_track(y=y, sr=sr, units="time")[1]]
 
 
 def beat_cuts(audio: str, start: float, dur: float, song_shots: list, min_len=0.7) -> list[list[float]]:
     """One segment per beat of the hook, each from a different shot of the whole video (fan-edit montage)."""
-    y, sr = librosa.load(audio, sr=22050, offset=start, duration=dur)
-    _, b = librosa.beat.beat_track(y=y, sr=sr, units="time")
+    b = beats_of(audio, start, dur)
     pts = [0.0]
     for t in list(b) + [dur]:
         if t - pts[-1] >= min_len and dur - t >= min_len or t == dur:
@@ -106,8 +134,10 @@ def render_clip(clip: dict):
     start, end = clip["start_s"], clip["end_s"]
     segs = clip["shots"] or [[start, end]]
     still, fan = clip["format"] == "lyric_slideshow", clip["format"] == "fan_edit"
+    dur = round(end - start, 2)
+    beats = beats_of(clip["audio_path"], start, dur)
     if fan:
-        segs = beat_cuts(clip["audio_path"], start, round(end - start, 2), clip["song_shots"] or [])
+        segs = beat_cuts(clip["audio_path"], start, dur, clip["song_shots"] or [])
     out = CLIPS / f"{clip['id']}.mp4"
     # rename at the end: the wall never sees a half-written file; pid in the name so two renderers can't clobber
     tmp = out.with_suffix(f".{os.getpid()}.part.mp4")
@@ -115,7 +145,7 @@ def render_clip(clip: dict):
         png = Path(td) / "o.png"
         overlay_png(clip["moment_ro"], center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
-                                  round(end - start, 2), still, tmp, punch=fan), check=True)
+                                  dur, still, tmp, punch=fan, beats=beats), check=True)
     tmp.replace(out)
 
 
