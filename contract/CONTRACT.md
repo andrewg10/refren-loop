@@ -9,7 +9,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
 
 ## Scriere
-- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter.
+- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2.
 - `POST /api/start` {song_id} (Andrei, intern) pornește pipeline-ul.
 - `POST /api/phase` {phase} (Andrei, intern) schimbă faza.
 

@@ -83,6 +83,8 @@ def vote(v: Vote):
         raise HTTPException(429, "prea multe voturi, încearcă mai târziu")
     try:
         with db.pool.connection() as c:
+            if db.get_phase(c) not in ("voting", "batch2"):
+                raise HTTPException(409, "votul nu e deschis acum")
             c.execute("insert into votes (clip_id, voter_id) values (%s,%s) on conflict do nothing",
                       (v.clip_id, v.voter_id))
     except psycopg.errors.ForeignKeyViolation:
