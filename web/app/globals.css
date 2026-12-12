@@ -92,3 +92,7 @@ body {
 /* Schimbare de fază pe perete: fade + urcare mică, scurt */
 @keyframes phase-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .phase-in { animation: phase-in 360ms cubic-bezier(.2,.8,.2,1); }
+
+/* Rezultate: pe proiector (>=1366px lățime) textul secundar rămâne la 28px; pe ferestre mici scade proporțional */
+:root { --res-t: 28px; }
+@media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
