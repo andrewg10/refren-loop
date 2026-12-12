@@ -104,8 +104,16 @@ def start(body: Start, bg: BackgroundTasks):
 
 
 @app.post("/api/phase", dependencies=[Depends(require_admin)])
-def phase(body: Phase):
+def phase(body: Phase, bg: BackgroundTasks):
     if body.phase not in PHASES:
         raise HTTPException(422, f"phase in {PHASES}")
+    if body.phase == "learning":  # closes the vote, builds the learning + batch 2, then -> batch2
+        with db.pool.connection() as c:
+            song_id = c.execute("select song_id from app_state").fetchone()["song_id"]
+        if not pipeline.RUNNING.acquire(blocking=False):
+            raise HTTPException(409, "pipeline deja pornit")
+        db.set_phase("learning")
+        bg.add_task(pipeline.run_batch2, song_id)  # releases RUNNING when done
+        return {"ok": True}
     db.set_phase(body.phase)
     return {"ok": True}

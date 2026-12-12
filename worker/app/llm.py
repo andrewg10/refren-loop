@@ -51,3 +51,35 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
     except Exception as e:  # network, auth, bad JSON: keep the fallbacks
         print(f"[llm] fallback moments: {type(e).__name__}: {e}")
     return out
+
+
+FORMAT_RO = {"pov_text": "POV-ul", "lyric_slideshow": "slideshow-ul cu text"}
+
+
+def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) -> tuple[str, list[str]]:
+    """ranked = batch-1 clips by votes desc. -> (one-sentence learning_ro, one new moment per hook, all in fmt)."""
+    top = ranked[0]
+    learning = (f"Sala a votat {FORMAT_RO.get(fmt, fmt)} ({top['votes']} voturi pentru „{top['moment_ro']}”), "
+                f"așa că batch 2 e tot {FORMAT_RO.get(fmt, fmt)}, pe toate cele {len(hooks)} hook-uri.")
+    moments = [FALLBACK[fmt][i % 3] for i in range(len(hooks))]
+    try:
+        data = ask_json(
+            "Analizezi voturile live ale unei săli pentru clipuri verticale de muzică și scrii în română. "
+            "1) learning: O SINGURĂ propoziție (max 25 cuvinte) despre ce a preferat sala, bazată DOAR pe cifrele primite; "
+            "nu inventa cifre, fără nume tehnice (pov_text, hook 0); spune „momentul 1/2/3”, nu „hook”. 2) moments: câte un text nou pentru fiecare hook, în formatul câștigător, în stilul "
+            "textului câștigător dar diferit de el. Max 9 cuvinte, fără hashtaguri, emoji sau citate din versuri. "
+            'pov_text începe cu "POV:". Răspunde cu JSON: {"learning":"...","moments":[{"hook":0,"text":"..."}]}',
+            json.dumps({"song": f'{song["title"]} - {song["artist"]}', "winning_format": FORMAT_RO.get(fmt, fmt),
+                        "votes": [{"format": FORMAT_RO.get(c["format"], c["format"]), "hook_nr": c["hook_pos"] + 1, "text": c["moment_ro"],
+                                   "votes": c["votes"]} for c in ranked],
+                        "need_hooks (folosește aceste indexuri în moments)": list(range(len(hooks)))}, ensure_ascii=False))
+        t = str(data.get("learning", "")).strip()
+        if 10 <= len(t) <= 240:
+            learning = t
+        for m in data.get("moments", []):
+            i, t = int(m["hook"]), str(m["text"]).strip()
+            if 0 <= i < len(hooks) and 3 <= len(t) <= 90:
+                moments[i] = t
+    except Exception as e:
+        print(f"[llm] fallback batch2: {type(e).__name__}: {e}")
+    return learning, moments
