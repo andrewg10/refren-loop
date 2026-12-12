@@ -64,3 +64,22 @@ body {
 /* Bara activa din grafic: aurie, cu glow */
 .bar-on { background: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
 .bar-off { background: #26231f; }
+
+/* ——— Perete (proiector) și rezultate ——— */
+/* Arcul cercului: auriu cu glow, animat scurt când se schimbă procentul */
+.ring-arc {
+  transition: stroke-dashoffset 600ms cubic-bezier(.2,.8,.2,1);
+}
+/* Clipul care conduce: contur auriu în loc de violet (singurul accent de pe ecran) */
+.card-lead {
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--gold) 55%, transparent) !important;
+}
+/* Numărul de voturi „sare” scurt la fiecare vot nou */
+@keyframes bump { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.bump { animation: bump 320ms cubic-bezier(.2,.8,.2,1); display: inline-block; }
+/* Bare: creșterea se vede, dar scurt */
+.bar-grow { transition: height 500ms cubic-bezier(.2,.8,.2,1), width 500ms cubic-bezier(.2,.8,.2,1); }
+/* Placeholder „se randează”: pulsație discretă */
+@keyframes breathe { 0%,100% { opacity: .45; } 50% { opacity: .9; } }
+.breathe { animation: breathe 1.8s ease-in-out infinite; }
