@@ -6,6 +6,7 @@ import type { Phase } from "@/lib/contract";
 import { ClipCard } from "./ClipCard";
 import { liveBatch } from "@/lib/results";
 import { useDemoPhase } from "@/lib/useDemoPhase";
+import { PhoneSwitch, usePhone } from "@/lib/phone";
 
 type Decision = "like" | "skip";
 const STORE = "refren_decisions";
@@ -13,6 +14,7 @@ const RUN_STORE = "refren_run_id"; // run_id-ul pentru care sunt valabile decizi
 
 export function VoteScreen() {
   const state = useDemoPhase(useRefrenState());
+  const ph = usePhone();
   const [decided, setDecided] = useState<Record<string, Decision>>({});
   // 409 de la /api/vote: votul e închis chiar dacă polling-ul încă arată faza veche
   const [closedPhase, setClosedPhase] = useState<Phase | null>(null);
@@ -120,7 +122,10 @@ export function VoteScreen() {
   return (
     <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
       <header>
-        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · {state.song.title}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · {state.song.title}</p>
+          <PhoneSwitch />
+        </div>
         {votingOpen && ready.length > 0 ? (
           <>
             <h1 className="mt-1 text-lg font-semibold leading-snug">Ai posta acest clip pe contul tău?</h1>
@@ -139,7 +144,7 @@ export function VoteScreen() {
       </header>
 
       <section className="relative my-3 min-h-0 flex-1" style={{ containerType: "size" }}>
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: "min(100cqw, calc(100cqh * 9 / 16))", aspectRatio: "9 / 16" }}>
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: `calc(min(100cqw, 100cqh * ${ph.ratio}) * ${ph.scale})`, aspectRatio: `${ph.w} / ${ph.h}` }}>
           {!votingOpen ? (
             closed ? (
               <Empty title="Votul s-a închis" text="Mulțumim! Uită-te pe ecranul mare: AI-ul învață din voturi și pregătește batch 2. Ține pagina deschisă." />
