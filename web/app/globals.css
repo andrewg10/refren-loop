@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* REFREN Loop — design tokens (paleta din demo + culorile de hook) */
+:root {
+  --bg: #080808;
+  --card: #111010;
+  --line: #24211c;
+  --ink: #f0e6d3;
+  --dim: #8d8577;
+  --gold: #c9a96e;
+  --hook-a: #6fa8dc;
+  --hook-b: #c9a96e;
+  --hook-c: #b48be0;
+  /* atmosfera: violet saturat, doar lumina discreta; hook C ramane punct plin deschis */
+  --glow: #9250e8;
+  --gold-hi: #e3c27f;
+  --radius-card: 24px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-gold: var(--gold);
+  --color-hook-a: var(--hook-a);
+  --color-hook-b: var(--hook-b);
+  --color-hook-c: var(--hook-c);
+  --color-glow: var(--glow);
+  --color-gold-hi: var(--gold-hi);
+  --radius-card: var(--radius-card);
+  --font-display: var(--font-caslon), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Carduri: negre, colt mare, contur fin, lumina violet discreta (niciodata fundal plin) */
+.card-glow {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--glow) 35%, var(--line));
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 40px -12px color-mix(in srgb, var(--glow) 55%, transparent);
+}
+/* Actiunea principala: auriu plin */
+.btn-gold {
+  background: var(--gold);
+  color: var(--bg);
+  border-radius: 16px;
+  min-height: 48px;
+  font-weight: 600;
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+/* Bara activa din grafic: aurie, cu glow */
+.bar-on { background: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
+.bar-off { background: #26231f; }
+
+/* ——— Perete (proiector) și rezultate ——— */
+/* Arcul cercului: auriu cu glow, animat scurt când se schimbă procentul */
+.ring-arc {
+  transition: stroke-dashoffset 600ms cubic-bezier(.2,.8,.2,1);
+}
+/* Clipul care conduce: contur auriu în loc de violet (singurul accent de pe ecran) */
+.card-lead {
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--gold) 55%, transparent) !important;
+}
+/* Numărul de voturi „sare” scurt la fiecare vot nou */
+@keyframes bump { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.bump { animation: bump 320ms cubic-bezier(.2,.8,.2,1); display: inline-block; }
+/* Bare: creșterea se vede, dar scurt */
+.bar-grow { transition: height 500ms cubic-bezier(.2,.8,.2,1), width 500ms cubic-bezier(.2,.8,.2,1); }
+/* Placeholder „se randează”: pulsație discretă */
+@keyframes breathe { 0%,100% { opacity: .45; } 50% { opacity: .9; } }
+.breathe { animation: breathe 1.8s ease-in-out infinite; }

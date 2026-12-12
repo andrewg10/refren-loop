@@ -1,0 +1,67 @@
+"use client";
+import { useState } from "react";
+import { API_BASE } from "@/lib/useRefrenState";
+import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contract";
+import { noBreak } from "@/lib/text";
+import { HookDot } from "./HookDot";
+
+// Card 9:16 pentru proiector: video mut în buclă (sau poster tipografic), voturile mari jos.
+export function WallClip({ clip, state, share, lead }: { clip: Clip; state: RefrenState; share: number; lead: boolean }) {
+  const tok = hookToken(state, clip.hook_id);
+  const [videoOk, setVideoOk] = useState(true);
+  const ready = clip.status === "ready";
+  const showVideo = Boolean(API_BASE) && ready && videoOk;
+
+  return (
+    <article
+      className={`card-glow relative flex h-full flex-col overflow-hidden ${lead ? "card-lead" : ""}`}
+      style={{ aspectRatio: "9 / 16" }}
+      aria-label={`${FORMAT_RO[clip.format]}: ${clip.moment_ro}, ${clip.votes} voturi`}
+    >
+      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 60%)" }} />
+      {showVideo && (
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          src={`${API_BASE}${clip.video_url}`}
+          autoPlay muted loop playsInline preload="auto"
+          onError={() => setVideoOk(false)}
+          ref={(el) => { if (el?.error) setVideoOk(false); }}
+        />
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
+
+      <header className="relative flex items-center gap-3 p-5">
+        <HookDot letter={tok.letter} color={tok.color} size={40} />
+        <span className="font-mono text-[28px] uppercase tracking-wider text-ink">{FORMAT_RO[clip.format]}</span>
+      </header>
+
+      {!showVideo && (
+        <div className="relative flex flex-1 items-center px-6">
+          {ready ? (
+            <p className="font-display text-[clamp(28px,2.2vw,44px)] leading-tight text-balance">{noBreak(clip.moment_ro)}</p>
+          ) : (
+            <p className="breathe font-mono text-[28px] uppercase tracking-wider text-dim">
+              {clip.status === "failed" ? "Nu a ieșit" : clip.status === "rendering" ? "Se randează…" : "În coadă"}
+            </p>
+          )}
+        </div>
+      )}
+
+      <footer className="relative mt-auto p-5">
+        {showVideo && <p className="mb-3 font-display text-[clamp(28px,1.9vw,38px)] leading-tight text-balance">{noBreak(clip.moment_ro)}</p>}
+        {ready && (
+          <>
+            <div className="flex items-baseline justify-between gap-3">
+              {/* key = voturi => animația „bump” rulează la fiecare vot nou */}
+              <span key={clip.votes} className="bump font-display text-[clamp(44px,3.6vw,72px)] font-bold leading-none">{clip.votes}</span>
+              <span className="font-mono text-[28px] text-dim">{share}%</span>
+            </div>
+            <div className="mt-3 h-3 overflow-hidden rounded-full bar-off">
+              <div className={`bar-grow h-full rounded-full ${lead ? "bar-on" : "bg-dim/60"}`} style={{ width: `${share}%` }} />
+            </div>
+          </>
+        )}
+      </footer>
+    </article>
+  );
+}
