@@ -49,7 +49,7 @@ def set_phase(phase: str):
 def build_state() -> dict:
     """Exactly the shape of contract/mock.json."""
     with pool.connection() as c:
-        st = c.execute("select phase, song_id from app_state").fetchone()
+        st = c.execute("select phase, song_id, run_id from app_state").fetchone()
         song = c.execute("select id,title,artist,duration_s from songs where id=%s", (st["song_id"],)).fetchone()
         hooks = c.execute(
             "select id,song_id,start_s,end_s,score,reason_ro from hooks where song_id=%s order by pos", (st["song_id"],)
@@ -64,5 +64,5 @@ def build_state() -> dict:
         learn = c.execute(
             "select batch, ranked_clip_ids, text_ro from learnings where song_id=%s order by batch", (st["song_id"],)
         ).fetchall()
-    return {"phase": st["phase"], "vote_url": VOTE_URL, "song": song, "hooks": hooks, "clips": clips,
+    return {"phase": st["phase"], "run_id": st["run_id"], "vote_url": VOTE_URL, "song": song, "hooks": hooks, "clips": clips,
             "learnings": learn}

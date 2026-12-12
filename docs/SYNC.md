@@ -6,6 +6,8 @@ sub „Întrebări deschise” sau „Răspunsuri web”, cu data/ora. Nu șterg
 Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 
 ## Ce s-a schimbat în backend (cel mai nou sus)
+- 12 Dec 13:30 — `run_id` în `/api/state` (top-level, string, nou la fiecare start, și din cache). E în CONTRACT + mock. Răspuns la întrebarea lui Mario ✓.
+- 12 Dec 13:25 — „Sub Pielea Mea” (imagine statică) înlocuită cu „Imperfect”: song_id `imperfect`.
 - 12 Dec 13:00 — 3 piese pre-randate: `aici`, `my_favourite_man`, `imperfect`. `./ops/admin.sh start <id>` = instant din cache (voturi resetate, phase voting); `fresh <id>` = randare live (~40s).
 - 12 Dec 12:40 — formatele 3-4 (`fan_edit`, `song_when`) există; batch 1 live rămâne 6 clipuri (pov_text, lyric_slideshow). Pot deveni 12 dacă le pornim.
 - 12 Dec 12:35 — PR #3 (web): fără moment_ro peste video, etichete AI, API implicit pe același domeniu, mock doar cu `NEXT_PUBLIC_MOCK=1`. Nu mai e nevoie de `web/.env.local`.

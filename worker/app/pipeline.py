@@ -29,7 +29,7 @@ def run(song_id: str):
             # wipe previous run of this song (hooks cascade to clips, votes) so the demo can restart
             c.execute("delete from hooks where song_id=%s", (song_id,))
             c.execute("delete from learnings where song_id=%s", (song_id,))
-            c.execute("update app_state set phase='rendering', song_id=%s", (song_id,))
+            c.execute("update app_state set phase='rendering', song_id=%s, run_id=gen_random_uuid()::text", (song_id,))
 
         hooks = find_hooks(song["audio_path"], n=3)
 
@@ -146,4 +146,4 @@ def reuse(song_id: str):
                      where h.song_id=%s)""", (song_id,))
         c.execute("delete from clips where batch=2 and hook_id in (select id from hooks where song_id=%s)", (song_id,))
         c.execute("delete from learnings where song_id=%s", (song_id,))
-        c.execute("update app_state set phase='voting', song_id=%s", (song_id,))
+        c.execute("update app_state set phase='voting', song_id=%s, run_id=gen_random_uuid()::text", (song_id,))

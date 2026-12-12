@@ -7,6 +7,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - clip: {id, hook_id, batch(1|2), format("pov_text"|"lyric_slideshow"|"fan_edit"|"song_when"), moment_ro, video_url, status("queued"|"rendering"|"ready"|"failed"), votes}
 - learning: {batch, ranked_clip_ids[], text_ro (o frază)}
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
+- run_id: string, nou la fiecare `/api/start` (și din cache). Schimbat => telefonul uită voturile locale.
 
 ## Scriere
 - `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2, 429 la >10 voturi/10s de la același voter_id, 404 clip necunoscut.
