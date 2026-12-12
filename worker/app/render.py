@@ -3,7 +3,7 @@ pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
-festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption + gold song tag under the video.
+festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small UPPERCASE caption + gold song tag under the video.
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
@@ -39,10 +39,13 @@ def _wrap(d, text, font, max_w):
 def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    big, small = ImageFont.truetype(CAPTION_FONT, 60 if boxed else 72), ImageFont.truetype(FONT, 34)
+    # Andrei's approved caption: UPPERCASE, Helvetica Neue Medium ~58px, white, 3px dark stroke, no box, bottom of the video band
+    if text and not boxed:
+        text = text.upper()
+    big = ImageFont.truetype(CAPTION_FONT, 60) if boxed else ImageFont.truetype(NEUE, 58, index=10)
     lines = _wrap(d, text, big, W - 260) if text else []  # stays clear of the reel UI buttons on the right
-    lh = 84 if boxed else 96
-    y = (H - lh * len(lines)) // 2 if center else 250  # above the video band, below the top app bar
+    lh = 84 if boxed else 74
+    y = (H - lh * len(lines)) // 2 if center else (250 if boxed else int(H * 0.705) - lh * len(lines) - 40)
     if boxed and lines:
         bw = max(d.textlength(ln, font=big) for ln in lines) + 80
         d.rounded_rectangle(((W - bw) // 2, y - 30, (W + bw) // 2, y + lh * len(lines) + 20), 28, fill="white")
@@ -50,7 +53,7 @@ def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False)
         if boxed:
             d.text((W // 2, y), ln, font=big, fill="black", anchor="ma")
         else:
-            d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=6, stroke_fill="black")
+            d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=3, stroke_fill="black")
         y += lh
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     shadow.putalpha(img.getchannel("A").point(lambda a: a * 0.7))
@@ -65,12 +68,12 @@ NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
 
 
 def festival_png(caption: str, title: str, artist: str, path: Path):
-    """Small lowercase caption + gold song tag, text only, under the video + corner AI tag."""
+    """Small UPPERCASE caption (same style as the other formats) + gold song tag, text only, under the video + corner AI tag."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     cap = ImageFont.truetype(NEUE, 50, index=10)  # Helvetica Neue Medium
     y = int(H * 0.705)  # bottom (Andrei): just under the video band, above the phone card footer
     for ln in _wrap(d, caption, cap, W - 300):
-        d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma"); y += 62
+        d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma", stroke_width=3, stroke_fill="black"); y += 62
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * .8))
     img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img); d = ImageDraw.Draw(img)
     # song tag: text only, no box (Andrei), gold title under the caption, still inside the top quarter
@@ -115,8 +118,8 @@ def source_fps(video: str) -> str:
 
 
 def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=()):
-    """Reel look (toned down): source fit in the middle over a blurred copy of itself, light punch-ins on the beat,
-    soft flash on every other cut, light grade, loudnorm."""
+    """Source fit in the middle over a blurred copy of itself, played as in the original video: no zoom pulse,
+    no flash, no grade (Andrei: effects only on the text). `punch`/`beats` are kept for the callers, unused."""
     lb = letterbox_crop(video)
     fps = source_fps(video)
     parts, cuts, t = [], [], 0.0
@@ -128,17 +131,13 @@ def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, bea
                      f"crop={FG_W}:{FG_H},setsar=1,fps={fps},trim=duration={e - s}[v{i}]")
         t += e - s
         cuts.append(t)
-    zoom = "1+" + (
-        _bumps(beats[::2], 0.04, 0.12) if punch else _bumps(beats[::4], 0.02, 0.2) if still else _bumps(beats[::4], 0.03, 0.15))
-    flash = _bumps(cuts[:-1:2], 0.12, 0.06)  # toned down: soft flash on every other cut
     dark = -0.12 if still else 0
     fade_out = max(dur - 0.4, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
         f"concat=n={len(segs)}:v=1:a=0,split[a][b];" \
         f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];" \
-        f"[b]scale=w='trunc({FG_W}*({zoom})/2)*2':h=-2:eval=frame,crop={W}:{FG_H}[fg];" \
-        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=contrast=1.04:saturation=1.08:brightness='{dark}+{flash}':eval=frame," \
-        f"vignette=PI/9[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
+        f"[b]scale={FG_W}:-2,crop={W}:{FG_H}[fg];" \
+        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=brightness={dark}[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
         f"[1:a]loudnorm=I=-11:TP=-1.5:LRA=11,aresample=48000,afade=t=in:d=0.15,afade=t=out:st={fade_out}:d=0.4[a]"
     return ["ffmpeg", "-y", "-v", "error", "-i", video, "-ss", str(start), "-t", str(dur), "-i", audio,
             "-i", str(png), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", str(dur),
@@ -184,7 +183,7 @@ def render_clip(clip: dict):
         with db.pool.connection() as c:
             captions = c.execute("select captions from app_state").fetchone()["captions"]
         if fest:  # the quiet caption is the format itself: always burned in (web skips its overlay for festival)
-            festival_png(clip["moment_ro"].lower(), clip["title"], clip["artist"], png)
+            festival_png(clip["moment_ro"].upper(), clip["title"], clip["artist"], png)
         else:
             overlay_png(clip["moment_ro"] if captions else None, center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
