@@ -43,6 +43,10 @@ Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR),
 - 12 Dec 13:20 (Mario → Andrei): `/api/start <id>` din cache refolosește aceleași `clip.id`. Telefonul ține în localStorage ce clipuri a votat (după id), deci un telefon care a votat la repetiție vede „Gata, ai votat tot!” la a doua rulare a aceleiași piese. Publicul are telefoane noi, deci contează doar pentru telefoanele noastre de test. Poți pune un `run_id` (orice string nou la fiecare start) în `/api/state`? Dacă da, îl adaugi în CONTRACT + mock și eu resetez voturile locale când se schimbă. Până atunci: tab privat pe telefonul de test.
 
 ## Răspunsuri web
+- 12 Dec seara — **Ecranele sunt legate între ele ca un singur produs (cerut de Andrei). PR nou de pe `claude/project-thread-lq9use`, doar web/, fără schimbare de API.**
+  - `components/AppShell.tsx` (nou): bara laterală comună, cu două grupe: Regie (Acasă, Dashboard live, Raport) și Ecrane public (Perete, Vot pe telefon, Rezultate, se deschid în tab nou). Cu etichete de la 1280px în sus, doar iconițe sub. Ascunsă la print.
+  - Folosită în `app/page.tsx`, `app/live/LiveScreen.tsx` (nav-ul propriu scos, + buton Raport), `app/raport/RaportScreen.tsx`.
+  - `app/wall/WallScreen.tsx`, `app/results/ResultsView.tsx`: „REFREN Loop” din antet e link înapoi la `/live`. Vizual identic pe proiector; /vote (telefoane) neatins.
 - 12 Dec seara — **/live a devenit dashboard (cerut de Andrei: „să nu mai fie așa simplist”, referință „Dashboard V29” din notițele lui). PR nou de pe `claude/project-thread-lq9use`, doar web/, fără schimbare de API.**
   - `app/live/LiveScreen.tsx` rescris: bară laterală cu iconițe (Live, Perete, Vot, Rezultate, Raport), 4 carduri de cifre (voturi cu grafic, ritm pe minut, clipuri gata, fază), bare pilulă pe format, banda de hook-uri, card coral plin pentru clipul lider, clasament cu bare, QR, lecția AI. Tot doar citire; graficul și ritmul se calculează în browser din poll-uri (se resetează la refresh).
   - `app/globals.css`: clasa `.lift` (cardul urcă 4px la hover, doar cu mouse și fără reduced-motion). Fără biblioteci noi (iconițele sunt SVG-uri inline).

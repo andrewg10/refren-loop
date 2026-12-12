@@ -7,18 +7,10 @@ import { FORMAT_RO, hookToken, type Phase } from "@/lib/contract";
 import { clipsOf, formatTallies, hookTallies, leader, liveBatch, pct, resultsBatch, totalVotes, wallOrder } from "@/lib/results";
 import { HookStrip } from "@/components/HookStrip";
 import { VoteQr } from "@/components/VoteQr";
+import { AppShell } from "@/components/AppShell";
 
 const PHASES: [Phase, string][] = [["idle", "Așteptare"], ["rendering", "Generare"], ["voting", "Vot"], ["learning", "AI-ul învață"], ["batch2", "Batch 2"]];
 const STATUS = { ready: "gata", rendering: "se randează", queued: "în coadă", failed: "eșuat" } as const;
-// Iconițe liniare proprii (fără bibliotecă nouă): un path pe ecran
-const NAV = [
-  { href: "/live", label: "Live", d: "M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z" },
-  { href: "/wall", label: "Perete", d: "M3 5h18v11H3zM8 20h8M12 16v4" },
-  { href: "/vote", label: "Vot", d: "M8 3h8v18H8zM11 18h2" },
-  { href: "/results", label: "Rezultate", d: "M7 4h10v5a5 5 0 0 1-10 0zM12 14v5M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" },
-  { href: "/raport", label: "Raport", d: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" },
-];
-
 /** Totalul de voturi la fiecare poll (max 2 min), ca să desenăm graficul și ritmul fără endpoint nou. */
 function useHistory(total: number) {
   const [h, setH] = useState<number[]>([]);
@@ -52,17 +44,7 @@ export function LiveScreen() {
   const learning = state.learnings.find((l) => l.batch === resultsBatch(state));
 
   return (
-    <div className="flex min-h-dvh w-full">
-      <nav className="sticky top-0 flex h-dvh w-16 shrink-0 flex-col items-center gap-2 border-r border-line py-4" aria-label="Ecrane">
-        <Link href="/" className="mb-3 grid size-10 place-items-center rounded-xl bg-accent font-display text-lg font-extrabold text-bg" aria-label="REFREN Loop, meniu">R</Link>
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} title={n.label} aria-label={n.label} aria-current={n.href === "/live" ? "page" : undefined}
-            className={`grid size-10 place-items-center rounded-xl hover:bg-card hover:text-ink ${n.href === "/live" ? "bg-card text-ink ring-1 ring-line" : "text-dim"}`}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={n.d} /></svg>
-          </Link>
-        ))}
-      </nav>
-
+    <AppShell active="/live">
       <main className="flex min-w-0 flex-1 flex-col gap-4 p-5">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
@@ -74,6 +56,7 @@ export function LiveScreen() {
               <span className={`size-2 rounded-full ${stale ? "bg-dim" : "breathe bg-accent"}`} />
               {stale ? "reconectare…" : PHASES[at]?.[1] ?? state.phase}
             </span>
+            <Link href="/raport" className="rounded-full border border-line px-4 py-2 font-semibold">Raport</Link>
             <Link href="/wall" target="_blank" className="rounded-full bg-ink px-4 py-2 font-semibold text-bg">Deschide peretele ↗</Link>
           </div>
         </header>
@@ -179,7 +162,7 @@ export function LiveScreen() {
           </div>
         </section>
       </main>
-    </div>
+    </AppShell>
   );
 }
 
