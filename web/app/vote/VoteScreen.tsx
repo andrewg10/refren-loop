@@ -9,6 +9,7 @@ import { useDemoPhase } from "@/lib/useDemoPhase";
 
 type Decision = "like" | "skip";
 const STORE = "refren_decisions";
+const RUN_STORE = "refren_run_id"; // run_id-ul pentru care sunt valabile deciziile din STORE
 const SWIPE_PX = 110; // cât trebuie tras ca să conteze ca vot
 const EXIT_MS = 260;
 
@@ -41,6 +42,20 @@ export function VoteScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- citire unică din localStorage după hidratare
     try { setDecided(JSON.parse(localStorage.getItem(STORE) ?? "{}")); } catch {}
   }, []);
+
+  // Run nou (/api/start, și din cache): voturile vechi nu mai contează, telefonul arată din nou toate clipurile.
+  // Fără run_id (mock vechi / încărcare) nu atingem nimic.
+  const runId = state.run_id;
+  useEffect(() => {
+    if (!runId) return;
+    if (localStorage.getItem(RUN_STORE) === runId) return;
+    localStorage.setItem(RUN_STORE, runId);
+    localStorage.removeItem(STORE);
+    rejected.current.clear();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resetare când worker-ul pornește un run nou
+    setDecided({});
+    setClosedPhase(null);
+  }, [runId]);
 
   // Doar batch-ul activ: în „voting” batch 1, în „batch2” batch 2 (altfel apar clipuri din runda greșită)
   const batch = liveBatch(state);

@@ -126,7 +126,7 @@ Pagina „Test tokeni” (cerc, bare, puncte, buton) e acum la `/tokeni`.
 - Tragi cardul: se mișcă pe X și se rotește `dx/22` grade. Prag de vot: **110px**. Sub prag revine.
 - Cât tragi apar „ștampilele”: `♥ Da` auriu (stânga, -12°) și `✕ Nu` dim (dreapta, +12°), mono 24px, contur 4px, opacitatea crește până la prag.
 - Ieșire: cardul zboară ±520px în 260ms, apoi următorul.
-- Tastatură: → = ♥, ← = ✕. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`. `run_id` din `/api/state` (nou la fiecare start) trebuie să reseteze deciziile locale pe telefon (din CONTRACT.md; **încă neimplementat în `web/`**, fără schimbare vizuală).
+- Tastatură: → = ♥, ← = ✕. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`. `run_id` din `/api/state` (nou la fiecare start) resetează deciziile locale pe telefon (cheia `refren_run_id`; fără schimbare vizuală).
 
 ### Stări
 

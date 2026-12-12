@@ -11,7 +11,7 @@ export interface Clip {
 }
 export interface Learning { batch: number; ranked_clip_ids: string[]; text_ro: string }
 export interface RefrenState {
-  phase: Phase; vote_url: string; song: Song; hooks: Hook[]; clips: Clip[]; learnings: Learning[];
+  phase: Phase; run_id?: string; vote_url: string; song: Song; hooks: Hook[]; clips: Clip[]; learnings: Learning[];
 }
 
 export const FORMAT_RO: Record<ClipFormat, string> = {
