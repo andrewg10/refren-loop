@@ -134,3 +134,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Prezentare: în fullscreen (butonul din bară sau F11) bara laterală dispare, rămâne doar ecranul */
 :root:fullscreen [data-rail] { display: none; }
 @media (display-mode: fullscreen) { [data-rail] { display: none; } }
+
+/* Acasă (moodboard premium): titlul urcă rând cu rând, formele din fundal plutesc încet */
+@keyframes line-rise { from { transform: translateY(105%); } }
+.line-rise { animation: line-rise 1.1s cubic-bezier(.22,1,.36,1) both; }
+@keyframes orb-drift { to { transform: translate3d(-9vmin, 6vmin, 0) scale(1.12); } }
+.orb { animation: orb-drift 18s cubic-bezier(.22,1,.36,1) infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .line-rise, .orb { animation: none; } }
