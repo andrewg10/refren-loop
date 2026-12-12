@@ -13,7 +13,9 @@ Scriptul de 4 min din `DEMO-SCRIPT.md` și Q&A-ul de 3 min din `QA.md` rămân p
 
 **Categoria: Jackpot – conținut automat pentru artiști.** Blocată de Andrei pe pass-ul Hackstage, nu se mai schimbă.
 
-Ideea blocată pe pass **[rezumat; lipiți aici textul literal de pe pass, eu nu îl am]**: motor pentru piese, care pornește de la videoclipul oficial al casei de discuri, găsește momentele, scrie texte în română și face clipuri TikTok/Reels în stil de fan, fiecare cu o ipoteză; oamenii votează live prin QR, iar rezultatele (mai târziu și cifrele reale de pe platforme) rescriu următorul set. Fără fani AI, fără deepfake, fără conturi false, cu aprobarea artistului.
+Ideea blocată pe pass (12 Dec, 17:59), text literal:
+
+> REFREN Loop (Jackpot – conținut automat pentru artiști): un motor de testare creativă pentru piese. Din piesa și materialele video pe care labelul le are deja, găsește cele mai bune 7–15 secunde, scrie „momente” în română și generează într-un minut clipuri TikTok/Reels în stil de fan, fiecare cu o ipoteză clară. Oamenii votează clipurile live de pe telefon, prin QR, iar rezultatele (și, ulterior, statisticile reale de pe platforme) rescriu automat următorul batch. Fără fani AI, fără deepfake, fără conturi false – doar materiale oficiale și aprobarea artistului. Pentru echipele de marketing ale caselor de discuri, artiști și creatori.
 
 **Produsul rămâne pe muzică.** Schimbarea completă a ideii = descalificare. Tot ce e mai jos la „Ce urmează” e extensie a aceleiași idei, nu altă idee.
 
