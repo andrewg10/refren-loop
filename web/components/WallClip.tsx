@@ -39,7 +39,7 @@ export function WallClip({ clip, state, share, lead, feed = "tiktok" }: { clip: 
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-bg/75 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg/85 to-transparent" />
           {/* textul din clip: peste imagine, ca într-un feed real (cadrul 16:9 stă între 34% și 66%) */}
-          {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[35%] h-[30%] pl-[6%] pr-[20%]" className="text-[clamp(13px,min(1.05vw,2vh),24px)]" />}
+          {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} band="top-[54%] h-[15%] pl-[6%] pr-[20%]" className="text-[clamp(13px,min(1.05vw,2vh),24px)]" />}
           {ready && <FeedChrome feed={feed} votes={clip.votes} lead={lead} top={ph.headerPad} who={`Hook ${tok.letter} · ${FORMAT_RO[clip.format]}`} sound={`${state.song.title} · ${state.song.artist}`} />}
 
           {/* clip încă nerandat: doar eticheta, fără interfața de feed */}
