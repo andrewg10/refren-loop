@@ -36,6 +36,11 @@ Making clips automatically is not new. The new part is the loop: generate, test 
 - **Fans:** a say in what gets posted, at a listening party, fan meet or concert screen.
 - **After Hackstage (plan, not built):** pilot on 3 releases with Ventira Studio, only with the label's consent on its materials (event rules Art. 8.4/9). Next steps would be all 4 formats on, importing real post-performance metrics to check the room's vote against the platform, and a concert mode for thousands of voters. *(Concert-scale voting is untested: **guess**.)*
 
+## Next (roadmap, not built)
+Both are extensions of the same idea, not a pivot. The product at Hackstage stays music: the idea is locked on the pass under the challenge "Jackpot – conținut automat pentru artiști", and changing it completely means disqualification.
+1. **Learn from real stats.** After posting, read the clip's real performance through the platforms' official read-only APIs (TikTok, Meta) and feed it into the next batch next to the room's vote. Posting stays human: drafts only, per-clip approval, never duplicate content. *(API access is unverified: **guess**.)*
+2. **Any long-form video.** The same engine later on podcasts, vlogs and interviews, with a transcript-based moment finder instead of the chorus finder.
+
 ## Jury version (RO, 3 lines)
 Casele de discuri aleg azi pe ghicite ce fragment, ce text și ce format postează, și află abia după zile dacă a mers.
 REFREN Loop ia videoclipul oficial, găsește refrenele, face clipuri verticale cu text scris de Claude, iar sala votează live de pe telefon.
