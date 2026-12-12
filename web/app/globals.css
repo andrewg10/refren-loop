@@ -71,6 +71,20 @@ body {
   transition: stroke-dashoffset 600ms cubic-bezier(.2,.8,.2,1);
 }
 /* Clipul care conduce: contur auriu în loc de violet (singurul accent de pe ecran) */
+/* Telefon (Andrei, 12 Dec): clipul se vede 1:1, 9:16, ca pe un telefon real, într-un ecran cu ramă și dynamic island. Păstrează-l așa. */
+.phone {
+  position: relative;
+  background: #000;
+  border: 7px solid #17150f;
+  border-radius: 2.6rem;
+  box-shadow: 0 0 0 1.5px #3a352d, 0 28px 60px -22px rgb(0 0 0 / .85);
+}
+.phone::before {
+  content: ""; position: absolute; z-index: 30; pointer-events: none;
+  top: 1.6%; left: 50%; width: 26%; height: 2.4%; transform: translateX(-50%);
+  background: #000; border-radius: 999px;
+}
+
 .card-lead {
   border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--gold) 55%, transparent) !important;
