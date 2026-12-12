@@ -22,7 +22,7 @@ export function ProgressRing({ value, size = 320, fluid = false, children }: { v
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        <circle cx={S / 2} cy={S / 2} r={r} fill="none" stroke="#26231f" strokeWidth={stroke} />
+        <circle cx={S / 2} cy={S / 2} r={r} fill="none" stroke="#3a352d" strokeWidth={stroke} />
         <circle
           cx={S / 2} cy={S / 2} r={r} fill="none"
           stroke="var(--gold)" strokeWidth={stroke} strokeLinecap="round"

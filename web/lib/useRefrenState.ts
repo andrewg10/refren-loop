@@ -20,6 +20,21 @@ export function isLoading(state: RefrenState) {
   return !USE_MOCK && state.vote_url === "";
 }
 
+// Ultimul răspuns bun de la /api/state (pentru indicatorul „reconectare…” de pe perete)
+let lastOkAt = 0;
+const STALE_MS = 5000;
+
+/** true dacă /api/state n-a mai răspuns de 5s (doar live, după primul răspuns). */
+export function useStale(): boolean {
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    if (USE_MOCK) return;
+    const id = setInterval(() => setStale(lastOkAt > 0 && Date.now() - lastOkAt > STALE_MS), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return stale;
+}
+
 export function useRefrenState(): RefrenState {
   const [state, setState] = useState<RefrenState>(START);
   useEffect(() => {
@@ -28,7 +43,7 @@ export function useRefrenState(): RefrenState {
     const tick = async () => {
       try {
         const r = await fetch(`${API_BASE}/api/state`, { cache: "no-store" });
-        if (r.ok && alive) setState(await r.json());
+        if (r.ok && alive) { setState(await r.json()); lastOkAt = Date.now(); }
       } catch { /* rețea picată: păstrăm ultima stare */ }
     };
     tick();
