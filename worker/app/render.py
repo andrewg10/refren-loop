@@ -4,7 +4,7 @@ lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
-import subprocess, tempfile, traceback
+import os, re, subprocess, tempfile, traceback
 from pathlib import Path
 import librosa
 from PIL import Image, ImageDraw, ImageFont
@@ -48,13 +48,33 @@ def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
     img.save(path)
 
 
+_CROP: dict[str, str] = {}
+
+
+def letterbox_crop(video: str) -> str:
+    """'crop=w:h:x:y,' that removes black bars (most common cropdetect over 3 samples), '' if none. Cached."""
+    if video not in _CROP:
+        dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                             "-of", "csv=p=0", video]))
+        seen: dict[str, int] = {}
+        for f in (0.25, 0.5, 0.75):
+            err = subprocess.run(["ffmpeg", "-ss", str(dur * f), "-i", video, "-t", "4", "-vf",
+                                  "cropdetect=limit=24:round=2", "-f", "null", "-"], capture_output=True, text=True).stderr
+            for m in re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", err):
+                seen[m] = seen.get(m, 0) + 1
+        w, h, x, y = max(seen, key=seen.get) if seen else ("0", "0", "0", "0")
+        _CROP[video] = f"crop={w}:{h}:{x}:{y}," if int(h) > 0 and (int(x) or int(y)) else ""
+    return _CROP[video]
+
+
 def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False):
+    lb = letterbox_crop(video)
     parts = []
     for i, (s, e) in enumerate(segs):
         src = f"trim=start={s}:end={s + 0.05},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={e - s}" \
             if still else f"trim=start={s}:end={e},setpts=PTS-STARTPTS"
         h = int(H * 1.15) if punch and i % 2 else H  # punch-in: every other cut 15% closer
-        parts.append(f"[0:v]{src},scale=-2:{h},crop={W}:{H},setsar=1,fps={FPS}[v{i}]")
+        parts.append(f"[0:v]{src},{lb}scale=-2:{h},crop={W}:{H},setsar=1,fps={FPS}[v{i}]")
     look = ",eq=brightness=-0.12" if still else ""
     fade_out = max(dur - 0.5, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
@@ -89,7 +109,8 @@ def render_clip(clip: dict):
     if fan:
         segs = beat_cuts(clip["audio_path"], start, round(end - start, 2), clip["song_shots"] or [])
     out = CLIPS / f"{clip['id']}.mp4"
-    tmp = out.with_suffix(".part.mp4")  # rename at the end: the wall never sees a half-written file
+    # rename at the end: the wall never sees a half-written file; pid in the name so two renderers can't clobber
+    tmp = out.with_suffix(f".{os.getpid()}.part.mp4")
     with tempfile.TemporaryDirectory() as td:
         png = Path(td) / "o.png"
         overlay_png(clip["moment_ro"], center=still, path=png, boxed=clip["format"] == "song_when")
@@ -106,19 +127,25 @@ def render_queued(song_id: str | None = None):
                where c.status='queued' and (%s::text is null or s.id=%s) order by c.batch, c.seq""",
             (song_id, song_id)).fetchall()
     for clip in rows:
-        with db.pool.connection() as c:
-            c.execute("update clips set status='rendering' where id=%s", (clip["id"],))
-        try:
-            render_clip(clip)
-            status = "ready"
-        except Exception:
-            traceback.print_exc()
-            status = "failed"
+        with db.pool.connection() as c:  # atomic claim: another renderer (old worker still exiting) may have it
+            if not c.execute("update clips set status='rendering' where id=%s and status='queued' returning id",
+                             (clip["id"],)).fetchone():
+                continue
+        status = "failed"
+        for attempt in (1, 2):  # one retry: a hiccup shouldn't leave a hole on the wall
+            try:
+                render_clip(clip)
+                status = "ready"
+                break
+            except Exception:
+                traceback.print_exc()
         with db.pool.connection() as c:
             c.execute("update clips set status=%s where id=%s", (status, clip["id"]))
         print(f"[render] {clip['id']} {clip['format']}: {status}")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # re-render failed clips by hand: .venv/bin/python -m app.render
     db.pool.open(wait=True)
+    with db.pool.connection() as c:
+        c.execute("update clips set status='queued' where status='failed'")
     render_queued()

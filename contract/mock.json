@@ -1,5 +1,6 @@
 {
   "phase": "voting",
+  "run_id": "demo-run-1",
   "vote_url": "https://example.invalid/vote",
   "song": {"id": "s1", "title": "Piesa demo", "artist": "Artist Global Records", "duration_s": 187},
   "hooks": [

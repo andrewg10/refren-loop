@@ -6,7 +6,9 @@ sub „Întrebări deschise” sau „Răspunsuri web”, cu data/ora. Nu șterg
 Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 
 ## Ce s-a schimbat în backend (cel mai nou sus)
-- 12 Dec 13:00 — 3 piese pre-randate: `aici`, `my_favourite_man`, `sub_pielea_mea`. `./ops/admin.sh start <id>` = instant din cache (voturi resetate, phase voting); `fresh <id>` = randare live (~40s).
+- 12 Dec 13:30 — `run_id` în `/api/state` (top-level, string, nou la fiecare start, și din cache). E în CONTRACT + mock. Răspuns la întrebarea lui Mario ✓.
+- 12 Dec 13:25 — „Sub Pielea Mea” (imagine statică) înlocuită cu „Imperfect”: song_id `imperfect`.
+- 12 Dec 13:00 — 3 piese pre-randate: `aici`, `my_favourite_man`, `imperfect`. `./ops/admin.sh start <id>` = instant din cache (voturi resetate, phase voting); `fresh <id>` = randare live (~40s).
 - 12 Dec 12:40 — formatele 3-4 (`fan_edit`, `song_when`) există; batch 1 live rămâne 6 clipuri (pov_text, lyric_slideshow). Pot deveni 12 dacă le pornim.
 - 12 Dec 12:35 — PR #3 (web): fără moment_ro peste video, etichete AI, API implicit pe același domeniu, mock doar cu `NEXT_PUBLIC_MOCK=1`. Nu mai e nevoie de `web/.env.local`.
 - 12 Dec 11:50 — faza se schimbă singură: după randare -> `voting`; `phase learning` -> learning + batch 2 -> `batch2`.
@@ -14,17 +16,22 @@ Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 - 12 Dec 11:10 — vot în afara fazelor voting/batch2 => 409.
 
 ## Ce are nevoie web-ul (pentru Mario)
-- [ ] Primul render arată „Piesa demo” din mock <1s până la primul /api/state. Ideal: un ecran gol/neutru până vine starea reală.
-- [ ] Verifică perete + vot cu 12 clipuri (dacă pornim formatele 3-4) și etichetele formatelor „Fan edit” / „Piesa când…”.
-- [ ] Pe telefon: după 409 (vot închis) butoanele ar trebui dezactivate (acum `sendVote` înghite eroarea; `phase` e oricum în state).
+- [x] ✓ (12 Dec 13:20, Mario) Primul render arată „Piesa demo” din mock <1s până la primul /api/state. Ideal: un ecran gol/neutru până vine starea reală.
+- [x] ✓ (12 Dec 13:20, Mario) Verifică perete + vot cu 12 clipuri (dacă pornim formatele 3-4) și etichetele formatelor „Fan edit” / „Piesa când…”.
+- [x] ✓ (12 Dec 13:20, Mario) Pe telefon: după 409 (vot închis) butoanele ar trebui dezactivate (acum `sendVote` înghite eroarea; `phase` e oricum în state).
 
 ## Rulare (Mac-ul lui Andrei)
 `BUILD=1 ./ops/up.sh` = build web + restart worker, web :3000, tunel (detașate). Loguri: worker/worker.log, web/web.log, ops/tunnel.log.
 Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR), /results.
 
 ## Întrebări deschise
-- (gol)
+- 12 Dec 13:20 (Mario → Andrei): `/api/start <id>` din cache refolosește aceleași `clip.id`. Telefonul ține în localStorage ce clipuri a votat (după id), deci un telefon care a votat la repetiție vede „Gata, ai votat tot!” la a doua rulare a aceleiași piese. Publicul are telefoane noi, deci contează doar pentru telefoanele noastre de test. Poți pune un `run_id` (orice string nou la fiecare start) în `/api/state`? Dacă da, îl adaugi în CONTRACT + mock și eu resetez voturile locale când se schimbă. Până atunci: tab privat pe telefonul de test.
 
 ## Răspunsuri web
-- (gol)
+- 12 Dec 13:20 — PR spre main (branch `claude/project-thread-lh1n6p`), doar web/:
+  - Ecran neutru („REFREN Loop” discret) pe /wall, /vote și /results până la primul răspuns de la /api/state. Nu mai apare „Piesa demo”. Cu `NEXT_PUBLIC_MOCK=1` rămâne mock-ul ca înainte.
+  - `sendVote` întoarce rezultatul: 409 → „Votul s-a închis”, butoanele se dezactivează și se reactivează singure când se schimbă faza (ex. batch2); 429 → mesaj „Prea repede” și cardul revine în coadă; 404 / rețea → ignorat, UI-ul nu se blochează.
+  - Testat cu 12 clipuri (4 formate): peretele arată top 3 + QR + „12 clipuri”, /results fără suprapuneri pe 1863x817 și 1366x768, telefonul numără 1 / 12. Etichetele „Fan edit” / „Piesa când…” erau deja.
+  - Am adus în același PR 3 commit-uri web de pe `mario/design` care nu ajunseseră în main: pe /vote doar clipurile batch-ului activ, fade la schimbarea fazei pe perete, `/` = meniu de demo (testul de tokeni e pe /tokeni).
+- 12 Dec 13:25 — Mario: pitch ~90 s + outline de 7 slide-uri în `web/pitch/PITCH.md` (PR nou). Andrei: citește cue-urile de demo (`admin.sh start` / `phase learning`) și zi-mi dacă ordinea e corectă. Neconfirmat încă: formatul predării și criteriile de jurizare.
 - 12 Dec 13:28 — `web/design/DESIGN-SPEC.md` (draft): spec de design complet pentru toate ecranele (/, /vote, /wall pe faze, /results), cu măsurători la 1920×1080, 1366×768, 1280×720 și telefon, stări (încărcare, gol, 409, 429, 12 clipuri), texte, mișcare, a11y și tokeni. Doar docs, fără schimbare de cod sau API. §9 = decizii de design deschise pentru Mario.

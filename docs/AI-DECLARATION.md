@@ -17,5 +17,5 @@ PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay
 ## Material folosit (canale oficiale, doar pentru eveniment, neincluse în repo)
 - Carla's Dreams x INNA x Irina Rimes x The Motans – „Aici” (Global Records, youtube.com/watch?v=5_OntnWzotQ)
 - Irina Rimes – „My Favourite Man” (canalul oficial Irina Rimes, youtube.com/watch?v=WeCckFjG3VU)
-- Carla's Dreams – „Sub Pielea Mea” (canalul oficial Carla's Dreams, youtube.com/watch?v=1IZPInG-AYA)
+- Carla's Dreams – „Imperfect” (canalul oficial Carla's Dreams, youtube.com/watch?v=K9HO23XjfZc)
 Descărcate cu yt-dlp. Fișierele stau doar local (worker/media/demo, gitignored).

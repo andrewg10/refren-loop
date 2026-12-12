@@ -45,3 +45,4 @@ create table if not exists app_state (
   vote_url text
 );
 insert into app_state (id) values (1) on conflict do nothing;
+alter table app_state add column if not exists run_id text not null default '0';  -- new on every start (phones reset local votes)

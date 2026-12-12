@@ -2,7 +2,7 @@
 
 Autor: Mario (Ventira Studio) · 12 dec 2026 · pentru: Andrei (implementare) · status: **draft, de aprobat de Mario + Andrei**
 
-Spec-ul descrie ecranele așa cum sunt construite acum în `web/` pe `main` (PR #2–#4), plus ce aduce PR #6 (draft, încă nemergiut: meniu demo, ecran de încărcare, 409/429 pe telefon, fade la schimbarea fazei). Ce e marcat **(PR #6)** există doar pe branch-ul acela.
+Spec-ul descrie ecranele așa cum sunt construite acum în `web/` pe `main` (PR #2–#4 și #6). Marcajul **(PR #6)** arată ce a venit în PR #6 (meniu demo, ecran de încărcare, 409/429 pe telefon, fade la schimbarea fazei); e tot pe `main`.
 
 Cum am verificat cifrele: `NEXT_PUBLIC_MOCK=1 next dev` + Playwright, măsurat în browser la 1920×1080, 1366×768, 1280×720, 390×844 și 360×640. Ce nu am putut măsura e marcat **(estimat)**. Contractul de date rămâne `contract/CONTRACT.md`; spec-ul nu adaugă chei.
 
@@ -80,7 +80,7 @@ Toate cu subset `latin-ext` (diacritice). `<html lang="ro">`, `themeColor #08080
 
 ## 3. `/` — meniu demo **(PR #6)**
 
-Pe `main`, `/` e încă pagina „Test tokeni · nu e ecranul final” (cerc, bare, puncte, buton). PR #6 o mută la `/tokeni` și pune meniul.
+Pagina „Test tokeni” (cerc, bare, puncte, buton) e acum la `/tokeni`.
 
 - **Scop:** de aici prezentatorul deschide fiecare ecran pe dispozitivul potrivit. Nu îl vede publicul.
 - **Layout:** coloană centrată `max-w-3xl` (768px), `p-6`, centrată vertical, `gap-10`. 3 carduri `card-glow` pe un rând de la `sm` (640px), unul sub altul sub 640px. Card `min-h-48` (192px), `p-6`.
@@ -126,7 +126,7 @@ Pe `main`, `/` e încă pagina „Test tokeni · nu e ecranul final” (cerc, ba
 - Tragi cardul: se mișcă pe X și se rotește `dx/22` grade. Prag de vot: **110px**. Sub prag revine.
 - Cât tragi apar „ștampilele”: `♥ Da` auriu (stânga, -12°) și `✕ Nu` dim (dreapta, +12°), mono 24px, contur 4px, opacitatea crește până la prag.
 - Ieșire: cardul zboară ±520px în 260ms, apoi următorul.
-- Tastatură: → = ♥, ← = ✕. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`.
+- Tastatură: → = ♥, ← = ✕. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`. `run_id` din `/api/state` (nou la fiecare start) resetează deciziile locale pe telefon (logica e la Andrei, fără schimbare vizuală).
 
 ### Stări
 
@@ -304,11 +304,11 @@ Recomandarea mea e pusă prima la fiecare.
 | Ecran | Fișiere |
 |---|---|
 | Tokeni | `web/app/globals.css`, `web/app/layout.tsx` |
-| `/` | `web/app/page.tsx` (PR #6: meniu; tokeni la `web/app/tokeni/page.tsx`) |
+| `/` | `web/app/page.tsx` (meniu); tokeni la `web/app/tokeni/page.tsx` |
 | `/vote` | `web/app/vote/{VoteScreen,ClipCard}.tsx`, `web/lib/useRefrenState.ts` |
 | `/wall` | `web/app/wall/WallScreen.tsx`, `web/components/{WallClip,ProgressRing,VoteQr,HookDot}.tsx` |
 | `/results` | `web/app/results/{ResultsView,ResultsScreen}.tsx`, `web/lib/results.ts` |
-| Încărcare | `web/components/LoadingScreen.tsx` (PR #6) |
+| Încărcare | `web/components/LoadingScreen.tsx` |
 | Date | `contract/CONTRACT.md`, `contract/mock.json`, `web/lib/contract.ts` |
 
 Capturi de referință în fișierele proiectului: `branch-mario-design/`, `fix-results-layout/`, `sync-fixes/`, `vote-screen/`, `wall-results/`.

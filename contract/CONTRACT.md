@@ -7,6 +7,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - clip: {id, hook_id, batch(1|2), format("pov_text"|"lyric_slideshow"|"fan_edit"|"song_when"), moment_ro, video_url, status("queued"|"rendering"|"ready"|"failed"), votes}
 - learning: {batch, ranked_clip_ids[], text_ro (o frază)}
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
+- run_id: string, nou la fiecare `/api/start` (și din cache). Schimbat => telefonul uită voturile locale.
 
 ## Scriere
 - `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2, 429 la >10 voturi/10s de la același voter_id, 404 clip necunoscut.
@@ -15,7 +16,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - `POST /api/phase` {phase} (Andrei, intern) schimbă faza. "learning" închide votul, scrie learning-ul + 3 clipuri batch 2, apoi trece singur în "batch2". După /api/start + randare, faza trece singură în "voting".
 
 ## Date curente
-- song_id: `aici`, `my_favourite_man`, `sub_pielea_mea` (toate pre-randate).
+- song_id: `aici`, `my_favourite_man`, `imperfect` (toate pre-randate).
 - batch 1 = 3 hook-uri × 2 formate (pov_text, lyric_slideshow) = 6 clipuri; cu BATCH1_FORMATS pot fi 12 (toate 4 formatele).
 - batch 2 = 3 clipuri, un hook fiecare, toate în formatul câștigător. learnings[0] = batch 1, text_ro e generat cu AI.
 - Clipurile au deja textul și eticheta „Text generat cu AI” arse în video (1080x1920, ~10.7s, cu sunet).
