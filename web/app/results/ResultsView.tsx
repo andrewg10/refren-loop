@@ -78,7 +78,7 @@ export function ResultsView({ state }: { state: RefrenState }) {
           <p className="shrink-0 font-mono text-[length:var(--res-t)] uppercase leading-tight tracking-wider text-dim">Ce am învățat · text AI</p>
           {/* textul AI poate fi lung: scade cu ecranul (min 28px) și se taie cu fade în card, nu iese din el */}
           <p className="fade-bottom mt-4 min-h-0 flex-1 overflow-hidden font-display text-[clamp(var(--res-t),min(2.4vw,4.2vh),52px)] leading-[1.25] text-balance">
-            {learning ? noBreak(learning.text_ro) : "Analizăm voturile…"}
+            {learning ? noBreak(learning.text_ro) : <span className="breathe">Claude citește voturile voastre…</span>}
           </p>
           {topHook && (
             <p className="shrink-0 truncate pt-4 text-[length:var(--res-t)] leading-tight text-dim">Hook {topHook.letter}: {topHook.reason}</p>
