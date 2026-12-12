@@ -1,11 +1,12 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 
 // Cod QR spre pagina de vot. Module închise pe crem: contrastul clasic e singurul pe care
 // îl citesc toate camerele de telefon (QR-ul inversat, alb pe negru, eșuează pe unele).
 // E singura suprafață cremă de pe perete: funcțională, nu decor.
-export function VoteQr({ url, label = "Scanează și votează", compact = false }: { url: string; label?: string; compact?: boolean }) {
+export function VoteQr({ url: stateUrl, label = "Scanează și votează", compact = false }: { url: string; label?: string; compact?: boolean }) {
+  const url = useVoteUrl(stateUrl);
   const { size, path } = useMemo(() => {
     const qr = encode(url, { ecc: "M", border: 2 });
     let d = "";
@@ -26,4 +27,17 @@ export function VoteQr({ url, label = "Scanează și votează", compact = false 
       </figcaption>
     </figure>
   );
+}
+
+// Dacă worker-ul încă nu a pus un link real (mock: „example.invalid”), QR-ul duce la /vote
+// pe același server care afișează peretele. Deschide peretele pe IP-ul din rețea
+// (ex. 192.168.x.x:3000/wall), nu pe localhost, ca telefoanele să poată intra.
+function useVoteUrl(stateUrl: string) {
+  const placeholder = !stateUrl || /\.invalid(\/|$|:)/.test(stateUrl);
+  const [local, setLocal] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adresa paginii există doar în browser
+    if (placeholder) setLocal(`${window.location.origin}/vote`);
+  }, [placeholder]);
+  return placeholder ? local ?? "/vote" : stateUrl;
 }
