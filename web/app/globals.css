@@ -6,7 +6,7 @@
   --card: #111010;
   --line: #24211c;
   --ink: #f0e6d3;
-  --dim: #8d8577;
+  --dim: #a39b8c;
   --gold: #c9a96e;
   --hook-a: #6fa8dc;
   --hook-b: #c9a96e;
@@ -110,4 +110,16 @@ body {
   html { zoom: 0.88; }
   .h-dvh { height: calc(100dvh / 0.88); }
   .min-h-dvh { min-height: calc(100dvh / 0.88); }
+}
+
+/* Polish (Andrei, 12 Dec): detalii de suprafață care veneau cu valorile implicite ale browserului */
+::selection { background: color-mix(in srgb, var(--gold) 38%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.font-mono, [class*="tabular"] { font-variant-numeric: tabular-nums; }
+html { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+a, button { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  button, a { transition: transform 160ms cubic-bezier(.2,.8,.2,1), background-color 160ms, opacity 160ms, border-color 160ms; }
 }
