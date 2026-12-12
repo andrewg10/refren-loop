@@ -2,7 +2,7 @@ const BARS = [
   ["A", 62], ["B", 88], ["C", 47], ["D", 30], ["E", 71], ["F", 54],
 ];
 
-export default function Home() {
+export default function TokenTest() {
   const pct = 72;
   return (
     <main className="mx-auto w-full max-w-md space-y-4 p-6">
