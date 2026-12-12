@@ -101,3 +101,30 @@ def run_batch2(song_id: str):
         db.set_phase("voting")
     finally:
         RUNNING.release()
+
+
+def resume_after_restart():
+    """Worker killed mid-render (up.sh, crash): finish the queued clips and move the phase on, in the background."""
+    with db.pool.connection() as c:
+        c.execute("update clips set status='queued' where status='rendering'")
+        st = c.execute("select phase, song_id from app_state").fetchone()
+        n_clips = c.execute("select count(*) as n from clips c join hooks h on h.id=c.hook_id where h.song_id=%s",
+                            (st["song_id"],)).fetchone()["n"]
+        has_b2 = c.execute("select 1 from clips c join hooks h on h.id=c.hook_id where h.song_id=%s and c.batch=2",
+                           (st["song_id"],)).fetchone()
+    if st["phase"] not in ("rendering", "learning"):
+        return
+    if not RUNNING.acquire(blocking=False):
+        return
+
+    def work():
+        try:
+            render.render_queued(st["song_id"])
+            # learning died before batch-2 rows existed -> reopen the vote; operator re-runs `phase learning`
+            db.set_phase("idle" if not n_clips else "batch2" if st["phase"] == "learning" and has_b2 else "voting")
+            print(f"[resume] {st['song_id']}: phase {st['phase']} -> resumed")
+        except Exception:
+            traceback.print_exc()
+        finally:
+            RUNNING.release()
+    threading.Thread(target=work, daemon=True).start()

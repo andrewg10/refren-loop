@@ -26,6 +26,7 @@ PHASES = ("idle", "rendering", "voting", "learning", "batch2")
 @asynccontextmanager
 async def lifespan(_):
     db.init()
+    pipeline.resume_after_restart()
     yield
     db.pool.close()
 

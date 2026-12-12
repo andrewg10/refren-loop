@@ -10,4 +10,4 @@ sleep 1
 nohup ./ops/tunnel.sh >> ops/tunnel.log 2>&1 &
 sleep 4
 curl -fsS localhost:8000/api/health && echo "  worker ok"
-curl -fsS https://refrenloop.ventirastudio.ro/api/health && echo "  tunnel ok"
+curl -fsS -m 5 --retry 6 --retry-all-errors https://refrenloop.ventirastudio.ro/api/health && echo "  tunnel ok" || echo "  tunnel not reachable yet, see ops/tunnel.log"
