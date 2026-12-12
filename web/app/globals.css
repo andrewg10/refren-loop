@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* REFREN Loop — design tokens (paleta din demo + culorile de hook) */
+:root {
+  --bg: #080808;
+  --card: #111010;
+  --line: #24211c;
+  --ink: #f0e6d3;
+  --dim: #8d8577;
+  --gold: #c9a96e;
+  --hook-a: #6fa8dc;
+  --hook-b: #c9a96e;
+  --hook-c: #b48be0;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-gold: var(--gold);
+  --color-hook-a: var(--hook-a);
+  --color-hook-b: var(--hook-b);
+  --color-hook-c: var(--hook-c);
+  --font-display: var(--font-caslon), Georgia, serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
