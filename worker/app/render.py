@@ -22,7 +22,7 @@ AI_LABEL = "text AI"  # event rule: AI text burned into a file stays labelled (s
 
 def ai_tag(d):
     """Discreet corner tag, only on clips that carry burned-in AI text (Andrei: label out of the video, into the UI)."""
-    d.text((W - 60, H - 90), AI_LABEL, font=ImageFont.truetype(FONT, 26), fill=(255, 255, 255, 150), anchor="rs",
+    d.text((W - 60, H - 90), AI_LABEL, font=tt(26, 600), fill=(255, 255, 255, 150), anchor="rs",
            stroke_width=2, stroke_fill=(0, 0, 0, 150))
 
 
@@ -157,7 +157,7 @@ def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, bea
     dark = -0.12 if still else 0
     fade_out = max(dur - 0.4, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
-        f"concat=n={len(segs)}:v=1:a=0,split[a][b];" \
+        f"concat=n={len(segs)}:v=1:a=0,split[a][b];" + \
         (f"[a]nullsink;color=black:s={W}x{H}:r={fps}[bg];[b]scale={W}:{VID_H}:force_original_aspect_ratio=increase,"
          f"crop={W}:{VID_H},setsar=1[fg];[bg][fg]overlay=0:{VID_Y}:shortest=1[base];" if pov else
          f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];"
