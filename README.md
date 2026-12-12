@@ -10,9 +10,9 @@
 |---|---|
 | **Demo live** | https://refrenloop.ventirastudio.ro (perete: [/wall](https://refrenloop.ventirastudio.ro/wall), vot: [/vote](https://refrenloop.ventirastudio.ro/vote)) |
 | **Video demo** | _TODO: link video (se adaugă când e gata)_ |
-| **Prezentare** | _TODO: link slide-uri (se adaugă când e gata)_ |
+| **Prezentare** | [docs/pitch/REFREN-Loop-Prezentare.pdf](docs/pitch/REFREN-Loop-Prezentare.pdf) |
 
-Mai multe: [docs/IDEA.md](docs/IDEA.md) · [docs/pitch/](docs/pitch/) · [docs/AI-DECLARATION.md](docs/AI-DECLARATION.md)
+Mai multe: [docs/IDEA.md](docs/IDEA.md) · [docs/pitch/](docs/pitch/) · [docs/AI-DECLARATION.md](docs/AI-DECLARATION.md) · [docs/AI-BUILD-LOG.md](docs/AI-BUILD-LOG.md)
 
 ## Repo
 - `web/` — Next.js + Tailwind (Mario)
