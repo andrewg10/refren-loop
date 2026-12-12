@@ -14,5 +14,5 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - `POST /api/phase` {phase} (Andrei, intern) schimbă faza.
 
 ## Reguli
-- UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker.
+- UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker (poate avea ?v=..., folosește-o exact cum vine).
 - Câmp nou = Andrei adaugă în mock.json + anunță. Mario nu redenumește chei.
