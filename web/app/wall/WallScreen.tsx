@@ -14,10 +14,13 @@ export function WallScreen() {
   const state = useDemoPhase(useRefrenState());
 
   // După vot: rezultatele batch-ului 1 + batch 2 live (votul pe batch 2 rămâne pe telefoane)
-  if (state.phase === "learning" || state.phase === "batch2") return <ResultsView state={state} />;
+  if (state.phase === "learning" || state.phase === "batch2") {
+    return <div key="results" className="phase-in"><ResultsView state={state} /></div>;
+  }
 
   return (
-    <main className="flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[4vh]">
+    // key = faza => la fiecare schimbare ecranul intră cu un fade scurt (oprit de prefers-reduced-motion)
+    <main key={state.phase} className="phase-in flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[4vh]">
       <WallHeader title={state.song.title} artist={state.song.artist} />
       {state.phase === "idle" && <Idle url={state.vote_url} />}
       {state.phase === "rendering" && <Rendering state={state} />}
