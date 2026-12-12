@@ -63,7 +63,7 @@ body {
 }
 /* Bara activa din grafic: aurie, cu glow */
 .bar-on { background: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
-.bar-off { background: #26231f; }
+.bar-off { background: #3a352d; } /* pistă: se vede pe proiector, rămâne discretă */
 
 /* ——— Perete (proiector) și rezultate ——— */
 /* Arcul cercului: auriu cu glow, animat scurt când se schimbă procentul */

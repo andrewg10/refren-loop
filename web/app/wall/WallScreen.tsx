@@ -1,5 +1,6 @@
 "use client";
-import { isLoading, useRefrenState } from "@/lib/useRefrenState";
+import { useEffect, useRef, useState } from "react";
+import { isLoading, useRefrenState, useStale } from "@/lib/useRefrenState";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/results";
@@ -13,7 +14,21 @@ const MAX_CARDS = 3; // 3 carduri 9:16 mari + coloana cu QR încap pe 16:9
 // Peretele pentru proiector: o singură URL, ecranul se schimbă singur după `phase`.
 export function WallScreen() {
   const state = useDemoPhase(useRefrenState());
+  const stale = useStale();
+  const closing = useClosingBeat(state.phase);
   if (isLoading(state)) return <LoadingScreen />;
+
+  // Momentul „votul s-a închis”: 1,5s între vot și rezultate, ca sala să simtă trecerea
+  if (closing) {
+    return (
+      <main key="closing" className="phase-in flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[4vh]">
+        <WallHeader title={state.song.title} artist={state.song.artist} stale={stale} />
+        <section className="flex flex-1 items-center justify-center">
+          <Message title="Votul s-a închis" sub="AI-ul învață din voturile voastre." />
+        </section>
+      </main>
+    );
+  }
 
   // După vot: rezultatele batch-ului 1 + batch 2 live (votul pe batch 2 rămâne pe telefoane)
   if (state.phase === "learning" || state.phase === "batch2") {
@@ -23,7 +38,7 @@ export function WallScreen() {
   return (
     // key = faza => la fiecare schimbare ecranul intră cu un fade scurt (oprit de prefers-reduced-motion)
     <main key={state.phase} className="phase-in flex h-dvh w-full flex-col overflow-hidden px-[3vw] py-[4vh]">
-      <WallHeader title={state.song.title} artist={state.song.artist} />
+      <WallHeader title={state.song.title} artist={state.song.artist} stale={stale} />
       {state.phase === "idle" && <Idle url={state.vote_url} />}
       {state.phase === "rendering" && <Rendering state={state} />}
       {state.phase === "voting" && <Voting state={state} />}
@@ -31,10 +46,30 @@ export function WallScreen() {
   );
 }
 
-function WallHeader({ title, artist }: { title: string; artist: string }) {
+/** true 1,5s după trecerea voting -> learning (nu la ?faza=, unde faza nu se schimbă). */
+function useClosingBeat(phase: string) {
+  const [closing, setClosing] = useState(false);
+  const prev = useRef(phase);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = phase;
+    if (from === "voting" && phase === "learning") {
+      setClosing(true);
+      const t = setTimeout(() => setClosing(false), 1500);
+      return () => { clearTimeout(t); setClosing(false); };
+    }
+  }, [phase]);
+  return closing;
+}
+
+function WallHeader({ title, artist, stale }: { title: string; artist: string; stale: boolean }) {
   return (
     <header className="flex items-baseline justify-between gap-8">
-      <p className="font-mono text-[28px] uppercase tracking-widest text-dim">REFREN Loop</p>
+      <p className="flex items-baseline gap-4 font-mono text-[28px] uppercase tracking-widest text-dim">
+        REFREN Loop
+        {/* worker-ul nu mai răspunde: semn discret, peretele păstrează ultima stare */}
+        {stale && <span className="breathe normal-case tracking-normal" role="status">· reconectare…</span>}
+      </p>
       <p className="truncate text-[28px] text-dim">
         <span className="font-display text-ink">{title}</span> · {artist}
       </p>
@@ -56,6 +91,8 @@ function Idle({ url }: { url: string }) {
     <section className="flex flex-1 items-center justify-center gap-[5vw]">
       <Message title="O melodie intră. Clipurile ies. Voi alegeți." sub="Deschide pagina de vot de acum." />
       <div className="shrink-0" style={{ width: "min(40vh, 24vw)" }}><VoteQr url={url} /></div>
+      {/* brand: doar înainte de start, nu încarcă ecranul în timpul votului */}
+      <p className="absolute bottom-[4vh] right-[3vw] font-mono text-[28px] uppercase tracking-widest text-dim">Ventira Studio</p>
     </section>
   );
 }
@@ -85,13 +122,14 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
   const lead = leader(batch);
   const shown = wallOrder(batch).slice(0, MAX_CARDS);
   const pending = batch.filter((c) => c.status === "queued" || c.status === "rendering").length;
+  const hidden = Math.max(0, batch.length - shown.length); // ex. 12 clipuri: 3 pe perete, restul doar pe telefoane
 
   return (
     <>
       {/* Un singur mesaj: votați de pe telefon */}
       <div className="mt-[3vh] flex items-end justify-between gap-8">
         <h1 className="font-display text-[clamp(48px,4vw,80px)] font-bold leading-none">
-          {b === 2 ? "Batch 2: votați din nou" : "Votați de pe telefon"}
+          Votați de pe telefon
         </h1>
         <p className="shrink-0 text-right">
           <span key={total} className="bump font-display text-[clamp(48px,4vw,80px)] font-bold leading-none">{total}</span>
@@ -115,7 +153,7 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
         <aside className="flex shrink-0 flex-col justify-between" style={{ width: "min(36vh, 19vw)" }}>
           <VoteQr url={state.vote_url} compact />
           <p className="text-center font-mono text-[28px] text-dim">
-            {pending > 0 ? `încă ${pending} în lucru` : `${batch.length} clipuri`}
+            {pending > 0 ? `încă ${pending} în lucru` : hidden > 0 ? `+${hidden} pe telefoane` : `${batch.length} clipuri`}
           </p>
         </aside>
       </section>

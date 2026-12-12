@@ -73,7 +73,7 @@ export function VoteScreen() {
     const phaseNow = state.phase;
     if (d === "like") {
       sendVote(id).then((res) => {
-        if (res !== "closed" && res !== "too_fast") return;
+        if (res === "ok" || res === "unknown_clip") return; // 404: clipul nu mai există, nu-l readucem
         // votul nu s-a numărat: scoatem decizia, ca să nu pară votat
         rejected.current.add(id);
         setDecided((prev) => {
@@ -83,7 +83,8 @@ export function VoteScreen() {
           return rest;
         });
         if (res === "closed") setClosedPhase(phaseNow);
-        else setNotice("Prea repede. Mai încearcă peste câteva secunde.");
+        else if (res === "too_fast") setNotice("Prea repede. Mai încearcă peste câteva secunde.");
+        else setNotice("Votul nu a ajuns. Încearcă din nou.");
       });
     }
     navigator.vibrate?.(12);
@@ -213,7 +214,7 @@ function VoteButton({ kind, disabled, onClick }: { kind: "like" | "skip"; disabl
       disabled={disabled}
       aria-label={like ? "Îmi place, votez clipul" : "Nu, următorul clip"}
       className={`grid size-[72px] place-items-center rounded-full text-3xl transition-transform active:scale-90 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${
-        like ? "bg-gold text-bg shadow-[0_10px_30px_-8px_var(--gold)]" : "border-2 border-line bg-card text-dim"
+        like ? "bg-gold text-bg shadow-[0_10px_30px_-8px_var(--gold)] hover:bg-gold-hi active:bg-gold-hi" : "border-2 border-line bg-card text-dim"
       }`}
     >
       <span aria-hidden>{like ? "♥" : "✕"}</span>

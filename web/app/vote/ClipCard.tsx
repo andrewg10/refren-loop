@@ -51,10 +51,10 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setMuted((m) => !m)}
-            className="ml-auto grid size-12 place-items-center rounded-full bg-bg/60 text-lg"
+            className="ml-auto grid size-12 place-items-center rounded-full bg-bg/60 text-ink"
             aria-label={muted ? "Pornește sunetul" : "Oprește sunetul"}
           >
-            {muted ? "🔇" : "🔊"}
+            <SoundIcon muted={muted} />
           </button>
         )}
       </header>
@@ -81,4 +81,14 @@ function noBreak(text: string) {
   return text.split(" ").map((w, i) => (
     <span key={i}>{i > 0 && " "}{w.includes("-") ? <span className="whitespace-nowrap">{w}</span> : w}</span>
   ));
+}
+
+// Icon liniar crem (în loc de emoji): difuzor + unde sau ✕
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 9h4l5-4v14l-5-4H4z" />
+      {muted ? <path d="M17 9l5 5M22 9l-5 5" /> : <path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" />}
+    </svg>
+  );
 }

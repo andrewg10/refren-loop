@@ -32,7 +32,7 @@ export function ResultsView({ state }: { state: RefrenState }) {
           {win ? <>Ați ales: „{noBreak(win.moment_ro)}”</> : "Încă numărăm voturile"}
         </h1>
       </div>
-      {win && <p className="mt-2 shrink-0 font-mono text-[20px] uppercase tracking-wider text-dim">Text generat cu AI, ales de sală</p>}
+      {win && <p className="mt-2 shrink-0 font-mono text-[28px] uppercase tracking-wider text-dim">Text generat cu AI, ales de sală</p>}
 
       {/* Bloc mare: fiecare card își ține conținutul înăuntru (overflow-hidden), nimic nu intră peste batch 2 */}
       <section className="mt-[2.5vh] grid min-h-0 flex-1 grid-cols-[0.85fr_1fr_1.5fr] gap-[2vw]">
