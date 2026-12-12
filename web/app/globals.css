@@ -11,8 +11,8 @@
   --hook-a: #6fa8dc;
   --hook-b: #c9a96e;
   --hook-c: #b48be0;
-  /* atmosfera: violet inchis, DIFERIT de hook C ca sa nu se confunde */
-  --glow: #5b3fd1;
+  /* atmosfera: violet saturat, doar lumina discreta; hook C ramane punct plin deschis */
+  --glow: #9250e8;
   --gold-hi: #e3c27f;
   --radius-card: 24px;
 }
