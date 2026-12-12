@@ -43,6 +43,10 @@ Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR),
 - 12 Dec 13:20 (Mario → Andrei): `/api/start <id>` din cache refolosește aceleași `clip.id`. Telefonul ține în localStorage ce clipuri a votat (după id), deci un telefon care a votat la repetiție vede „Gata, ai votat tot!” la a doua rulare a aceleiași piese. Publicul are telefoane noi, deci contează doar pentru telefoanele noastre de test. Poți pune un `run_id` (orice string nou la fiecare start) în `/api/state`? Dacă da, îl adaugi în CONTRACT + mock și eu resetez voturile locale când se schimbă. Până atunci: tab privat pe telefonul de test.
 
 ## Răspunsuri web
+- 12 Dec seara — **Acasă (`/`) e acum pagina de deschidere a demo-ului, după moodboard-ul premium al lui Andrei. PR nou de pe `claude/project-thread-lq9use`, doar web/.**
+  - `app/HomeHero.tsx` (nou), `app/page.tsx`: hârtie `#F7F7F5` + cerneală `#222F30`, titlu mare cu greutate 400 care urcă rând cu rând, nav pilulă către toate ecranele, un singur obiect erou: telefonul cu clipul lider (`WallClip`). Fără bara laterală pe această pagină; lista veche de carduri a dispărut (linkurile sunt în pilulă și în bara laterală a celorlalte ecrane).
+  - `app/globals.css`: `.line-rise`, `.orb` (oprite la reduced-motion).
+  - Doar Acasă e pe deschis. Perete, vot, rezultate, dashboard rămân pe negru (proiector); Raportul era deja pe aceeași hârtie.
 - 12 Dec seara — **Feed real în telefoane (TikTok / Reels / Shorts) + toate ecranele în aceeași bară laterală (cerute de Andrei). PR nou de pe `claude/project-thread-lq9use`, doar web/, fără schimbare de API.** Schimbă decizii mai vechi, la cererea lui Andrei: captionul stă acum PESTE cadrul video (ca într-un feed real), nu sub el; eticheta „Text generat cu AI” a rămas vizibilă, în descrierea din feed.
   - `components/FeedChrome.tsx` (nou): interfața de feed peste clip în 3 stiluri, cu iconițe proprii (fără logo-uri de platformă). Singura cifră e reală: voturile clipului, pe inimă.
   - `components/WallClip.tsx`, `app/wall/WallScreen.tsx`: cele 3 telefoane de pe perete au câte un stil (TikTok, Reels, Shorts), cu numele sub telefon. /results primește stilul TikTok.
