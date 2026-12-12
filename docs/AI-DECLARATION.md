@@ -6,10 +6,16 @@ FastAPI, uvicorn, psycopg (+pool), python-dotenv, librosa (hook finder, semnal a
 PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay, font Arial Bold de sistem macOS), Anthropic SDK (texte), Postgres 17, Next.js + Tailwind (web/, Mario).
 
 ## Ce este generat de AI
-- Textele „moment" în română (pov_text / lyric_slideshow) și propoziția de „learning": generate de Claude via `worker/app/llm.py`,
-  cu texte de rezervă scrise de om. În UI trebuie etichetate ca „generat de AI".
+- Textele „moment" în română (pov_text / lyric_slideshow / fan_edit / song_when) și propoziția de „learning": generate de Claude via `worker/app/llm.py`,
+  cu texte de rezervă scrise de om. Etichetate „Text generat cu AI" în fiecare clip și în UI (perete, vot, rezultate).
 - Cod: scris cu Claude Code, revizuit de echipă.
 
 ## Ce NU este AI
-- Alegerea hook-urilor (librosa: energie, onset, repetiție), tăieturile (PySceneDetect), montajul (FFmpeg), voturile publicului.
+- Alegerea hook-urilor (librosa: energie, onset, repetiție), tăieturile (PySceneDetect), tăieturile pe beat din fan_edit (librosa beat tracking), montajul (FFmpeg), voturile publicului.
 - Video și audio sunt materiale oficiale Global Records, folosite doar la eveniment. Fără fani AI, fără deepfake, fără postare automată.
+
+## Material folosit (canale oficiale, doar pentru eveniment, neincluse în repo)
+- Carla's Dreams x INNA x Irina Rimes x The Motans – „Aici” (Global Records, youtube.com/watch?v=5_OntnWzotQ)
+- Irina Rimes – „My Favourite Man” (canalul oficial Irina Rimes, youtube.com/watch?v=WeCckFjG3VU)
+- Carla's Dreams – „Sub Pielea Mea” (canalul oficial Carla's Dreams, youtube.com/watch?v=1IZPInG-AYA)
+Descărcate cu yt-dlp. Fișierele stau doar local (worker/media/demo, gitignored).

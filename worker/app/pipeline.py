@@ -5,8 +5,8 @@ from scenedetect import detect, ContentDetector
 from . import db, llm, render
 from .hooks import find_hooks
 
-# BATCH1_FORMATS=pov_text,lyric_slideshow => back to the 6-clip core (cut order: formats 3-4 go first)
-FORMATS = os.getenv("BATCH1_FORMATS", "pov_text,lyric_slideshow,fan_edit,song_when").split(",")
+# 6-clip core by default; BATCH1_FORMATS=pov_text,lyric_slideshow,fan_edit,song_when => 12 clips (formats 3-4)
+FORMATS = os.getenv("BATCH1_FORMATS", "pov_text,lyric_slideshow").split(",")
 RUNNING = threading.Lock()  # one pipeline at a time; endpoint acquires, run() releases
 
 
@@ -129,3 +129,21 @@ def resume_after_restart():
         finally:
             RUNNING.release()
     threading.Thread(target=work, daemon=True).start()
+
+
+def cached(song_id: str) -> bool:
+    """Batch 1 of this song already rendered (files on disk) => the demo can reuse it instantly."""
+    with db.pool.connection() as c:
+        rows = c.execute("""select c.id, c.status from clips c join hooks h on h.id=c.hook_id
+                            where h.song_id=%s and c.batch=1""", (song_id,)).fetchall()
+    return bool(rows) and all(r["status"] == "ready" and (render.CLIPS / f"{r['id']}.mp4").exists() for r in rows)
+
+
+def reuse(song_id: str):
+    """Fresh round on the cached batch 1: votes, learning and batch 2 wiped, vote open."""
+    with db.pool.connection() as c, c.transaction():
+        c.execute("""delete from votes where clip_id in (select c.id from clips c join hooks h on h.id=c.hook_id
+                     where h.song_id=%s)""", (song_id,))
+        c.execute("delete from clips where batch=2 and hook_id in (select id from hooks where song_id=%s)", (song_id,))
+        c.execute("delete from learnings where song_id=%s", (song_id,))
+        c.execute("update app_state set phase='voting', song_id=%s", (song_id,))

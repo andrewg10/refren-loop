@@ -43,6 +43,7 @@ class Vote(BaseModel):
 
 class Start(BaseModel):
     song_id: str
+    fresh: bool = False  # false + song already rendered => reuse the cache (instant); true => full pipeline
 
 
 class Phase(BaseModel):
@@ -100,6 +101,12 @@ def start(body: Start, bg: BackgroundTasks):
             raise HTTPException(404, "song necunoscut")
     if not pipeline.RUNNING.acquire(blocking=False):
         raise HTTPException(409, "pipeline deja pornit")
+    if not body.fresh and pipeline.cached(body.song_id):
+        try:
+            pipeline.reuse(body.song_id)
+        finally:
+            pipeline.RUNNING.release()
+        return {"ok": True, "cached": True}
     bg.add_task(pipeline.run, body.song_id)  # releases RUNNING when done
     return {"ok": True}
 
