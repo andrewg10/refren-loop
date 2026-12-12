@@ -48,7 +48,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
       )}
 
       <footer className="relative mt-auto p-5">
-        {ready && <p className="mb-3 font-mono text-[28px] uppercase tracking-wider text-dim">Text AI</p>}
+        {ready && <p className="mb-3 font-mono text-[20px] uppercase tracking-wider text-dim">Text generat cu AI</p>}
         {ready && (
           <>
             <div className="flex items-baseline justify-between gap-3">

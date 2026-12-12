@@ -201,7 +201,7 @@ Fără scroll în nicio fază (`h-dvh overflow-hidden`). Testat anterior și pe 
 - Rând de carduri: **maximum 3 clipuri** 9:16 (`WallClip`), ordonate: gata întâi, după voturi; apoi în lucru. Gap 2vw. Coloana QR în dreapta (`min(36vh, 19vw)`), cu **„încă N în lucru”**, **„+N pe telefoane”** (când sunt mai multe decât 3) sau **„N clipuri”** dedesubt (mono 28px).
 - **Clipul lider** = `.card-lead` (contur + glow auriu) + bara lui aurie. Restul: bară `dim/60`. Singurul accent.
 
-**`WallClip`:** video mut în buclă (sau poster tipografic, `moment_ro` Caslon `clamp(28px, 2.2vw, 44px)`). Header: `HookDot` 40px + format mono 28px. Footer: `Text AI` (mono 28px), număr voturi Caslon bold `clamp(44px, 3.6vw, 72px)` + `%` mono 28px, bară 12px.
+**`WallClip`:** video mut în buclă (sau poster tipografic, `moment_ro` Caslon `clamp(28px, 2.2vw, 44px)`). Header: `HookDot` 40px + format mono 28px. Footer: `Text generat cu AI` (mono 20px, excepție de la 28px), număr voturi Caslon bold `clamp(44px, 3.6vw, 72px)` + `%` mono 28px, bară 12px.
 Stări card: `ready` → video/poster + voturi; `rendering` → **„Se randează…”** (breathe); `queued` → **„În coadă”**; `failed` → **„Nu a ieșit”**. Pe cele care nu sunt gata nu apar voturi.
 
 | | 1920×1080 | 1366×768 | 1280×720 |
@@ -285,7 +285,7 @@ După 5s fără răspuns de la `/api/state`: **„· reconectare…”** în hea
 - ✓ Ținte: butoane vot 72px, sunet 48px, carduri meniu 192px înălțime.
 - ✓ `prefers-reduced-motion` oprește toate animațiile/tranzițiile (swipe-ul rămâne, fără animație).
 - ✓ Focus vizibil auriu pe telefon și în meniu; săgeți pentru vot.
-- ✓ Pe proiector tot textul are ≥ 28px; excepție doar literele din punctele de hook (20–26px), §9.
+- ✓ Pe proiector tot textul are ≥ 28px; excepții: literele din punctele de hook și eticheta AI de pe cardurile de clip (20px), §9.
 - ✓ Pista barelor `#3a352d` se vede pe proiector (§9.3).
 - ⚠ Etichetele mono de 11px de pe telefon sunt mici pentru lumina din sală (estimat; de testat pe un telefon real).
 
@@ -294,7 +294,7 @@ După 5s fără răspuns de la `/api/state`: **„· reconectare…”** în hea
 ## 9. Decizii de design (luate 12 dec, Mario a delegat; aplicate în cod)
 
 1. **Hook B rămâne `#c9a96e`** (cerința inițială a lui Mario). Excepție scrisă: punctul B e mic și are literă, deci nu se confundă cu un buton. Nu se schimbă fără Mario.
-2. **Eticheta AI ≥ 28px pe proiector:** sub titlul de rezultate `Text generat cu AI, ales de sală` 28px; pe cardurile de clip **„Text AI”** 28px (textul lung nu încape pe cardul de 290px la 1280×720).
+2. **Eticheta AI:** sub titlul de rezultate `Text generat cu AI, ales de sală` 28px. Pe cardurile de clip rămâne `Text generat cu AI` mono 20px (Mario, 12 dec: 28px e prea mare; clipurile le retușează Andrei).
 3. **Pista barelor și a cercului: `#3a352d`** (era `#26231f`, invizibilă pe proiector).
 4. **Telefon, rețea picată:** cardul revine și hint-ul auriu 2,5s spune **„Votul nu a ajuns. Încearcă din nou.”** La 404 (clipul nu mai există) cardul nu revine și nu apare nimic.
 5. **12 clipuri pe perete:** rămân 3 carduri mari; sub QR apare **„+9 pe telefoane”** (după ce s-a terminat randarea).
@@ -305,7 +305,7 @@ După 5s fără răspuns de la `/api/state`: **„· reconectare…”** în hea
 10. **`--gold-hi`** = hover/apăsare pe butonul ♥.
 11. **Momentul „Votul s-a închis”:** la trecerea `voting → learning` peretele arată 1,5s **„Votul s-a închis”** · „AI-ul învață din voturile voastre.”, apoi rezultatele. Nu apare la `?faza=` (faza forțată nu se schimbă).
 
-Excepție rămasă sub 28px pe proiector: **literele din punctele de hook** (20–26px). Punctele sunt mici prin regulă; litera e un semn, nu text de citit.
+Excepții rămase sub 28px pe proiector: **literele din punctele de hook** (20–26px; litera e un semn, nu text de citit) și **eticheta AI de pe cardurile de clip** (20px, decizia lui Mario).
 
 Verificat cu Playwright (state rutat, fără worker) la 1920×1080, 1366×768, 1280×720, 1863×817 și 390×844: fără overflow, „+9 pe telefoane” cu 12 clipuri, „Votul s-a închis” apare și dispare după 1,5s, „reconectare…” apare după 5s și dispare la revenire, mesajul de rețea pe telefon.
 
