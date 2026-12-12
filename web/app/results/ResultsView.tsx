@@ -32,6 +32,7 @@ export function ResultsView({ state }: { state: RefrenState }) {
           {win ? <>Ați ales: „{noBreak(win.moment_ro)}”</> : "Încă numărăm voturile"}
         </h1>
       </div>
+      {win && <p className="mt-2 font-mono text-[20px] uppercase tracking-wider text-dim">Text generat cu AI, ales de sală</p>}
 
       {/* Bloc mare */}
       <section className="mt-[3vh] grid min-h-0 flex-1 grid-cols-[1fr_1.15fr_1.25fr] gap-[2vw]">
@@ -70,7 +71,7 @@ export function ResultsView({ state }: { state: RefrenState }) {
         </div>
 
         <div className="card-glow flex min-h-0 flex-col p-[clamp(20px,1.7vw,32px)]">
-          <p className="font-mono text-[28px] uppercase tracking-wider text-dim">Ce am învățat</p>
+          <p className="font-mono text-[28px] uppercase tracking-wider text-dim">Ce am învățat · generat cu AI</p>
           <p className="mt-6 font-display text-[clamp(32px,2.6vw,52px)] leading-snug text-balance">
             {learning ? noBreak(learning.text_ro) : "Analizăm voturile…"}
           </p>
@@ -94,7 +95,7 @@ function Batch2({ state }: { state: RefrenState }) {
   return (
     <footer className="mt-[3vh] flex items-center gap-[2vw]">
       <div className="shrink-0">
-        <p className="font-mono text-[28px] uppercase tracking-wider text-dim">Batch 2</p>
+        <p className="font-mono text-[28px] uppercase tracking-wider text-dim">Batch 2 · texte AI</p>
         <p className="mt-1 hidden text-[28px] text-ink min-[1500px]:block">
           {active ? (clips.length ? "Votați din nou pe telefon" : "Clipurile noi sunt pe drum") : "Se face din ce am învățat"}
         </p>

@@ -3,14 +3,17 @@ import { useEffect, useState } from "react";
 import mock from "../../contract/mock.json";
 import type { RefrenState } from "./contract";
 
-// Fără NEXT_PUBLIC_API_BASE => lucrăm pe mock.json (design offline).
-// Cu el setat => polling GET /api/state la 1s, cum cere contractul.
+// Implicit: polling GET /api/state la 1s pe același domeniu (tunelul trimite /api și /media la worker).
+// NEXT_PUBLIC_API_BASE = alt domeniu pentru worker. NEXT_PUBLIC_MOCK=1 => mock.json (design offline).
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+export const USE_MOCK = process.env.NEXT_PUBLIC_MOCK === "1";
+// live: pornim fără clipurile din mock, ca să nu cerem /media/c1.mp4 (404) până vine primul /api/state
+const START = (USE_MOCK ? mock : { ...mock, hooks: [], clips: [], learnings: [] }) as RefrenState;
 
 export function useRefrenState(): RefrenState {
-  const [state, setState] = useState<RefrenState>(mock as RefrenState);
+  const [state, setState] = useState<RefrenState>(START);
   useEffect(() => {
-    if (!API_BASE) return;
+    if (USE_MOCK) return;
     let alive = true;
     const tick = async () => {
       try {
@@ -33,7 +36,7 @@ function voterId() {
 
 export async function sendVote(clipId: string) {
   const voter_id = voterId();
-  if (!API_BASE) { console.info("[mock] vot", { clip_id: clipId, voter_id }); return; }
+  if (USE_MOCK) { console.info("[mock] vot", { clip_id: clipId, voter_id }); return; }
   try {
     await fetch(`${API_BASE}/api/vote`, {
       method: "POST",

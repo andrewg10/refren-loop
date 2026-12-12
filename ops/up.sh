@@ -12,7 +12,7 @@ pkill -f "cloudflared tunnel --no-autoupdate run" || true
 sleep 1
 
 if [[ "${BUILD:-0}" == 1 || ! -d web/.next ]]; then
-  (cd web && npm ci --silent && NEXT_PUBLIC_API_BASE=https://refrenloop.ventirastudio.ro npm run build >> web.log 2>&1)
+  (cd web && npm ci --silent && npm run build >> web.log 2>&1)
 fi
 
 (cd worker && detach .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 >> worker.log 2>&1)
