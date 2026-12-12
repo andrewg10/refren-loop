@@ -97,19 +97,20 @@ body {
 :root { --res-t: 28px; }
 @media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
 
-/* KineticCaption: caption TikTok peste video (alb, contur negru, cuvânt cheie pe accent) */
-.kc { color: #fff; -webkit-text-stroke: 0.09em #000; paint-order: stroke fill; text-shadow: 0 0.06em 0.3em rgb(0 0 0 / .55); }
+/* KineticCaption: caption TikTok peste video (crem, contur negru; cuvântul cheie alb pur, fără auriu: un singur accent pe ecran) */
+.kc { color: var(--ink); -webkit-text-stroke: 0.09em #000; paint-order: stroke fill; text-shadow: 0 0.06em 0.3em rgb(0 0 0 / .55); }
 .kc-off { opacity: 0; }
 .kc-on { display: inline; opacity: 1; }
 .kc-on > span { display: inline-block; animation: kc-pop 180ms cubic-bezier(.3,1.6,.5,1) both; }
-.kc-key { color: var(--gold-hi); }  /* doar culoare, fără fundal (Andrei) */
+.kc-key { color: #fff; }  /* doar culoare, fără fundal (Andrei); auriul rămâne pentru acțiune/lider (spec §1) */
 @keyframes kc-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 
-/* Desktop: tot UI-ul ~12% mai mic (Andrei: „pare prea zoomed in” în Chrome). zoom scade și 100dvh, deci îl compensăm. */
+/* Desktop: tot UI-ul ~12% mai mic (Andrei: „pare prea zoomed in” în Chrome). zoom scade și 100dvh, deci îl compensăm.
+   NU pe proiector (/wall, /results au [data-projector]): acolo textul e dimensionat la ≥28px (spec §1.9), zoom-ul l-ar duce la 24,6px. */
 @media (min-width: 1024px) {
-  html { zoom: 0.88; }
-  .h-dvh { height: calc(100dvh / 0.88); }
-  .min-h-dvh { min-height: calc(100dvh / 0.88); }
+  html:not(:has([data-projector])) { zoom: 0.88; }
+  html:not(:has([data-projector])) .h-dvh { height: calc(100dvh / 0.88); }
+  html:not(:has([data-projector])) .min-h-dvh { min-height: calc(100dvh / 0.88); }
 }
 
 /* Polish (Andrei, 12 Dec): detalii de suprafață care veneau cu valorile implicite ale browserului */

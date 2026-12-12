@@ -32,7 +32,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
         />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
-      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[55%] h-[15%]" className="text-[clamp(28px,2.4vw,48px)]" />}
+      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[51%] h-[19%]" minPx={28} className="text-[clamp(28px,2.4vw,48px)]" />}
 
       <header className="relative flex items-center gap-3 p-5">
         <HookDot letter={tok.letter} color={tok.color} size={40} />

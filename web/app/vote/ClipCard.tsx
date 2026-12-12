@@ -38,7 +38,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
       )}
       {/* Gradient jos/sus ca textul să rămână lizibil peste orice video */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/80 via-transparent to-bg/90" />
-      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} className="text-[clamp(26px,8vw,34px)]" />}
+      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[55%] h-[15%]" className="text-[clamp(26px,8vw,34px)]" />}
 
       <header className="relative flex items-center gap-2 p-4">
         <span className="grid size-7 place-items-center rounded-full text-sm font-bold text-bg" style={{ background: tok.color }}>

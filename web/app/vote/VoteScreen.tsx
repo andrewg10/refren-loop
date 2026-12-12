@@ -128,7 +128,7 @@ export function VoteScreen() {
               <p className="shrink-0 text-sm text-dim">Clipul <span className="text-ink">{current ? pos : ready.length}</span> din {ready.length}</p>
               <div className="flex h-1.5 flex-1 gap-1" aria-hidden>
                 {ready.map((c) => (
-                  <span key={c.id} className={`flex-1 rounded-full ${decided[c.id] ? "bg-gold" : c.id === current?.id ? "bg-ink/60" : "bg-line"}`} />
+                  <span key={c.id} className={`flex-1 rounded-full ${decided[c.id] ? "bg-ink/85" : c.id === current?.id ? "bg-ink/40" : "bg-line"}`} />
                 ))}
               </div>
             </div>

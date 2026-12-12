@@ -10,7 +10,7 @@ Cum am verificat cifrele: `NEXT_PUBLIC_MOCK=1 next dev` + Playwright, măsurat �
 
 ## 1. Reguli de bază (nu se negociază fără Mario)
 
-1. **Paletă: negru + crem.** Fundal `--bg #080808`, text `--ink #f0e6d3`, secundar `--dim #8d8577`.
+1. **Paletă: negru + crem.** Fundal `--bg #080808`, text `--ink #f0e6d3`, secundar `--dim #a39b8c` (Andrei 12 dec, contrast mai bun pe proiector).
 2. **Auriu = acțiune.** `--gold #c9a96e` doar pe: butonul principal, clipul care conduce, bara activă, arcul cercului, cifra „ta”. Nimic decorativ auriu.
 3. **Violet `--glow #9250e8` = doar lumină.** Umbre, contururi, gradient radial discret. **Niciodată** fundal plin, buton sau text.
 4. **Culorile de hook** (A `#6fa8dc`, B `#c9a96e`, C `#b48be0`) apar **doar ca punct mic cu literă** (`HookDot`). Nu colorează carduri, bare sau text.
@@ -33,7 +33,7 @@ Cum am verificat cifrele: `NEXT_PUBLIC_MOCK=1 next dev` + Playwright, măsurat �
 | `--card` | `#111010` | `bg-card` | fundal card | — |
 | `--line` | `#24211c` | `border-line` | contururi, border dashed la gol | 1,2:1 (decor) |
 | `--ink` | `#f0e6d3` | `text-ink` | text principal, fundal QR | 16,2:1 |
-| `--dim` | `#8d8577` | `text-dim` | text secundar, etichete | 5,5:1 (5,2:1 pe card) |
+| `--dim` | `#a39b8c` | `text-dim` | text secundar, etichete | 5,5:1 (5,2:1 pe card) |
 | `--gold` | `#c9a96e` | `bg-gold`, `text-gold` | acțiune, lider, bara activă | 8,9:1 |
 | `--gold-hi` | `#e3c27f` | `bg-gold-hi` | hover/apăsare pe butonul ♥ | — |
 | `--glow` | `#9250e8` | `color-glow` | doar în `color-mix` pentru umbre/contur | 4,3:1 (nu se folosește ca text) |
@@ -101,32 +101,29 @@ Pagina „Test tokeni” (cerc, bare, puncte, buton) e acum la `/tokeni`.
 
 ## 4. `/vote` — telefonul publicului
 
-**Scop:** fiecare om votează clipurile batch-ului activ, unul câte unul, ca pe un feed: dreapta/♥ = vot, stânga/✕ = următorul (✕ nu trimite nimic).
+**Scop:** fiecare om votează clipurile batch-ului activ, unul câte unul, calm: „Aș posta” = vot, „Nu aș posta” = următorul (nu trimite nimic). **(rescris de Andrei 12 dec 15:00, fără swipe/♥/✕)**
 
-### Layout (verificat 390×844 și 360×640)
+### Layout (verificat 390×844 și 360×740)
 
 - Coloană `max-w-md` (448px), `h-dvh`, fără scroll, `px-4`, sus/jos `max(safe-area, 16px)`.
-- **Header:** etichetă mono 11px aurie `REFREN Loop · Votează` + titlul piesei Caslon 20px bold (trunchiat pe un rând). Dreapta: contor mono 14px `3 / 6` (cifra curentă în `ink`), `aria-live="polite"`.
-- **Zona cardului:** ocupă tot restul; cardul păstrează **9:16** prin container query (`min(100cqw, 100cqh·9/16)`).
-  - 390×844 → card **355×632**; 360×640 → card **240×428** (măsurat).
-  - Cardul următor stă în spate la scale .94, opacitate 60%, și crește spre 1 cât tragi.
-- **Butoane:** două cercuri **72×72px**, `gap-8`: ✕ (contur `line` 2px, fundal card, icon `dim`) și ♥ (auriu plin, umbră aurie, `--gold-hi` la hover/apăsare). ♥ e singurul accent.
-- **Hint** jos: 12px `dim`.
+- **Header:** etichetă mono 11px aurie `REFREN Loop · <Titlu piesă>` + întrebarea **„Ai posta acest clip pe contul tău?”** Inter 18px semibold. Sub: **„Clipul N din M”** 14px (N în `ink`) + bară cu un segment pe clip (6px): votat = `ink/85`, curent = `ink/40`, rest = `line` (fără auriu: auriul e doar butonul). `aria-live="polite"`.
+- **Zona cardului:** ocupă tot restul; cardul păstrează **9:16** prin container query (`min(100cqw, 100cqh·9/16)`). Un singur card, fără stivă.
+- **Butoane:** două butoane cu text, `h-14` (56px), `rounded-xl`, `gap-3`, pe toată lățimea: **„Nu aș posta”** (contur `line`, fundal card) și **„Aș posta”** (auriu plin, text `--bg`, `--gold-hi` la hover/apăsare). „Aș posta” e singurul accent.
+- **Confirmare** (1,4s, peste card sus): „Vot înregistrat: aș posta ✓” / „Ai trecut peste acest clip”, 14px, fundal `bg/90`, inel auriu 60%.
+- **Jos:** hint 12px `dim` „Un singur vot pe clip. Poți trece mai departe oricând.” (erorile 429/rețea în locul lui, aurii) + **„← Înapoi la clipul anterior”** (doar la clipurile la care ai zis „nu”; un vot trimis nu se retrage).
 
 ### Cardul de clip (`ClipCard`)
 
 - `rounded-3xl` (24px), contur `line` + inel violet 30% + umbră violet jos. Fundal: video (`object-cover`, mut, în buclă, `playsInline`) sau, fără video, **poster tipografic**: două gradiente radiale (violet 22% sus, auriu 10% jos) + `moment_ro` în Caslon `clamp(1.6rem, 7vw, 2.25rem)` (măsurat 27–30px).
 - Gradient negru sus (80%) și jos (90%) ca textul să se citească peste orice video.
-- **Header card:** `HookDot` 28px + format mono 12px (`POV`, `Versuri`, `Fan edit`, `Piesa când…`) + interval hook `0:42–0:58` + buton sunet **48×48** cu icon SVG liniar crem (doar când e video).
+- **Header card:** `HookDot` 28px + format mono 12px (`POV`, `Versuri`, `Fan edit`, `Piesa când…`, `Festival`) + interval hook `0:42–0:58` + buton sunet **48×48** cu icon SVG liniar crem (doar când e video).
 - **Footer card:** `Text generat cu AI` (mono 11px) + `reason_ro` (14px dim) + `Titlu · Artist` (mono 11px).
-- Pe clipul cu video, `moment_ro` **nu** se pune peste video (decis în PR #3).
+- **Text kinetic (`KineticCaption`, Andrei 12 dec):** cu `captions: false` și format ≠ `festival`, `moment_ro` apare cuvânt cu cuvânt pe `beats_s`, peste video, în banda **55–70%** din card (deasupra footer-ului, nu peste „Text generat cu AI”). Inter extrabold `clamp(26px, 8vw, 34px)`, **crem** `--ink`, contur negru + umbră; cuvântul cheie (cel mai lung) în alb pur, **fără auriu**. Excepție scrisă de la „texte AI în Caslon”: peste video contează lizibilitatea, ca un caption de Reel.
 
 ### Interacțiune
 
-- Tragi cardul: se mișcă pe X și se rotește `dx/22` grade. Prag de vot: **110px**. Sub prag revine.
-- Cât tragi apar „ștampilele”: `♥ Da` auriu (stânga, -12°) și `✕ Nu` dim (dreapta, +12°), mono 24px, contur 4px, opacitatea crește până la prag.
-- Ieșire: cardul zboară ±520px în 260ms, apoi următorul.
-- Tastatură: → = ♥, ← = ✕. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`. `run_id` din `/api/state` (nou la fiecare start) resetează deciziile locale pe telefon (cheia `refren_run_id`; fără schimbare vizuală).
+- Tap pe buton; anti dublu-tap 350ms; vibrație scurtă. Optimist: trece imediat la clipul următor, iar dacă votul nu ajunge (409/429/rețea) decizia se scoate.
+- Tastatură: → = Aș posta, ← = Nu aș posta. Deciziile se țin în `localStorage` (`refren_decisions`), `voter_id` în `refren_voter_id`. `run_id` din `/api/state` (nou la fiecare start) resetează deciziile locale pe telefon (cheia `refren_run_id`; fără schimbare vizuală).
 
 ### Stări
 
@@ -282,7 +279,7 @@ După 5s fără răspuns de la `/api/state`: **„· reconectare…”** în hea
 ## 8. Accesibilitate (stare + abateri cunoscute)
 
 - ✓ Contrast text: ink 16,2:1, dim 5,5:1, auriu 8,9:1 (WCAG AA trecut). Litera neagră pe punctele de hook ≥ 7,4:1.
-- ✓ Ținte: butoane vot 72px, sunet 48px, carduri meniu 192px înălțime.
+- ✓ Ținte: butoane vot 56px înălțime (≈173px lățime pe 390), sunet 48px, carduri meniu 192px înălțime.
 - ✓ `prefers-reduced-motion` oprește toate animațiile/tranzițiile (swipe-ul rămâne, fără animație).
 - ✓ Focus vizibil auriu pe telefon și în meniu; săgeți pentru vot.
 - ✓ Pe proiector tot textul are ≥ 28px; excepții: literele din punctele de hook și eticheta AI de pe cardurile de clip (20px), §9.
@@ -308,6 +305,9 @@ După 5s fără răspuns de la `/api/state`: **„· reconectare…”** în hea
 Excepții rămase sub 28px pe proiector: **literele din punctele de hook** (20–26px; litera e un semn, nu text de citit) și **eticheta AI de pe cardurile de clip** (20px, decizia lui Mario).
 
 Verificat cu Playwright (state rutat, fără worker) la 1920×1080, 1366×768, 1280×720, 1863×817 și 390×844: fără overflow, „+9 pe telefoane” cu 12 clipuri, „Votul s-a închis” apare și dispare după 1,5s, „reconectare…” apare după 5s și dispare la revenire, mesajul de rețea pe telefon.
+
+10. **Zoom desktop (Andrei, 12 dec):** `html { zoom: .88 }` pe ≥1024px rămâne pe meniu și pe /vote deschis pe laptop, dar **nu pe /wall și /results** (`data-projector` în `page.tsx`): acolo zoom-ul scădea textul de 28px la 24,6px.
+11. **Text kinetic pe perete:** `KineticCaption` în banda 51–70% a cardului, `clamp(28px, 2.4vw, 48px)` cu minim **28px** (`minPx`), crem, cuvânt cheie alb (auriul rămâne doar pe clipul lider). Pe telefon, vezi §4.
 
 ## 10. Fișiere (pentru implementare)
 
