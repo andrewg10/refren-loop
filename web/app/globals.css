@@ -44,6 +44,11 @@ body {
 }
 .bar-on { background: var(--accent); }
 .bar-off { background: var(--line); }
+/* Carduri de dashboard: se ridică puțin la hover (doar cu mouse) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift { transition: transform 200ms cubic-bezier(.2,.8,.2,1); }
+  .lift:hover { transform: translateY(-4px); }
+}
 
 /* ——— Perete (proiector) și rezultate ——— */
 /* Arcul cercului: animat scurt când se schimbă procentul */
