@@ -65,6 +65,13 @@ FORMAT_RO = {"pov_text": "POV-ul", "lyric_slideshow": "slideshow-ul cu text", "f
              "festival": "stilul festival"}
 
 
+# only the winning format's rule goes in the prompt: with all of them listed, Claude mixed "POV:" into festival texts
+B2_RULE = {"pov_text": "fiecare text începe cu 'POV:'", "song_when": "fiecare text începe cu 'Piesa asta când'",
+           "lyric_slideshow": "o întrebare sau o frază care introduce refrenul; nu începe cu 'POV:' sau 'Piesa asta când'",
+           "fan_edit": "replică scurtă, max 6 cuvinte; nu începe cu 'POV:' sau 'Piesa asta când'",
+           "festival": "replică de meme cu litere mici ('când...', 'mood: ...'); nu începe cu 'POV:' sau 'Piesa asta când'"}
+
+
 def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) -> tuple[str, list[str]]:
     """ranked = batch-1 clips by votes desc. -> (one-sentence learning_ro, one new moment per hook, all in fmt)."""
     top = ranked[0]
@@ -77,7 +84,8 @@ def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) ->
             "1) learning: O SINGURĂ propoziție (max 25 cuvinte) despre ce a preferat sala, bazată DOAR pe cifrele primite; "
             "nu inventa cifre, fără nume tehnice (pov_text, hook 0); spune „momentul 1/2/3”, nu „hook”. 2) moments: câte un text nou pentru fiecare hook, în formatul câștigător, în stilul "
             "textului câștigător dar diferit de el. Max 9 cuvinte, fără hashtaguri, emoji sau citate din versuri. "
-            'pov_text începe cu "POV:", song_when cu "Piesa asta când". Răspunde cu JSON: {"learning":"...","moments":[{"hook":0,"text":"..."}]}',
+            f"Regula formatului câștigător: {B2_RULE.get(fmt, 'același stil ca textul câștigător')}. "
+            'Răspunde cu JSON: {"learning":"...","moments":[{"hook":0,"text":"..."}]}',
             json.dumps({"song": f'{song["title"]} - {song["artist"]}', "winning_format": FORMAT_RO.get(fmt, fmt),
                         "votes": [{"format": FORMAT_RO.get(c["format"], c["format"]), "hook_nr": c["hook_pos"] + 1, "text": c["moment_ro"],
                                    "votes": c["votes"]} for c in ranked],
