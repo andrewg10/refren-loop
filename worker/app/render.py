@@ -3,7 +3,7 @@ pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
-festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption + gold song tag in the top quarter.
+festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption + gold song tag under the video.
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
@@ -65,10 +65,10 @@ NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
 
 
 def festival_png(caption: str, title: str, artist: str, path: Path):
-    """Small lowercase caption + gold song tag, text only, in the top quarter + AI label."""
+    """Small lowercase caption + gold song tag, text only, under the video + corner AI tag."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     cap = ImageFont.truetype(NEUE, 50, index=10)  # Helvetica Neue Medium
-    y = int(H * 0.11)  # top quarter only (Andrei), below the reel app bar
+    y = int(H * 0.705)  # bottom (Andrei): just under the video band, above the phone card footer
     for ln in _wrap(d, caption, cap, W - 300):
         d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma"); y += 62
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * .8))
@@ -107,13 +107,12 @@ def _bumps(times, amp, decay):
 
 
 def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=()):
-    """Reel look: source fit in the middle over a blurred copy of itself, punch-in on every other beat,
-    slow-mo open + faster alternate cuts (speed ramp), white flash on each cut, light grade, loudnorm."""
+    """Reel look (toned down): source fit in the middle over a blurred copy of itself, light punch-ins on the beat,
+    soft flash on every other cut, light grade, loudnorm."""
     lb = letterbox_crop(video)
     parts, cuts, t = [], [], 0.0
     for i, (s, e) in enumerate(segs):
-        # shortcut: a sped-up segment reads up to 15% past its shot end (may show the next source shot); fine for a reel
-        r = 1.0 if still else 0.85 if i == 0 else 1.15 if i % 2 else 1.0
+        r = 1.0  # speed ramp off (Andrei: "a little too much effects")
         src = f"trim=start={s}:end={s + 0.05},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={e - s}" \
             if still else f"trim=start={s}:end={s + (e - s) * r},setpts=(PTS-STARTPTS)/{r}"
         parts.append(f"[0:v]{src},{lb}scale={FG_W}:{FG_H}:force_original_aspect_ratio=increase,"
@@ -121,16 +120,16 @@ def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, bea
         t += e - s
         cuts.append(t)
     zoom = f"1+{0.04 / dur:.4f}*t+" + (
-        _bumps(beats, 0.09, 0.1) if punch else _bumps(beats[::4], 0.04, 0.2) if still else _bumps(beats[::2], 0.07, 0.12))
-    flash = _bumps(cuts[:-1], 0.35, 0.07)
+        _bumps(beats[::2], 0.04, 0.12) if punch else _bumps(beats[::4], 0.02, 0.2) if still else _bumps(beats[::4], 0.03, 0.15))
+    flash = _bumps(cuts[:-1:2], 0.12, 0.06)  # toned down: soft flash on every other cut
     dark = -0.12 if still else 0
     fade_out = max(dur - 0.4, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
         f"concat=n={len(segs)}:v=1:a=0,split[a][b];" \
         f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];" \
         f"[b]scale=w='trunc({FG_W}*({zoom})/2)*2':h=-2:eval=frame,crop={W}:{FG_H}[fg];" \
-        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=contrast=1.08:saturation=1.2:brightness='{dark}+{flash}':eval=frame," \
-        f"vignette=PI/6[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
+        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=contrast=1.04:saturation=1.08:brightness='{dark}+{flash}':eval=frame," \
+        f"vignette=PI/9[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
         f"[1:a]loudnorm=I=-11:TP=-1.5:LRA=11,aresample=48000,afade=t=in:d=0.15,afade=t=out:st={fade_out}:d=0.4[a]"
     return ["ffmpeg", "-y", "-v", "error", "-i", video, "-ss", str(start), "-t", str(dur), "-i", audio,
             "-i", str(png), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", str(dur),

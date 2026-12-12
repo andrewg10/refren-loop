@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 // Caption TikTok peste video: moment_ro apare cuvânt cu cuvânt pe bătăile din clip (beats_s, contract).
 // Ceasul = video.currentTime (nu timer), deci rămâne sincron și se resetează când video-ul face buclă.
 // Video-ul e fratele din același card: îl găsim din DOM, ca ClipCard/WallClip să nu-și schimbe ref-urile.
-export function KineticCaption({ text, beats, className = "" }: { text: string; beats?: number[]; className?: string }) {
+export function KineticCaption({ text, beats, className = "", band = "top-[70%] h-[12%]" }: { text: string; beats?: number[]; className?: string; band?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
   const words = text.split(/\s+/).filter(Boolean);
@@ -30,8 +30,8 @@ export function KineticCaption({ text, beats, className = "" }: { text: string; 
   }, [text, b.join(",")]);
 
   return (
-    // Doar în primul sfert al ecranului (Andrei): banda 11–25% din înălțime, sub header; fontul scade cu banda (cqh).
-    <div ref={box} className={`pointer-events-none absolute inset-x-0 top-[11%] z-10 flex h-[14%] items-center justify-center px-[8%] [container-type:size] ${className}`} aria-hidden>
+    // Jos (Andrei): implicit banda 70–82%, imediat sub video și deasupra footer-ului cardului; fontul scade cu banda (cqh).
+    <div ref={box} className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center px-[8%] [container-type:size] ${band} ${className}`} aria-hidden>
       <p className="kc text-center font-sans font-extrabold leading-[1.15] text-balance" style={{ fontSize: `min(1em, ${100 / (3 * 1.15)}cqh)` }}>
         {words.map((w, i) => (
           <span key={i} className={i < shown ? "kc-on" : "kc-off"}>
