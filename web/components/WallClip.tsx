@@ -5,10 +5,12 @@ import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contrac
 import { noBreak } from "@/lib/text";
 import { HookDot } from "./HookDot";
 import { KineticCaption } from "./KineticCaption";
+import { usePhone } from "@/lib/phone";
 
 // Card 9:16 pentru proiector: video mut în buclă (sau poster tipografic), voturile mari jos.
 export function WallClip({ clip, state, share, lead }: { clip: Clip; state: RefrenState; share: number; lead: boolean }) {
   const tok = hookToken(state, clip.hook_id);
+  const ph = usePhone();
   const [videoOk, setVideoOk] = useState(true);
   const ready = clip.status === "ready";
   const showVideo = !USE_MOCK && ready && videoOk;
@@ -18,7 +20,8 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
   return (
     <article
       className={`phone flex h-full flex-col overflow-hidden ${lead ? "card-lead" : ""}`}
-      style={{ aspectRatio: "9 / 16" }}
+      data-notch={ph.notch}
+      style={{ aspectRatio: `${ph.w} / ${ph.h}`, height: `${ph.scale * 100}%` }}
       aria-label={`${FORMAT_RO[clip.format]}: ${clip.moment_ro}, ${clip.votes} voturi`}
     >
       <div className="absolute inset-0" style={{ background: "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 60%)" }} />
@@ -32,9 +35,9 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
         />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
-      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[51%] h-[19%]" minPx={28} className="text-[clamp(28px,2.4vw,48px)]" />}
+      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[43%] h-[19%]" minPx={28} className="text-[clamp(28px,2.4vw,48px)]" />}
 
-      <header className="relative flex items-center gap-3 px-5 pb-5 pt-[7%]">
+      <header className="relative flex items-center gap-3 px-5 pb-5" style={{ paddingTop: ph.headerPad }}>
         <HookDot letter={tok.letter} color={tok.color} size={40} />
         <span className="font-mono text-[28px] uppercase tracking-wider text-ink">{FORMAT_RO[clip.format]}</span>
       </header>

@@ -85,6 +85,8 @@ body {
   background: #000; border-radius: 999px;
 }
 
+.phone[data-notch="true"]::before { top: 0; width: 46%; height: 3.4%; border-radius: 0 0 1rem 1rem; }
+
 .card-lead {
   border-color: color-mix(in srgb, var(--gold) 70%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--gold) 55%, transparent) !important;

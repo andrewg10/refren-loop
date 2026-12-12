@@ -3,9 +3,11 @@ import { useState } from "react";
 import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
 import { FORMAT_RO, fmtTime, hookToken, type Clip, type RefrenState } from "@/lib/contract";
 import { KineticCaption } from "@/components/KineticCaption";
+import { usePhone } from "@/lib/phone";
 
 // Cardul 9:16 = același raport ca un Reel/TikTok, ca publicul să judece clipul în forma finală.
 export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenState; active: boolean }) {
+  const ph = usePhone();
   const hook = state.hooks.find((h) => h.id === clip.hook_id);
   const tok = hookToken(state, clip.hook_id);
   const [videoOk, setVideoOk] = useState(true);
@@ -16,6 +18,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
   return (
     <article
       className="phone flex h-full w-full flex-col overflow-hidden select-none"
+      data-notch={ph.notch}
       style={{ boxShadow: "0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent), 0 24px 60px -20px color-mix(in srgb, var(--glow) 55%, transparent)" }}
       aria-label={`Clip ${FORMAT_RO[clip.format]}: ${clip.moment_ro}`}
     >
@@ -40,7 +43,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/80 via-transparent to-bg/90" />
       {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[55%] h-[15%]" className="text-[clamp(26px,8vw,34px)]" />}
 
-      <header className="relative flex items-center gap-2 px-4 pb-4 pt-[7%]">
+      <header className="relative flex items-center gap-2 px-4 pb-4" style={{ paddingTop: ph.headerPad }}>
         <span className="grid size-7 place-items-center rounded-full text-sm font-bold text-bg" style={{ background: tok.color }}>
           {tok.letter}
         </span>

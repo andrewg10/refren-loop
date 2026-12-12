@@ -5,6 +5,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/results";
 import { WallClip } from "@/components/WallClip";
+import { PhoneSwitch } from "@/lib/phone";
 import { useWallSlots } from "@/lib/wallSlots";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ResultsView } from "@/app/results/ResultsView";
@@ -136,6 +137,7 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
         <p className="shrink-0 text-right">
           <span key={total} className="bump font-display text-[clamp(48px,4vw,80px)] font-bold leading-none">{total}</span>
           <span className="ml-3 font-mono text-[28px] uppercase tracking-wider text-dim">voturi</span>
+          <PhoneSwitch className="ml-6 align-middle" />
         </p>
       </div>
 
@@ -146,7 +148,7 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
           </div>
         ) : (
           shown.map((c) => (
-            <div key={c.id} className="h-full min-w-0">
+            <div key={c.id} className="flex h-full min-w-0 items-center">
               <WallClip clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} />
             </div>
           ))
