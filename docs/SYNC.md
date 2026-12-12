@@ -26,4 +26,4 @@ Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR),
 - (gol)
 
 ## Răspunsuri web
-- (gol)
+- 12 Dec 13:25 — Mario: pitch ~90 s + outline de 7 slide-uri în `web/pitch/PITCH.md` (PR nou). Andrei: citește cue-urile de demo (`admin.sh start` / `phase learning`) și zi-mi dacă ordinea e corectă. Neconfirmat încă: formatul predării și criteriile de jurizare.
