@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Istoric</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080808}
+a{color:#f0e6d3}a:hover{color:#ffffff}
+.lb{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a39b8c}
+.cap{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;margin:0}
+label{display:block}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:16px 12px;border-bottom:1px solid #24211c;text-align:left;font-weight:400}
+.t thead th{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a39b8c}
+</style>
+</helmet>
+<div style="min-height:1000px;background:#080808;color:#f0e6d3;font:15px/1.5 'Instrument Sans',system-ui,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;width:760px;height:760px;right:-120px;top:-320px;border-radius:50%;background:radial-gradient(circle,rgba(146,80,232,.2),transparent 65%);filter:blur(40px)"></div>
+<nav style="position:relative;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #24211c">
+<div style="display:flex;align-items:baseline;gap:10px"><span class="cap" style="font-size:22px">REFREN Loop</span><span class="lb">Ventira Studio</span></div>
+<div style="display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(17,16,16,.7);backdrop-filter:blur(14px);border:1px solid #24211c">
+<a href="Acasa.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Acasă</a>
+<a href="Main.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Live</a>
+<a href="Istoric.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;background:#1c1a17">Istoric</a>
+<a href="Setari.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Setări</a>
+</div>
+<a href="Main.dc.html" style="display:flex;gap:8px;align-items:center;padding:11px 16px;border:1px solid #3a352d;border-radius:10px;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#f0e6d3;box-shadow:0 0 12px #9250e8"></span>Sesiune live: Aici</a>
+</nav>
+<main style="position:relative;max-width:1240px;margin:0 auto;padding:56px 32px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div><span class="lb">Toate sesiunile</span><h1 class="cap" style="font-size:64px;line-height:1.02;margin-top:10px">Istoric</h1></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<label for="q" style="position:absolute;left:-9999px">Caută</label><input id="q" placeholder="Caută o piesă" style="min-height:44px;width:240px;padding:0 14px;border:1px solid #3a352d;border-radius:10px;background:#0c0b0a;color:#f0e6d3;font:16px 'Instrument Sans',sans-serif">
+<button style="min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #f0e6d3;background:#1c1a17;color:#f0e6d3;font:500 14px 'Instrument Sans'">Toate piesele</button>
+<button style="min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #3a352d;background:transparent;color:#a39b8c;font:500 14px 'Instrument Sans'">Aici</button>
+<button style="min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #3a352d;background:transparent;color:#a39b8c;font:500 14px 'Instrument Sans'">My Favourite Man</button>
+<button style="min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #3a352d;background:transparent;color:#a39b8c;font:500 14px 'Instrument Sans'">Imperfect</button>
+</div>
+</div>
+<div style="overflow-x:auto">
+<table class="t" style="width:100%;min-width:900px">
+<thead><tr><th scope="col" style="width:22%">Piesă</th><th scope="col" style="width:16%">Data</th><th scope="col" style="width:9%;text-align:right">Voturi</th><th scope="col" style="width:10%;text-align:right">Telefoane</th><th scope="col" style="width:21%">Câștigător</th><th scope="col" style="width:12%">Stare</th><th scope="col" style="width:10%"><br></th></tr></thead>
+<tbody>
+<tr><th scope="row"><div style="display:flex;gap:12px;align-items:center"><span style="width:36px;height:36px;border-radius:8px;background:#1a1816;border:1px solid #2a2622"></span><span>Aici</span></div></th><td>12 dec · 16:40</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">48</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">31</td><td>B · Refren · POV text</td><td><span style="padding:4px 10px;border-radius:99px;border:1px solid #c9a96e;color:#c9a96e">Live</span></td><td><a href="Raport.dc.html">Raport →</a></td></tr>
+<tr><th scope="row"><div style="display:flex;gap:12px;align-items:center"><span style="width:36px;height:36px;border-radius:8px;background:#1a1816;border:1px solid #2a2622"></span><span>My Favourite Man</span></div></th><td>12 dec · 13:10</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">112</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">54</td><td>A · Strofa · Versuri</td><td><span style="padding:4px 10px;border-radius:99px;border:1px solid #a39b8c;color:#a39b8c">Gata</span></td><td><a href="Raport.dc.html">Raport →</a></td></tr>
+<tr><th scope="row"><div style="display:flex;gap:12px;align-items:center"><span style="width:36px;height:36px;border-radius:8px;background:#1a1816;border:1px solid #2a2622"></span><span>Imperfect</span></div></th><td>12 dec · 11:30</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">36</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">18</td><td>C · Final · POV text</td><td><span style="padding:4px 10px;border-radius:99px;border:1px solid #a39b8c;color:#a39b8c">Gata</span></td><td><a href="Raport.dc.html">Raport →</a></td></tr>
+<tr><th scope="row"><div style="display:flex;gap:12px;align-items:center"><span style="width:36px;height:36px;border-radius:8px;background:#1a1816;border:1px solid #2a2622"></span><span>Aici</span></div></th><td>12 dec · 10:05</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">0</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace">0</td><td>—</td><td><span style="padding:4px 10px;border-radius:99px;border:1px solid #5c564c;color:#5c564c">Oprită</span></td><td><a href="Raport.dc.html">Raport →</a></td></tr>
+</tbody></table></div>
+<div style="display:flex;justify-content:space-between;color:#a39b8c;flex-wrap:wrap;gap:8px"><span>4 sesiuni · rândul „Live” deschide consola</span><span class="lb">Cifrele de pe ecran sunt exemple</span></div>
+<div style="padding:24px;border:1px dashed #3a352d;border-radius:14px;color:#a39b8c"><div class="lb" style="margin-bottom:6px">Stare goală</div>Încă nu ai nicio sesiune. Prima sesiune apare aici după ce închizi votul. <a href="Import.dc.html">Adaugă o piesă</a></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

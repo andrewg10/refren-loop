@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Consola live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080808}
+a{color:#f0e6d3}a:hover{color:#ffffff}
+.lb{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a39b8c}
+.cap{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;margin:0}
+</style>
+</helmet>
+<div style="min-height:1000px;background:#080808;color:#f0e6d3;font:15px/1.5 'Instrument Sans',system-ui,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;width:720px;height:720px;left:30%;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(146,80,232,.22),transparent 65%);filter:blur(40px)"></div>
+<nav style="position:relative;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:16px 24px">
+<div style="display:flex;align-items:baseline;gap:10px"><span class="cap" style="font-size:22px">REFREN Loop</span><span class="lb">Ventira Studio</span></div>
+<div style="display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(17,16,16,.7);backdrop-filter:blur(14px);border:1px solid #24211c">
+<a href="Acasa.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Acasă</a>
+<a href="Main.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;background:#1c1a17">Live</a>
+<a href="Istoric.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Istoric</a>
+<a href="Setari.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Setări</a>
+</div>
+<div style="display:flex;gap:10px;align-items:center"><span class="lb" style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#f0e6d3;box-shadow:0 0 12px #9250e8"></span>Live · votare</span>
+<a href="#" style="padding:11px 16px;border:1px solid #3a352d;border-radius:10px;text-decoration:none">Deschide peretele ↗</a></div>
+</nav>
+<div style="position:relative;display:flex;flex-wrap:wrap;border-top:1px solid #24211c">
+<aside style="flex:1 1 230px;max-width:280px;border-right:1px solid #24211c;padding:20px 20px 32px">
+<div class="lb" style="margin-bottom:12px">Piese</div>
+<sc-for list="{{songs}}" as="s" hint-placeholder-count="3">
+<a href="Main.dc.html" style="{{s.style}}"><span style="width:40px;height:40px;border-radius:8px;background:#1a1816;border:1px solid #2a2622;flex:none"></span><span style="display:flex;flex-direction:column"><span>{{s.t}}</span><span class="lb" style="letter-spacing:.04em">{{s.m}}</span></span></a>
+</sc-for>
+<a href="Import.dc.html" style="display:block;margin-top:12px;padding:12px;border:1px dashed #3a352d;border-radius:10px;text-align:center;text-decoration:none;color:#a39b8c">+ Piesă nouă</a>
+<div class="lb" style="margin:32px 0 12px">Sesiuni recente</div>
+<sc-for list="{{sess}}" as="x" hint-placeholder-count="2">
+<a href="Raport.dc.html" style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #24211c;text-decoration:none"><span>{{x.t}}</span><span class="lb">{{x.d}}</span></a>
+</sc-for>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<div><div class="lb">Sesiunea 3 · batch 1 · 12 clipuri</div><h1 class="cap" style="font-size:64px;line-height:1.02;margin-top:8px">Aici</h1></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="lb" style="padding:8px 12px;border:1px solid #24211c;border-radius:99px">Sursa: fișier urcat</span><span class="lb" style="padding:8px 12px;border:1px solid #24211c;border-radius:99px">Text AI: overlay</span></div>
+</div>
+<div style="border:1px solid #24211c;border-radius:12px;padding:16px;background:rgba(17,16,16,.6)">
+<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="lb">Hook-urile din piesă</span><span class="lb">0:00 — 3:24</span></div>
+<div style="position:relative;height:72px;border-radius:8px;background:repeating-linear-gradient(90deg,#2a2622 0 2px,transparent 2px 6px)">
+<div style="position:absolute;left:24%;width:9%;top:0;bottom:0;border-radius:6px;background:rgba(111,168,220,.16);border:1px solid #6fa8dc"></div>
+<div style="position:absolute;left:51%;width:9%;top:0;bottom:0;border-radius:6px;background:rgba(201,169,110,.16);border:1px solid #c9a96e"></div>
+<div style="position:absolute;left:76%;width:9%;top:0;bottom:0;border-radius:6px;background:rgba(180,139,224,.16);border:1px solid #b48be0"></div>
+</div>
+<div style="display:flex;gap:24px;margin-top:10px;flex-wrap:wrap">
+<sc-for list="{{hooks}}" as="h" hint-placeholder-count="3"><span style="display:flex;gap:8px;align-items:center"><span style="{{h.dot}}">{{h.l}}</span><span style="color:#a39b8c">{{h.r}}</span></span></sc-for>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lb">Clipuri · batch 1</span><span class="lb">Batch 2 apare aici, sub batch 1</span></div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">
+<sc-for list="{{clips}}" as="c" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="{{c.box}}"><span style="{{c.dot}}">{{c.h}}</span><span class="lb" style="position:absolute;left:8px;bottom:8px;color:#f0e6d3">{{c.f}}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="font:500 13px 'IBM Plex Mono',monospace">{{c.v}} voturi</span><span class="lb">{{c.s}}</span></div>
+</div>
+</sc-for>
+</div>
+<p class="lb" style="margin:0">Text generat cu AI pe fiecare clip · cifrele de pe ecran sunt exemple</p>
+</main>
+<aside style="flex:1 1 300px;max-width:360px;border-left:1px solid #24211c;padding:20px 24px 32px;display:flex;flex-direction:column;gap:20px">
+<div><div class="lb" style="margin-bottom:12px">Faze</div>
+<sc-for list="{{phases}}" as="p" hint-placeholder-count="5"><div style="display:flex;gap:12px;align-items:center;padding:8px 0"><span style="{{p.dot}}"></span><span style="{{p.tx}}">{{p.n}}</span></div></sc-for>
+</div>
+<div style="border-top:1px solid #24211c;padding-top:20px"><div class="lb">Voturi</div><div class="cap" style="font-size:72px;line-height:1">48</div><div style="color:#a39b8c">de pe 31 de telefoane</div></div>
+<div style="display:flex;gap:16px;align-items:center;border-top:1px solid #24211c;padding-top:20px">
+<div aria-label="Cod QR spre pagina de vot" role="img" style="width:104px;height:104px;border-radius:10px;background:#f0e6d3;flex:none;display:grid;place-items:center;color:#080808;font:500 11px 'IBM Plex Mono',monospace">QR</div>
+<div><div class="lb">Intră pe</div><div style="font:500 14px 'IBM Plex Mono',monospace;word-break:break-all">refrenloop.ventirastudio.ro/vote</div></div>
+</div>
+<div style="border-top:1px solid #24211c;padding-top:20px"><div class="lb" style="margin-bottom:8px">Conduce</div><div style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:#c9a96e;color:#080808;font:600 12px 'Instrument Sans';display:grid;place-items:center">B</span><span>Refren · POV text · 14 voturi</span></div></div>
+<button style="margin-top:auto;min-height:56px;border:0;border-radius:12px;background:#c9a96e;color:#080808;font:600 17px 'Instrument Sans',sans-serif;cursor:pointer">Închide votul și învață</button>
+<button style="min-height:44px;border:1px solid #3a352d;border-radius:12px;background:transparent;color:#a39b8c;font:500 14px 'Instrument Sans',sans-serif;cursor:pointer">Pauză vot</button>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const base="display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;margin-bottom:4px;";
+const songs=[["Aici","12 clipuri · live",1],["My Favourite Man","9 clipuri · gata",0],["Imperfect","9 clipuri · gata",0]].map(([t,m,a])=>({t,m,style:base+(a?"background:#151412;border:1px solid #3a352d":"border:1px solid transparent")}));
+const sess=[{t:"My Favourite Man",d:"12 dec"},{t:"Imperfect",d:"12 dec"}];
+const dot=(c)=>`width:22px;height:22px;border-radius:50%;background:${c};color:#080808;font:600 12px 'Instrument Sans',sans-serif;display:grid;place-items:center;flex:none`;
+const hc={A:"#6fa8dc",B:"#c9a96e",C:"#b48be0"};
+const hooks=[["A","Strofa 1 · energie în creștere"],["B","Refren · cea mai repetată parte"],["C","Final · ultimul refren"]].map(([l,r])=>({l,r,dot:dot(hc[l])}));
+const fm={pov:"POV text",lyr:"Versuri",fan:"Fan edit",fes:"Festival"};
+const clips=[["B","pov",14,"gata",1],["A","lyr",9,"gata"],["C","pov",8,"gata"],["B","lyr",7,"gata"],["A","fan",6,"gata"],["C","fes",4,"se randează"]].map(([h,f,v,s,lead])=>({h,f:fm[f],v,s,dot:dot(hc[h])+";position:absolute;left:8px;top:8px",box:"position:relative;aspect-ratio:9/16;border-radius:12px;background:linear-gradient(180deg,#1a1816,#0e0d0c);"+(lead?"border:2px solid #c9a96e":"border:1px solid #2a2622")}));
+const ph=[["Randare batch 1","d"],["Votare","a"],["Ce am învățat","n"],["Batch 2 + vot","n"],["Rezultate și raport","n"]];
+const phases=ph.map(([n,s])=>({n,dot:"width:10px;height:10px;border-radius:50%;"+(s==="d"?"background:#a39b8c":s==="a"?"background:#f0e6d3;box-shadow:0 0 0 4px rgba(146,80,232,.35)":"border:1px solid #3a352d"),tx:s==="a"?"color:#f0e6d3;font-weight:600":"color:#a39b8c"}));
+return {songs,sess,hooks,clips,phases};
+}
+}
+</script>
+</body>
+</html>

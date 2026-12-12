@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REFREN Loop V1 · referințe și direcție</title>
+<meta name="claude:search" content="Board de referințe pentru designul V1 al aplicației REFREN Loop: zece produse reale grupate pe ecrane, fiecare cu ce preluăm și ce evităm, butoane Îmi place / Nu, două direcții de design și harta ecranelor V1. Fundal negru, text crem, accent auriu. Moodboard, reference board, sitemap.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080808;--card:#111010;--line:#24211c;--ink:#f0e6d3;--dim:#a39b8c;--gold:#c9a96e;--glow:#9250e8;--a:#6fa8dc;--c:#b48be0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}h3{font-size:21px}
+a{color:var(--ink)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 28px;background:radial-gradient(60% 90% at 85% 0%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 70%)}
+.lead{color:var(--dim);max-width:68ch;font-size:17px;margin:14px 0 0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.nav a{padding:8px 14px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-size:14px;color:var(--dim)}
+.nav a:hover{color:var(--ink);border-color:var(--dim)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+.sub{color:var(--dim);margin:0 0 22px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--glow) 30%,var(--line));border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px -18px color-mix(in srgb,var(--glow) 55%,transparent)}
+.card.like{border-color:var(--gold)}.card.no{opacity:.55}
+.tag{font-size:13px;color:var(--dim)}
+.sk{width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b0a09;border:1px solid var(--line);display:block}
+.ia,.ev{margin:0;font-size:15px}.ia b{color:var(--gold);font-weight:600}.ev b{color:var(--dim);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#161514;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true].y{background:var(--gold);color:#080808;border-color:var(--gold)}
+button[aria-pressed=true].n{background:#2a2622;border-color:var(--dim)}
+.src{font-size:14px;color:var(--dim);margin-left:auto}
+.dir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.dir .card p{margin:0;font-size:15px}.dir ul{margin:0;padding-left:18px;font-size:15px;color:var(--dim)}
+.rec{display:inline-block;font-size:13px;color:#080808;background:var(--gold);border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle;font-family:Inter}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.node{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.node h3{font-size:18px;margin-bottom:4px}.node .p{font:500 13px "IBM Plex Mono",monospace;color:var(--dim)}
+.node ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--dim)}
+.must{color:var(--gold)}.nice{color:var(--dim)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px}
+.flow span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.flow i{color:var(--dim);font-style:normal}
+.flow .new{border-color:var(--gold);color:var(--gold)}
+.out{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 0}
+.out .w{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.out .cnt{color:var(--dim);font-size:14px}
+.out button.go{background:var(--gold);color:#080808;border-color:var(--gold)}
+.warn{border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));border-radius:16px;padding:16px;background:#12100c;font-size:15px}
+.warn p{margin:0 0 8px}.warn p:last-child{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w">
+<h1>REFREN Loop V1: ce ne place, ce evităm</h1>
+<p class="lead">Zece produse reale, grupate pe ecranele din V1. La fiecare: ce preluăm, ce evităm și un schiță a tiparului. Apasă „Îmi place” sau „Nu”, alege direcția A sau B, apoi „Copiază alegerile” jos și lipește textul în chat.</p>
+<nav class="nav"><a href="#ref">Referințe</a><a href="#directie">Direcții</a><a href="#harta">Harta ecranelor</a><a href="#youtube">YouTube: atenție</a></nav>
+</div></header>
+
+<section id="ref"><div class="w">
+<h2>Referințe pe ecrane</h2>
+<p class="sub">Schițele sunt redesenate de mine (pagina nu poate încărca poze de pe alte site-uri). Linkul „Vezi originalul” deschide produsul real.</p>
+<div id="refs"></div>
+</div></section>
+
+<section id="directie"><div class="w">
+<h2>Două direcții, aceeași paletă</h2>
+<p class="sub">Ambele păstrează ce aveți deja: negru + crem, auriu doar pentru acțiune, violet doar ca lumină, Caslon / Inter / Plex Mono. Diferă structura, nu culorile.</p>
+<div class="dir">
+<div class="card" data-dir="A"><h3>A. Studio de seară <span class="rec">recomandat</span></h3>
+<svg class="sk" viewBox="0 0 160 90" id="skA"></svg>
+<p>Evoluția demo-ului. Sidebar îngust în stânga (Acasă, Piese, Live, Istoric, Setări), conținut aerisit pe carduri negre de 24px, un singur accent auriu pe ecran.</p>
+<ul><li>De ce: tokenii există deja în <code>globals.css</code>, Andrei codează mai repede, iar demo-ul și aplicația arată ca același produs la juriu.</li><li>Atenție: Caslon doar pe titluri și cifre mari; tabelele din Istoric și Raport în Inter, altfel se citesc greu.</li></ul>
+<div class="row"><button class="y" data-pick="A" aria-pressed="false">Aleg A</button></div></div>
+<div class="card" data-dir="B"><h3>B. Consolă de regie</h3>
+<svg class="sk" viewBox="0 0 160 90" id="skB"></svg>
+<p>Totul pe un ecran pentru operator: stânga piese și istoric, centru player cu hook-urile pe timeline, dreapta vot live + QR. Mai dens, colțuri de 12px, cifre în Plex Mono.</p>
+<ul><li>De ce: arată ca o unealtă profesională pentru o casă de discuri și operatorul nu schimbă pagini în timpul live-ului.</li><li>Atenție: mai mult de desenat și de codat; pe telefon se rupe în taburi. Riscant pentru 20:00.</li></ul>
+<div class="row"><button class="y" data-pick="B" aria-pressed="false">Aleg B</button></div></div>
+</div>
+</div></section>
+
+<section id="harta"><div class="w">
+<h2>Harta ecranelor V1</h2>
+<p class="sub">Fluxul complet. Cu auriu ce e nou față de demo. <span class="must">■ obligatoriu până la 20:00</span> · <span class="nice">■ dacă rămâne timp</span></p>
+<div class="flow"><span class="new">Alegi / imporți piesa</span><i>→</i><span class="new">Analiză + hook-uri</span><i>→</i><span>Randare batch 1</span><i>→</i><span>QR + vot pe telefon</span><i>→</i><span>Închizi votul</span><i>→</i><span>Learning Claude</span><i>→</i><span>Batch 2 + vot</span><i>→</i><span>Rezultate</span><i>→</i><span class="new">Raport salvat în Istoric</span></div>
+<div class="map" id="map"></div>
+</div></section>
+
+<section id="youtube"><div class="w">
+<h2>YouTube „self download”: spun direct</h2>
+<div class="warn">
+<p>Termenii YouTube (în vigoare din 17 martie 2025) interzic descărcarea conținutului „except as expressly authorized”, adică doar dacă serviciul o permite sau cu acord scris de la YouTube și de la deținătorii drepturilor. Interzic și accesul automat (scrapere). Un videoclip muzical are în plus drepturi de autor pe piesă și pe imagine. <a href="https://www.youtube.com/static?gl=GB&template=terms">Termenii YouTube</a></p>
+<p>Embed-ul oficial (playerul YouTube) e permis, dar nu poți tăia din el clipuri noi, deci nu ajută pipeline-ul lui Andrei.</p>
+<p>Variante sigure pentru V1: (1) casa de discuri urcă fișierul video oficial pe care îl deține deja; (2) lipești linkul YouTube doar ca să iei titlul, artistul și coperta, apoi urci fișierul; (3) piese și imagini cu licență (ex. <a href="https://www.epidemicsound.com/license/royalty-free-music">Epidemic Sound</a>, <a href="https://artlist.io/help-center/privacy-terms/artlist-license">Artlist</a>); (4) dacă păstrați downloadul, eticheta clară „doar demo, cu acordul deținătorului” și bifă de drepturi obligatorie la import.</p>
+</div>
+</div></section>
+
+<div class="out"><div class="w"><span class="cnt" id="cnt">0 alese</span><button class="go" id="copy">Copiază alegerile</button><span class="cnt" id="msg" role="status"></span></div></div>
+
+<script>{
+const R=[
+{id:"opus-home",s:"Acasă + import piesă",n:"Opus Clip · My projects",u:"https://www.saasui.design/pattern/dashboard/opus-clip",
+ia:"Un singur câmp mare „lipește link sau urcă fișier” sus, sub el grila de piese cu thumbnail și stare.",ev:"Bannerul de upgrade și scorul de viralitate ca cifră magică: noi nu promitem viralitate.",
+k:[[4,6,92,16,"v"],[8,11,60,6,"t"],[72,10,20,8,"g"],[4,28,28,26,"b"],[36,28,28,26,"b"],[68,28,28,26,"b"],[4,60,28,26,"b"],[36,60,28,26,"b"]]},
+{id:"opus-settings",s:"Setări",n:"Opus Clip · Settings",u:"https://www.saasui.design/pattern/settings/opus-clip",
+ia:"Setări puține, grupate în secțiuni scurte, fiecare cu valoarea implicită vizibilă (formate, durata clipului, text AI pornit/oprit).",ev:"Tot ce ține de cont, plată, echipă: în V1 nu avem login.",
+k:[[4,6,22,80,"b"],[8,12,14,4,"t"],[8,20,14,4,"t"],[8,28,14,4,"g"],[32,8,62,14,"b"],[32,26,62,14,"b"],[32,44,62,14,"b"],[82,11,9,7,"g"]]},
+{id:"spotify-release",s:"Pagina piesei",n:"Spotify for Artists · Release details",u:"https://artists.spotify.com/en/blog/release-details-page-and-audience-engagement-analytics",
+ia:"Antet cu copertă, titlu, artist și 3–4 cifre cheie; sub el lista clipurilor. O pagină = o piesă.",ev:"Zeci de grafice. Noi avem 3 hook-uri și câteva clipuri: puține cifre, mari.",
+k:[[4,6,22,30,"v"],[30,8,40,8,"t"],[30,20,25,5,"t"],[4,44,20,14,"b"],[28,44,20,14,"b"],[52,44,20,14,"g"],[76,44,20,14,"b"],[4,64,92,8,"b"],[4,76,92,8,"b"]]},
+{id:"yt-moments",s:"Pagina piesei + Raport",n:"YouTube Studio · Key moments",u:"https://support.google.com/youtube/answer/9314415",
+ia:"Graficul pe toată durata piesei cu segmente marcate. Exact cum arătăm hook-urile A/B/C pe timeline, cu punctele colorate.",ev:"Termenii de analytics („retention”, „spikes”): pe ecran în română simplă.",
+k:[[4,10,92,50,"b"],[8,40,84,3,"t"],[22,18,10,40,"g"],[48,18,10,40,"v"],[72,18,10,40,"v"],[4,66,92,6,"t"],[4,78,40,6,"t"]]},
+{id:"frameio",s:"Clipurile piesei",n:"Frame.io · Review & Approval",u:"https://frame.io/features/review-and-approval",
+ia:"Player mare + timeline cu marcaje și „stive de versiuni”: batch 1 și batch 2 ale aceluiași hook unul peste altul.",ev:"Densitatea de unealtă profesională (comentarii, adnotări, desen pe cadru). Prea mult pentru V1.",
+k:[[4,6,62,58,"v"],[4,68,62,6,"t"],[70,6,26,16,"b"],[70,26,26,16,"b"],[70,46,26,16,"g"],[4,80,92,6,"b"]]},
+{id:"menti",s:"Perete live (proiector)",n:"Mentimeter · Live polling",u:"https://www.mentimeter.com/features/live-polling",
+ia:"Banda de sus fixă cu „Intră pe … / QR” și numărul de participanți; rezultatul crește live, fără reîncărcare.",ev:"Barele în culori pastel multiple: la noi un singur auriu, pe lider.",
+k:[[4,4,92,12,"b"],[8,7,40,6,"t"],[84,5,9,10,"g"],[8,30,12,56,"b"],[26,50,12,36,"b"],[44,20,12,66,"g"],[62,60,12,26,"b"],[80,44,12,42,"b"]]},
+{id:"kahoot",s:"Rezultate",n:"Kahoot! · Podium",u:"https://kahoot.com/blog/2016/09/06/kahoot-podium-rewarding-top-3-players/",
+ia:"Momentul de dezvăluire: o pauză scurtă, apoi câștigătorul urcă. Avem deja „Votul s-a închis” 1,5 s; podiumul îl continuă.",ev:"Tonul de joc pentru copii, culorile saturate, muzica și confetti.",
+k:[[8,46,24,40,"b"],[38,26,24,60,"g"],[68,58,24,28,"b"],[38,10,24,10,"t"]]},
+{id:"slido",s:"Telefon (public)",n:"Slido · Intrare cu QR",u:"https://community.slido.com/setting-up-a-slido-82/use-slido-with-a-qr-code-529",
+ia:"Zero fricțiune: scanezi QR-ul și ești direct în vot, fără nume, fără cont, fără app.",ev:"Ecranul cu taburi (Q&A, Polls, Ideas): noi avem o singură acțiune pe telefon.",
+k:[[38,4,24,82,"v"],[42,10,16,40,"b"],[42,56,16,8,"t"],[42,70,7,10,"b"],[51,70,7,10,"g"]]},
+{id:"vercel",s:"Istoric",n:"Vercel · Deployments",u:"https://vercel.com/docs/deployments/managing-deployments",
+ia:"Fiecare sesiune un rând: piesa, data, voturi, câștigător, stare (gata / eșuat), cu filtru pe piesă și căutare.",ev:"Limbajul tehnic și ID-urile lungi. La noi „Aici · 12 dec · 48 voturi”.",
+k:[[4,6,40,8,"b"],[60,6,36,8,"b"],[4,20,92,10,"b"],[4,34,92,10,"b"],[4,48,92,10,"b"],[4,62,92,10,"b"],[8,23,4,4,"g"],[8,37,4,4,"g"],[8,51,4,4,"t"]]},
+{id:"opus-analytics",s:"Raport",n:"Opus Clip · Analytics",u:"https://www.saasui.design/pattern/analytics/opus-clip",
+ia:"Un rând per clip cu thumbnail și cifre aliniate în coloane: ușor de comparat batch 1 cu batch 2.",ev:"Cifre de platformă (vizualizări, follower) pe care nu le avem: raportul arată doar votul din sală.",
+k:[[4,6,44,30,"v"],[52,6,44,14,"b"],[52,22,44,14,"g"],[4,42,92,10,"b"],[4,56,92,10,"b"],[4,70,92,10,"b"]]}
+];
+const col={b:["#1a1816","#24211c"],t:["#2a2622","none"],g:["#c9a96e","none"],v:["#120f16","#6b45a8"]};
+const sk=k=>k.map(([x,y,w,h,t])=>`<rect x="${x*1.6}" y="${y*.9}" width="${w*1.6}" height="${h*.9}" rx="3" fill="${col[t][0]}" stroke="${col[t][1]}"/>`).join('');
+let st={};try{st=JSON.parse(localStorage.getItem("rl-v1-board")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("rl-v1-board",JSON.stringify(st))}catch(e){}};
+const groups=[...new Set(R.map(r=>r.s))];
+document.getElementById("refs").innerHTML=`<div class="grid">${R.map(r=>`<article class="card" id="c-${r.id}">
+<span class="tag">${r.s}</span><h3>${r.n}</h3><svg class="sk" viewBox="0 0 160 90" aria-hidden="true">${sk(r.k)}</svg>
+<p class="ia"><b>Ia:</b> ${r.ia}</p><p class="ev"><b>Evită:</b> ${r.ev}</p>
+<div class="row"><button class="y" data-id="${r.id}" data-v="y" aria-pressed="false">Îmi place</button><button class="n" data-id="${r.id}" data-v="n" aria-pressed="false">Nu</button><a class="src" href="${r.u}">Vezi originalul</a></div></article>`).join('')}</div>`;
+document.getElementById("skA").innerHTML=sk([[2,4,14,84,"b"],[4,10,10,4,"g"],[4,18,10,3,"t"],[4,24,10,3,"t"],[4,30,10,3,"t"],[20,6,40,8,"t"],[20,20,36,30,"v"],[60,20,36,30,"b"],[20,56,36,30,"b"],[60,56,36,30,"b"]]);
+document.getElementById("skB").innerHTML=sk([[2,4,20,84,"b"],[4,10,16,6,"t"],[4,20,16,6,"t"],[25,4,48,52,"v"],[25,60,48,10,"b"],[34,62,6,6,"g"],[50,62,6,6,"v"],[25,74,48,14,"b"],[76,4,22,26,"b"],[78,8,18,18,"t"],[76,34,22,54,"b"],[79,40,16,5,"g"],[79,50,12,5,"t"]]);
+const M=[
+{p:"/",n:"Acasă",m:1,s:["sesiunea activă sus (dacă e)","„Piesă nouă” = acțiunea aurie","piesele recente (grilă)","gol: „Încă nu ai nicio piesă”"]},
+{p:"/piese/noua",n:"Import piesă",m:1,s:["link sau fișier + bifă de drepturi","se descarcă / se urcă (progres %)","se analizează (hook-uri)","eroare: link invalid, prea lung, fără sunet"]},
+{p:"/piese/[id]",n:"Pagina piesei",m:1,s:["video + timeline cu hook-urile A/B/C","clipurile batch 1: în coadă / se randează / gata / eșuat","„Pornește sesiunea live”"]},
+{p:"/live",n:"Consola operatorului",m:1,s:["faze: Randare → Vot → Închide votul → Batch 2 → Rezultate","voturi live, QR, „Deschide peretele”","înlocuiește ops/admin.sh din terminal","fără conexiune / reconectare"]},
+{p:"/wall · /results · /vote",n:"Proiector + telefon (există)",m:1,s:["păstrăm ce e pe main","adaptări mici: numele sesiunii, final pe telefon"]},
+{p:"/istoric",n:"Istoric",m:1,s:["listă sesiuni: piesă, dată, voturi, câștigător, stare","filtru pe piesă","gol: „Prima sesiune apare aici”"]},
+{p:"/istoric/[id]",n:"Raport sesiune",m:1,s:["concluzia sus: câștigător + fraza Claude","voturi pe clip, pe hook, pe format","batch 1 vs batch 2","descarcă clipul câștigător"]},
+{p:"/setari",n:"Setări",m:1,s:["Clipuri: formate active, text AI pornit/oprit","Vot: durata, închidere automată","Proiector: brand, mărime text","Date: șterge istoricul"]},
+{p:"mobil",n:"Variante telefon",m:0,s:["Acasă, Istoric, Raport într-o coloană","consola rămâne doar desktop în V1"]},
+{p:"/raport.pdf",n:"Export raport",m:0,s:["varianta de print / PDF a raportului"]}
+];
+document.getElementById("map").innerHTML=M.map(x=>`<div class="node"><span class="p">${x.p}</span><h3 class="${x.m?'must':'nice'}">${x.n}</h3><ul>${x.s.map(s=>`<li>${s}</li>`).join('')}</ul></div>`).join('');
+const paint=()=>{document.querySelectorAll("[data-id]").forEach(b=>b.setAttribute("aria-pressed",st[b.dataset.id]===b.dataset.v));
+R.forEach(r=>{const c=document.getElementById("c-"+r.id);c.classList.toggle("like",st[r.id]==="y");c.classList.toggle("no",st[r.id]==="n")});
+document.querySelectorAll("[data-pick]").forEach(b=>b.setAttribute("aria-pressed",st.dir===b.dataset.pick));
+document.getElementById("cnt").textContent=R.filter(r=>st[r.id]).length+" din "+R.length+" alese"+(st.dir?" · direcția "+st.dir:"")};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.id){st[b.dataset.id]=st[b.dataset.id]===b.dataset.v?undefined:b.dataset.v;save();paint()}
+if(b.dataset.pick){st.dir=st.dir===b.dataset.pick?undefined:b.dataset.pick;save();paint()}
+if(b.id==="copy"){const t="Alegeri board V1:\n"+(st.dir?"Direcția: "+st.dir+"\n":"")+R.map(r=>`${st[r.id]==="y"?"Îmi place":st[r.id]==="n"?"Nu":"(neales)"} · ${r.n} (${r.s})`).join("\n");
+navigator.clipboard.writeText(t).then(()=>{document.getElementById("msg").textContent="Copiat. Lipește în chat."}).catch(()=>{document.getElementById("msg").textContent="Nu pot copia aici; scrie-mi doar ce îți place."})}});
+paint();
+}</script>
+</body></html>

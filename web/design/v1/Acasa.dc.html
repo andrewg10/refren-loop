@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Acasă</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080808}
+a{color:#f0e6d3}a:hover{color:#ffffff}
+.lb{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a39b8c}
+.cap{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;margin:0}
+label{display:block}
+</style>
+</helmet>
+<div style="min-height:1000px;background:#080808;color:#f0e6d3;font:15px/1.5 'Instrument Sans',system-ui,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;width:760px;height:760px;right:-120px;top:-320px;border-radius:50%;background:radial-gradient(circle,rgba(146,80,232,.2),transparent 65%);filter:blur(40px)"></div>
+<nav style="position:relative;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #24211c">
+<div style="display:flex;align-items:baseline;gap:10px"><span class="cap" style="font-size:22px">REFREN Loop</span><span class="lb">Ventira Studio</span></div>
+<div style="display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(17,16,16,.7);backdrop-filter:blur(14px);border:1px solid #24211c">
+<a href="Acasa.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;background:#1c1a17">Acasă</a>
+<a href="Main.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Live</a>
+<a href="Istoric.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Istoric</a>
+<a href="Setari.dc.html" style="padding:10px 14px;border-radius:8px;text-decoration:none;color:#a39b8c">Setări</a>
+</div>
+<a href="Main.dc.html" style="display:flex;gap:8px;align-items:center;padding:11px 16px;border:1px solid #3a352d;border-radius:10px;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#f0e6d3;box-shadow:0 0 12px #9250e8"></span>Sesiune live: Aici</a>
+</nav>
+<main style="position:relative;max-width:1240px;margin:0 auto;padding:72px 32px 56px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:20px;max-width:820px">
+<span class="lb">Sâmbătă, 12 decembrie</span>
+<h1 class="cap" style="font-size:88px;line-height:1">Ce piesă testăm azi?</h1>
+<p style="margin:0;color:#a39b8c;font-size:18px;max-width:56ch">Lipește linkul piesei ca să-i luăm titlul și coperta, apoi urcă videoclipul oficial. Sala decide ce clip merită postat.</p>
+</div>
+<form style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;padding:12px;border:1px solid #3a352d;border-radius:16px;background:rgba(17,16,16,.75)">
+<label for="lnk" style="position:absolute;left:-9999px">Link YouTube</label>
+<input id="lnk" placeholder="https://youtube.com/watch?v=…" style="flex:999 1 380px;min-height:56px;padding:0 18px;border:0;border-radius:10px;background:#0c0b0a;color:#f0e6d3;font:16px 'Instrument Sans',sans-serif">
+<a href="Import.dc.html" style="flex:1 1 160px;display:grid;place-items:center;min-height:56px;padding:0 18px;border:1px dashed #3a352d;border-radius:10px;text-decoration:none;color:#a39b8c">sau urcă fișier .mp4</a>
+<a href="Import.dc.html" style="flex:0 0 auto;display:grid;place-items:center;min-height:56px;padding:0 28px;border-radius:10px;background:#c9a96e;color:#080808;font-weight:600;text-decoration:none">Continuă</a>
+</form>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border:1px solid rgba(146,80,232,.45);border-radius:14px;box-shadow:0 0 48px -16px rgba(146,80,232,.6);flex-wrap:wrap;gap:12px">
+<div style="display:flex;gap:16px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#f0e6d3;box-shadow:0 0 0 5px rgba(146,80,232,.35)"></span><div><div class="lb">Sesiune în desfășurare</div><div style="font-size:18px">Aici · votare · 48 de voturi</div></div></div>
+<a href="Main.dc.html" style="padding:12px 18px;border:1px solid #3a352d;border-radius:10px;text-decoration:none">Mergi la consolă →</a>
+</div>
+<div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px"><h2 class="cap" style="font-size:32px">Piesele tale</h2><span class="lb">3 piese</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+<sc-for list="{{songs}}" as="s" hint-placeholder-count="3">
+<a href="Main.dc.html" style="display:flex;flex-direction:column;gap:12px;text-decoration:none">
+<div style="aspect-ratio:16/10;border-radius:12px;background:linear-gradient(160deg,#1c1a17,#0d0c0b);border:1px solid #24211c;position:relative"><span class="lb" style="position:absolute;left:12px;bottom:12px;padding:5px 8px;border-radius:6px;background:rgba(8,8,8,.75);color:#f0e6d3">{{s.st}}</span></div>
+<div><div style="font-size:18px">{{s.t}}</div><div class="lb" style="letter-spacing:.04em;margin-top:4px">{{s.m}}</div></div>
+</a>
+</sc-for>
+<a href="Import.dc.html" style="display:grid;place-items:center;aspect-ratio:16/10;border:1px dashed #3a352d;border-radius:12px;text-decoration:none;color:#a39b8c">+ Piesă nouă</a>
+</div>
+</div>
+<p class="lb" style="margin:0">Cifrele de pe ecran sunt exemple</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {songs:[{t:"Aici",m:"3 hook-uri · 12 clipuri · 1 sesiune",st:"Live"},{t:"My Favourite Man",m:"3 hook-uri · 9 clipuri · 1 sesiune",st:"Gata"},{t:"Imperfect",m:"3 hook-uri · 9 clipuri · 1 sesiune",st:"Gata"}]};
+}
+}
+</script>
+</body>
+</html>
