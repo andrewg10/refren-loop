@@ -16,7 +16,7 @@ pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=8, open=False, kwargs={
 # Metadata for the demo files we have; any other demo/<name>.mp3 gets title=<name>.
 KNOWN = {"aici": ("Aici", "Carla's Dreams x INNA x Irina Rimes x The Motans"),
          "my_favourite_man": ("My Favourite Man", "Irina Rimes"),
-         "sub_pielea_mea": ("Sub Pielea Mea", "Carla's Dreams")}
+         "imperfect": ("Imperfect", "Carla's Dreams")}
 
 
 def init():

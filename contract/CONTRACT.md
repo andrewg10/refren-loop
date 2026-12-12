@@ -15,7 +15,7 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - `POST /api/phase` {phase} (Andrei, intern) schimbă faza. "learning" închide votul, scrie learning-ul + 3 clipuri batch 2, apoi trece singur în "batch2". După /api/start + randare, faza trece singură în "voting".
 
 ## Date curente
-- song_id: `aici`, `my_favourite_man`, `sub_pielea_mea` (toate pre-randate).
+- song_id: `aici`, `my_favourite_man`, `imperfect` (toate pre-randate).
 - batch 1 = 3 hook-uri × 2 formate (pov_text, lyric_slideshow) = 6 clipuri; cu BATCH1_FORMATS pot fi 12 (toate 4 formatele).
 - batch 2 = 3 clipuri, un hook fiecare, toate în formatul câștigător. learnings[0] = batch 1, text_ro e generat cu AI.
 - Clipurile au deja textul și eticheta „Text generat cu AI” arse în video (1080x1920, ~10.7s, cu sunet).
