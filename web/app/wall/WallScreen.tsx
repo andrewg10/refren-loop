@@ -67,13 +67,13 @@ function useClosingBeat(phase: string) {
 function WallHeader({ title, artist, stale }: { title: string; artist: string; stale: boolean }) {
   return (
     <header className="flex items-baseline justify-between gap-8">
-      <p className="flex items-baseline gap-4 font-mono text-[28px] uppercase tracking-widest text-dim">
+      <p className="flex items-baseline gap-4 font-label text-[28px] uppercase tracking-widest text-dim">
         REFREN Loop
         {/* worker-ul nu mai răspunde: semn discret, peretele păstrează ultima stare */}
         {stale && <span className="breathe normal-case tracking-normal" role="status">· reconectare…</span>}
       </p>
       <p className="truncate text-[28px] text-dim">
-        <span className="font-display text-ink">{title}</span> · {artist}
+        <span className="font-semibold text-ink">{title}</span> · {artist}
       </p>
     </header>
   );
@@ -82,7 +82,7 @@ function WallHeader({ title, artist, stale }: { title: string; artist: string; s
 function Message({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="text-center">
-      <h1 className="font-display text-[clamp(48px,4.6vw,88px)] font-bold leading-tight text-balance">{title}</h1>
+      <h1 className="font-display text-[clamp(48px,4.6vw,88px)] font-extrabold leading-tight text-balance">{title}</h1>
       {sub && <p className="mt-4 text-[clamp(28px,1.8vw,36px)] text-dim">{sub}</p>}
     </div>
   );
@@ -94,7 +94,7 @@ function Idle({ url }: { url: string }) {
       <Message title="O melodie intră. Clipurile ies. Voi alegeți." sub="Deschide pagina de vot de acum." />
       <div className="shrink-0" style={{ width: "min(40vh, 24vw)" }}><VoteQr url={url} /></div>
       {/* brand: doar înainte de start, nu încarcă ecranul în timpul votului */}
-      <p className="absolute bottom-[4vh] right-[3vw] font-mono text-[28px] uppercase tracking-widest text-dim">Ventira Studio</p>
+      <p className="absolute bottom-[4vh] right-[3vw] font-label text-[28px] uppercase tracking-widest text-dim">Ventira Studio</p>
     </section>
   );
 }
@@ -108,7 +108,7 @@ function Rendering({ state }: { state: ReturnType<typeof useRefrenState> }) {
       <div style={{ width: "min(46vh, 30vw)" }}><ProgressRing value={p} fluid>
         <div>
           <p className="font-display text-[88px] font-bold leading-none">{ready}<span className="text-dim">/{batch.length}</span></p>
-          <p className="mt-2 font-mono text-[28px] uppercase tracking-wider text-dim">clipuri gata</p>
+          <p className="mt-2 font-label text-[28px] uppercase tracking-wider text-dim">clipuri gata</p>
         </div>
       </ProgressRing></div>
       <Message title="Generăm clipurile acum" sub="Votul se deschide când apar primele." />
@@ -126,41 +126,41 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
   const shown = useWallSlots(wallOrder(batch), MAX_CARDS);
   const pending = batch.filter((c) => c.status === "queued" || c.status === "rendering").length;
   const hidden = Math.max(0, batch.length - shown.length); // ex. 12 clipuri: 3 pe perete, restul doar pe telefoane
+  const [tools, setTools] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === "p") setTools((t) => !t); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <>
-      {/* Un singur mesaj: votați de pe telefon */}
-      <div className="mt-[3vh] flex items-end justify-between gap-8">
-        <h1 className="font-display text-[clamp(48px,4vw,80px)] font-bold leading-none">
-          Votați de pe telefon
-        </h1>
-        <p className="shrink-0 text-right">
-          <span key={total} className="bump font-display text-[clamp(48px,4vw,80px)] font-bold leading-none">{total}</span>
-          <span className="ml-3 font-mono text-[28px] uppercase tracking-wider text-dim">voturi</span>
-          <PhoneSwitch className="ml-6 align-middle" />
-        </p>
-      </div>
-
-      <section className="mt-[3vh] mb-[1vh] flex min-h-0 flex-1 items-stretch justify-center gap-[2vw]">
-        {shown.length === 0 ? (
-          <div className="grid flex-1 place-items-center">
-            <Message title="Primele clipuri sunt pe drum" />
-          </div>
-        ) : (
-          shown.map((c) => (
-            <div key={c.id} className="flex h-full min-w-0 items-center">
-              <WallClip clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} />
-            </div>
-          ))
-        )}
-        {/* Coloana QR: de aici intră publicul la vot */}
-        <aside className="flex shrink-0 flex-col justify-between" style={{ width: "min(36vh, 19vw)" }}>
-          <VoteQr url={state.vote_url} compact />
-          <p className="text-center font-mono text-[28px] text-dim">
-            {pending > 0 ? `încă ${pending} în lucru` : hidden > 0 ? `+${hidden} pe telefoane` : `${batch.length} clipuri`}
+    <section className="mt-[3vh] flex min-h-0 flex-1 items-stretch justify-center gap-[3vw]">
+      {shown.length === 0 ? (
+        <div className="grid flex-1 place-items-center">
+          <Message title="Primele clipuri sunt pe drum" />
+        </div>
+      ) : (
+        <div className="flex min-w-0 items-stretch gap-[2.5vw]">
+          {shown.map((c) => (
+            <WallClip key={c.id} clip={c} state={state} share={pct(c.votes, total)} lead={lead?.id === c.id} />
+          ))}
+        </div>
+      )}
+      {/* Coloana din dreapta: QR mare (de aici intră publicul) + totalul de voturi */}
+      <aside className="flex shrink-0 flex-col items-center justify-between gap-[2vh]" style={{ width: "min(46vh, 26vw)" }}>
+        <VoteQr url={state.vote_url} compact />
+        <div className="text-center">
+          <p>
+            <span key={total} className="bump font-display text-[clamp(72px,7vw,136px)] font-extrabold leading-none">{total}</span>
+            <span className="ml-4 font-label text-[28px] uppercase tracking-wider text-dim">voturi</span>
           </p>
-        </aside>
-      </section>
-    </>
+          <p className="mt-2 font-label text-[28px] text-dim">
+            {pending > 0 ? `încă ${pending} în lucru` : hidden > 0 ? `+${hidden} clipuri pe telefoane` : `${batch.length} clipuri`}
+          </p>
+          {/* unealtă de regie, nu pentru sală: apare doar cu tasta P */}
+          {tools && <PhoneSwitch className="mt-3" />}
+        </div>
+      </aside>
+    </section>
   );
 }
