@@ -23,7 +23,7 @@ export function VoteQr({ url: stateUrl, label = "Scanează și votează", compac
       </div>
       <figcaption className="text-center">
         <p className="font-display text-[clamp(28px,2.2vw,44px)] font-extrabold leading-tight text-ink">{label}</p>
-        <p className={`mt-1 whitespace-nowrap font-label text-[clamp(16px,1.46vw,28px)] leading-tight text-dim ${compact ? "max-[1500px]:hidden" : ""}`}>{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
+        <p className={`mt-1 whitespace-nowrap font-label text-[clamp(14px,min(1.46vw,2.6vh),28px)] leading-tight text-dim ${compact ? "max-[1500px]:hidden" : ""}`}>{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</p>
       </figcaption>
     </figure>
   );

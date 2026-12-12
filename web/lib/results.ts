@@ -1,4 +1,4 @@
-import { HOOK_TOKENS, type Clip, type Phase, type RefrenState } from "./contract";
+import { FORMAT_RO, HOOK_TOKENS, hookToken, type Clip, type ClipFormat, type Phase, type RefrenState } from "./contract";
 
 // Calcule pentru perete și rezultate. Doar citim cheile din contract, nu adăugăm altele.
 
@@ -41,6 +41,19 @@ export function hookTallies(state: RefrenState, clips: Clip[]): HookTally[] {
     const tok = HOOK_TOKENS[i % HOOK_TOKENS.length];
     return { id: h.id, letter: tok.letter, color: tok.color, reason: h.reason_ro, votes, share: pct(votes, total) };
   });
+}
+
+/** Voturile adunate pe format (doar formatele care apar), cele mai votate întâi. */
+export function formatTallies(clips: Clip[]) {
+  const total = totalVotes(clips);
+  const by = new Map<ClipFormat, number>();
+  clips.forEach((c) => by.set(c.format, (by.get(c.format) ?? 0) + c.votes));
+  return [...by].map(([f, votes]) => ({ id: f, label: FORMAT_RO[f], votes, share: pct(votes, total) })).sort((a, b) => b.votes - a.votes);
+}
+
+/** Titlul-concluzie (din raportul V1 al lui Mario): spune ce a câștigat, nu citează textul. */
+export function conclusion(state: RefrenState, win: Clip | null) {
+  return win ? `Hook ${hookToken(state, win.hook_id).letter}, în format ${FORMAT_RO[win.format]}, a câștigat sala.` : "Încă numărăm voturile";
 }
 
 /** Ordinea pe perete: clipurile gata întâi, după voturi; apoi cele în lucru. */

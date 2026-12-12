@@ -1,6 +1,7 @@
 "use client";
 import { hookToken, type RefrenState } from "@/lib/contract";
-import { clipsOf, hookTallies, leader, pct, resultsBatch, totalVotes } from "@/lib/results";
+import { clipsOf, conclusion, hookTallies, leader, pct, resultsBatch, totalVotes } from "@/lib/results";
+import { HookStrip } from "@/components/HookStrip";
 import { WallClip } from "@/components/WallClip";
 import { noBreak } from "@/lib/text";
 import { HookDot } from "@/components/HookDot";
@@ -36,11 +37,9 @@ export function ResultsView({ state }: { state: RefrenState }) {
         <div className="flex min-w-0 flex-1 flex-col gap-[2.5vh]">
           <div className="rise shrink-0" style={d(250)}>
             <p className="font-label text-[length:var(--res-t)] uppercase tracking-wider text-accent">{win ? "Ați ales" : "Rezultate"}</p>
-            {/* Pe ecrane joase (proiector 1863x817) scade după înălțime, max 2 rânduri. */}
-            <h1 className="mt-1 line-clamp-2 font-display text-[clamp(26px,min(3.8vw,6.5vh),76px)] font-extrabold leading-[1.1] text-balance">
-              {win ? <>„{noBreak(win.moment_ro)}”</> : "Încă numărăm voturile"}
-            </h1>
-            {win && <p className="mt-2 font-label text-[length:var(--res-t)] uppercase tracking-wider text-dim">Text generat cu AI, ales de sală</p>}
+            {/* Titlu = concluzia, nu citatul (clipul cu textul lui rulează în stânga). Max 2 rânduri pe ecrane joase. */}
+            <h1 className="mt-1 line-clamp-2 font-display text-[clamp(26px,min(3.8vw,6.5vh),76px)] font-extrabold leading-[1.1] text-balance">{conclusion(state, win)}</h1>
+            {win && <p className="mt-2 truncate text-[length:var(--res-t)] text-dim">„{win.moment_ro}” · text generat cu AI, ales de sală</p>}
           </div>
 
           {/* Lecția AI = mesajul principal al ecranului */}
@@ -52,24 +51,16 @@ export function ResultsView({ state }: { state: RefrenState }) {
             </p>
           </div>
 
-          {/* „total”: aici se adună toate formatele unui hook, de aceea nu e același procent ca la clipul câștigător */}
-          <div className="rise shrink-0" style={d(1100)}>
-            <p className="font-label text-[length:var(--res-t)] uppercase leading-tight tracking-wider text-dim">Total pe hook-uri</p>
-            <div className="mt-3 grid grid-cols-3 gap-[2vw]">
-              {tallies.map((t) => {
-                const on = topHook?.id === t.id;
-                return (
-                  <div key={t.id} className="flex items-center gap-4" aria-label={`Hook ${t.letter}: ${t.votes} voturi`}>
-                    <HookDot letter={t.letter} size={40} />
-                    <div className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bar-off">
-                      <div className={`bar-grow h-full rounded-full ${on ? "bar-on" : "bg-ink"}`} style={{ width: `${t.share}%` }} />
-                    </div>
-                    <span className={`font-display text-[clamp(22px,2vw,40px)] font-extrabold leading-none ${on ? "text-accent" : "text-ink"}`}>{t.share}%</span>
-                  </div>
-                );
-              })}
-            </div>
-            {topHook && <p className="mt-2 truncate text-[length:var(--res-t)] leading-tight text-dim">Hook {topHook.letter}: {topHook.reason}</p>}
+          {/* Unde sunt hook-urile în piesă + totalul pe fiecare (se adună toate formatele unui hook, deci nu e procentul clipului câștigător) */}
+          <div className="rise shrink-0 text-[length:var(--res-t)]" style={d(1100)}>
+            <p className="mb-2 font-label uppercase leading-tight tracking-wider text-dim">Hook-urile din piesă · total voturi</p>
+            <HookStrip state={state} top={topHook?.id} />
+            <p className="mt-1 flex flex-wrap gap-x-[2.5vw] leading-tight">
+              {tallies.map((t) => (
+                <span key={t.id} className={topHook?.id === t.id ? "font-bold text-accent" : "text-ink"}>{t.letter} {t.share}%</span>
+              ))}
+              {topHook && <span className="min-w-0 flex-1 truncate text-dim">Hook {topHook.letter}: {topHook.reason}</span>}
+            </p>
           </div>
         </div>
       </section>

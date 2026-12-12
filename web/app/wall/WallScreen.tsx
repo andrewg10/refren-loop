@@ -67,12 +67,12 @@ function useClosingBeat(phase: string) {
 function WallHeader({ title, artist, stale }: { title: string; artist: string; stale: boolean }) {
   return (
     <header className="flex items-baseline justify-between gap-8">
-      <p className="flex items-baseline gap-4 font-label text-[28px] uppercase tracking-widest text-dim">
+      <p className="flex items-baseline gap-4 font-label text-[length:var(--t)] uppercase tracking-widest text-dim">
         REFREN Loop
         {/* worker-ul nu mai răspunde: semn discret, peretele păstrează ultima stare */}
         {stale && <span className="breathe normal-case tracking-normal" role="status">· reconectare…</span>}
       </p>
-      <p className="truncate text-[28px] text-dim">
+      <p className="truncate text-[length:var(--t)] text-dim">
         <span className="font-semibold text-ink">{title}</span> · {artist}
       </p>
     </header>
@@ -94,7 +94,7 @@ function Idle({ url }: { url: string }) {
       <Message title="O melodie intră. Clipurile ies. Voi alegeți." sub="Deschide pagina de vot de acum." />
       <div className="shrink-0" style={{ width: "min(40vh, 24vw)" }}><VoteQr url={url} /></div>
       {/* brand: doar înainte de start, nu încarcă ecranul în timpul votului */}
-      <p className="absolute bottom-[4vh] right-[3vw] font-label text-[28px] uppercase tracking-widest text-dim">Ventira Studio</p>
+      <p className="absolute bottom-[4vh] right-[3vw] font-label text-[length:var(--t)] uppercase tracking-widest text-dim">Ventira Studio</p>
     </section>
   );
 }
@@ -108,7 +108,7 @@ function Rendering({ state }: { state: ReturnType<typeof useRefrenState> }) {
       <div style={{ width: "min(46vh, 30vw)" }}><ProgressRing value={p} fluid>
         <div>
           <p className="font-display text-[88px] font-bold leading-none">{ready}<span className="text-dim">/{batch.length}</span></p>
-          <p className="mt-2 font-label text-[28px] uppercase tracking-wider text-dim">clipuri gata</p>
+          <p className="mt-2 font-label text-[length:var(--t)] uppercase tracking-wider text-dim">clipuri gata</p>
         </div>
       </ProgressRing></div>
       <Message title="Generăm clipurile acum" sub="Votul se deschide când apar primele." />
@@ -152,9 +152,9 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
         <div className="text-center">
           <p>
             <span key={total} className="bump font-display text-[clamp(72px,7vw,136px)] font-extrabold leading-none">{total}</span>
-            <span className="ml-4 font-label text-[28px] uppercase tracking-wider text-dim">voturi</span>
+            <span className="ml-4 font-label text-[length:var(--t)] uppercase tracking-wider text-dim">voturi</span>
           </p>
-          <p className="mt-2 font-label text-[28px] text-dim">
+          <p className="mt-2 font-label text-[length:var(--t)] text-dim">
             {pending > 0 ? `încă ${pending} în lucru` : hidden > 0 ? `+${hidden} clipuri pe telefoane` : `${batch.length} clipuri`}
           </p>
           {/* unealtă de regie, nu pentru sală: apare doar cu tasta P */}
