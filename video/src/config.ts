@@ -19,7 +19,8 @@ export const config = {
   colors: { bg: "#000000", card: "#0e0e0e", line: "#2a2a2a", ink: "#ffffff", dim: "#a3a3a3", accent: "#ff4d6d" }, // web/app/globals.css
 
   // scene boundaries in seconds (all on the beat grid)
-  scenes: { hook: [0, 3], reveal: [3, 8], feature1: [8, 14], feature2: [14, 20], proof: [20, 24], end: [24, 30] },
+  // With music: the drop lands at 3.0 (reveal) and every later change sits on a beat of the track (143.5 BPM).
+  scenes: { hook: [0, 3], reveal: [3, 7.92], feature1: [7.92, 14.1], feature2: [14.1, 19.86], proof: [19.86, 23.97], end: [23.97, 30] },
 
   hook: { lines: ["O melodie intră.", "Clipurile ies.", "Sala votează."], highlight: "votează." }, // the homepage headline
 
@@ -34,6 +35,7 @@ export const config = {
     no: "Nu aș posta",
     votesLabel: "voturi în sală",
     votesStart: 127, // illustrative demo number
+    taps: [9.99, 10.83, 11.64], // vote taps, on beats
     // wall cards: demo numbers, illustrative
     wall: [
       { img: "ui/clip2.jpg", label: "Hook B · Versuri", votes: 23, share: 29, lead: false },
@@ -59,8 +61,31 @@ export const config = {
 
   end: { cta: "Scanează și votează.", meta: "Hackstage · 13.12.2026" },
 
-  // audio slots: drop files in video/public and set the paths. null = silent placeholder.
-  audio: { music: null as string | null, voiceover: null as string | null, musicVolume: 0.7 },
+  // audio: paths relative to video/public. null = no track.
+  audio: {
+    music: "audio/aici.mp3" as string | null, // official track (npm run setup copies it)
+    musicStartSec: 76.459, // song second at promo 0:00 → the drop (79.46 s) hits at 3.0
+    musicVolume: 0.6,
+    voiceover: null as string | null,
+  },
+  // sound effects (synthesized by setup.sh into public/sfx; swap the files 1:1). t in seconds.
+  sfx: [
+    { t: 2.8, file: "sfx/whoosh.wav", volume: 0.5 }, // hook → reveal
+    { t: 6.25, file: "sfx/shine.wav", volume: 0.4 }, // light sweep on the phone
+    { t: 6.1, file: "sfx/pop.wav", volume: 0.5 }, // icon 1
+    { t: 7.75, file: "sfx/whoosh.wav", volume: 0.45 }, // zoom into the vote
+    { t: 9.6, file: "sfx/pop.wav", volume: 0.5 }, // icon 2
+    { t: 9.99, file: "sfx/tap.wav", volume: 0.7 },
+    { t: 10.83, file: "sfx/tap.wav", volume: 0.7 },
+    { t: 11.64, file: "sfx/tap.wav", volume: 0.7 },
+    { t: 13.9, file: "sfx/whoosh.wav", volume: 0.45 }, // → wall
+    { t: 15.1, file: "sfx/pop.wav", volume: 0.5 }, // icon 3
+    { t: 18.1, file: "sfx/pop.wav", volume: 0.5 }, // icon 4
+    { t: 19.66, file: "sfx/whoosh.wav", volume: 0.45 }, // → proof
+    { t: 21.9, file: "sfx/pop.wav", volume: 0.6 }, // count-up lands
+    { t: 23.7, file: "sfx/shine.wav", volume: 0.45 }, // light-sweep wipe
+    { t: 24.1, file: "sfx/impact.wav", volume: 0.7 }, // logo
+  ],
   // voiceover script (seconds → line), for recording; not rendered
   vo: [
     { t: 0.3, text: "O melodie intră. Clipurile ies. Sala votează." },
