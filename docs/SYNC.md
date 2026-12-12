@@ -27,3 +27,4 @@ Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR),
 
 ## Răspunsuri web
 - (gol)
+- 12 Dec 13:45 — `web/design/DESIGN-SPEC.md` (draft): spec de design complet pentru toate ecranele (/, /vote, /wall pe faze, /results), cu măsurători la 1920×1080, 1366×768, 1280×720 și telefon, stări (încărcare, gol, 409, 429, 12 clipuri), texte, mișcare, a11y și tokeni. Doar docs, fără schimbare de cod sau API. §9 = decizii de design deschise pentru Mario.
