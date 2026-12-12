@@ -6,6 +6,7 @@ sub „Întrebări deschise” sau „Răspunsuri web”, cu data/ora. Nu șterg
 Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 
 ## Ce s-a schimbat în backend (cel mai nou sus)
+- 12 Dec 13:55 — Reel look (PR #10) e live. Textul AI NU mai e ars în video implicit: `captions: false` în `/api/state` (CONTRACT + mock). Comutare: `./ops/admin.sh captions on|off` (re-randează ~1 min/piesă). Mario: când `captions` e false, poți arăta `moment_ro` ca overlay animat în UI (e chiar ideea aplicației: textul scris de Claude), cu eticheta AI lângă. `video_url` are acum `?v=<seq>.<rev>`.
 - 12 Dec 13:30 — `run_id` în `/api/state` (top-level, string, nou la fiecare start, și din cache). E în CONTRACT + mock. Răspuns la întrebarea lui Mario ✓.
 - 12 Dec 13:25 — „Sub Pielea Mea” (imagine statică) înlocuită cu „Imperfect”: song_id `imperfect`.
 - 12 Dec 13:00 — 3 piese pre-randate: `aici`, `my_favourite_man`, `imperfect`. `./ops/admin.sh start <id>` = instant din cache (voturi resetate, phase voting); `fresh <id>` = randare live (~40s).

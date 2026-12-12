@@ -7,7 +7,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from . import db, pipeline
+from . import db, pipeline, render
 
 MEDIA = Path(os.getenv("MEDIA_DIR", db.ROOT / "worker" / "media"))
 (MEDIA / "clips").mkdir(parents=True, exist_ok=True)
@@ -44,6 +44,10 @@ class Vote(BaseModel):
 class Start(BaseModel):
     song_id: str
     fresh: bool = False  # false + song already rendered => reuse the cache (instant); true => full pipeline
+
+
+class Settings(BaseModel):
+    captions: bool
 
 
 class Phase(BaseModel):
@@ -108,6 +112,23 @@ def start(body: Start, bg: BackgroundTasks):
             pipeline.RUNNING.release()
         return {"ok": True, "cached": True}
     bg.add_task(pipeline.run, body.song_id)  # releases RUNNING when done
+    return {"ok": True}
+
+
+@app.post("/api/settings", dependencies=[Depends(require_admin)])
+def settings(body: Settings, bg: BackgroundTasks):
+    """captions on/off: re-renders every ready clip in the background (current song first)."""
+    if not pipeline.RUNNING.acquire(blocking=False):
+        raise HTTPException(409, "pipeline deja pornit")
+    with db.pool.connection() as c:
+        song_id = c.execute("update app_state set captions=%s returning song_id", (body.captions,)).fetchone()["song_id"]
+
+    def job():
+        try:
+            render.rerender_ready(song_id)
+        finally:
+            pipeline.RUNNING.release()
+    bg.add_task(job)
     return {"ok": True}
 
 

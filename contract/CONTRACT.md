@@ -8,6 +8,8 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - learning: {batch, ranked_clip_ids[], text_ro (o frază)}
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
 - run_id: string, nou la fiecare `/api/start` (și din cache). Schimbat => telefonul uită voturile locale.
+- captions: bool. false = textul AI (`moment_ro`) NU e ars în video (doar eticheta „Fan edit demo · creat cu AI”); true = e ars. Web-ul poate afișa `moment_ro` peste video când e false.
+- `POST /api/settings {captions: bool}` (admin token): re-randează toate clipurile ready în fundal (~10 s/clip, piesa curentă prima). `video_url` își schimbă `?v=` când fișierul nou e gata. 409 dacă rulează deja pipeline-ul.
 
 ## Scriere
 - `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2, 429 la >10 voturi/10s de la același voter_id, 404 clip necunoscut.

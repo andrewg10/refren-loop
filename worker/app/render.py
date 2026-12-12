@@ -16,6 +16,7 @@ FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 CAPTION_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"  # heavier, reel-caption look
 FG_W, FG_H = 1404, 790  # source fit inside the vertical frame (slightly zoomed), blurred copy fills the rest
 AI_LABEL = "Text generat cu AI · fan edit demo"  # event rule: all AI content labelled
+AI_LABEL_NO_TEXT = "Fan edit demo · creat cu AI"  # captions off: the clip is still an AI pick
 
 
 def _wrap(d, text, font, max_w):
@@ -29,14 +30,14 @@ def _wrap(d, text, font, max_w):
     return lines + [cur] if cur else lines
 
 
-def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
+def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     big, small = ImageFont.truetype(CAPTION_FONT, 60 if boxed else 72), ImageFont.truetype(FONT, 34)
-    lines = _wrap(d, text, big, W - 260)  # stays clear of the reel UI buttons on the right
+    lines = _wrap(d, text, big, W - 260) if text else []  # stays clear of the reel UI buttons on the right
     lh = 84 if boxed else 96
     y = (H - lh * len(lines)) // 2 if center else 250  # above the video band, below the top app bar
-    if boxed:
+    if boxed and lines:
         bw = max(d.textlength(ln, font=big) for ln in lines) + 80
         d.rounded_rectangle(((W - bw) // 2, y - 30, (W + bw) // 2, y + lh * len(lines) + 20), 28, fill="white")
     for ln in lines:
@@ -49,7 +50,7 @@ def overlay_png(text: str, center: bool, path: Path, boxed: bool = False):
     shadow.putalpha(img.getchannel("A").point(lambda a: a * 0.7))
     img = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), img)
     d = ImageDraw.Draw(img)
-    d.text((W // 2, H - 150), AI_LABEL, font=small, fill=(255, 255, 255, 220), anchor="ma",
+    d.text((W // 2, H - 150), AI_LABEL if text else AI_LABEL_NO_TEXT, font=small, fill=(255, 255, 255, 220), anchor="ma",
            stroke_width=3, stroke_fill="black")
     img.save(path)
 
@@ -143,7 +144,9 @@ def render_clip(clip: dict):
     tmp = out.with_suffix(f".{os.getpid()}.part.mp4")
     with tempfile.TemporaryDirectory() as td:
         png = Path(td) / "o.png"
-        overlay_png(clip["moment_ro"], center=still, path=png, boxed=clip["format"] == "song_when")
+        with db.pool.connection() as c:
+            captions = c.execute("select captions from app_state").fetchone()["captions"]
+        overlay_png(clip["moment_ro"] if captions else None, center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
                                   dur, still, tmp, punch=fan, beats=beats), check=True)
     tmp.replace(out)
@@ -170,8 +173,26 @@ def render_queued(song_id: str | None = None):
             except Exception:
                 traceback.print_exc()
         with db.pool.connection() as c:
-            c.execute("update clips set status=%s where id=%s", (status, clip["id"]))
+            c.execute("update clips set status=%s, rev=rev+1 where id=%s", (status, clip["id"]))
         print(f"[render] {clip['id']} {clip['format']}: {status}")
+
+
+def rerender_ready(song_first: str | None = None):
+    """Re-render every ready clip in place (captions toggled). Status stays 'ready': the wall keeps the old
+    file until the new one is renamed over it, then rev+1 changes video_url. Current song first."""
+    with db.pool.connection() as c:
+        rows = c.execute(
+            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots
+               from clips c join hooks h on h.id=c.hook_id join songs s on s.id=h.song_id
+               where c.status='ready' order by (s.id = %s) desc, c.batch, c.seq""", (song_first,)).fetchall()
+    for clip in rows:
+        try:
+            render_clip(clip)
+        except Exception:
+            traceback.print_exc(); continue  # old file stays, still playable
+        with db.pool.connection() as c:
+            c.execute("update clips set rev=rev+1 where id=%s", (clip["id"],))
+        print(f"[rerender] {clip['id']}")
 
 
 if __name__ == "__main__":  # re-render failed clips by hand: .venv/bin/python -m app.render

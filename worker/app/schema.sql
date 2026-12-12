@@ -46,3 +46,5 @@ create table if not exists app_state (
 );
 insert into app_state (id) values (1) on conflict do nothing;
 alter table app_state add column if not exists run_id text not null default '0';  -- new on every start (phones reset local votes)
+alter table app_state add column if not exists captions boolean not null default false;  -- AI moment text burned into the video
+alter table clips add column if not exists rev int not null default 0;  -- bumped on every re-render (busts the edge cache)

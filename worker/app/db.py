@@ -49,7 +49,7 @@ def set_phase(phase: str):
 def build_state() -> dict:
     """Exactly the shape of contract/mock.json."""
     with pool.connection() as c:
-        st = c.execute("select phase, song_id, run_id from app_state").fetchone()
+        st = c.execute("select phase, song_id, run_id, captions from app_state").fetchone()
         song = c.execute("select id,title,artist,duration_s from songs where id=%s", (st["song_id"],)).fetchone()
         hooks = c.execute(
             "select id,song_id,start_s,end_s,score,reason_ro from hooks where song_id=%s order by pos", (st["song_id"],)
@@ -57,12 +57,12 @@ def build_state() -> dict:
         clips = c.execute(
             """select c.id, c.hook_id, c.batch, c.format, c.moment_ro, c.status,
                       -- ?v=seq: ids repeat across runs, seq doesn't; busts Cloudflare's 4h edge cache
-                      '/media/clips/' || c.id || '.mp4?v=' || c.seq as video_url,
+                      '/media/clips/' || c.id || '.mp4?v=' || c.seq || '.' || c.rev as video_url,
                       (select count(*) from votes v where v.clip_id = c.id)::int as votes
                from clips c join hooks h on h.id = c.hook_id
                where h.song_id=%s order by c.batch, c.seq""", (st["song_id"],)).fetchall()
         learn = c.execute(
             "select batch, ranked_clip_ids, text_ro from learnings where song_id=%s order by batch", (st["song_id"],)
         ).fetchall()
-    return {"phase": st["phase"], "run_id": st["run_id"], "vote_url": VOTE_URL, "song": song, "hooks": hooks, "clips": clips,
+    return {"phase": st["phase"], "run_id": st["run_id"], "captions": st["captions"], "vote_url": VOTE_URL, "song": song, "hooks": hooks, "clips": clips,
             "learnings": learn}
