@@ -11,8 +11,12 @@ export interface Clip {
 }
 export interface Learning { batch: number; ranked_clip_ids: string[]; text_ro: string }
 export interface RefrenState {
-  phase: Phase; run_id?: string; vote_url: string; song: Song; hooks: Hook[]; clips: Clip[]; learnings: Learning[];
+  phase: Phase; run_id?: string; captions?: boolean; vote_url: string; song: Song; hooks: Hook[]; clips: Clip[]; learnings: Learning[];
 }
+
+// captions: false (implicit pe worker) = textul AI NU e ars în video => îl punem noi peste.
+// Lipsă (worker vechi) = considerăm că e ars, ca să nu apară de două ori.
+export const overlayText = (state: RefrenState) => state.captions === false;
 
 export const FORMAT_RO: Record<ClipFormat, string> = {
   pov_text: "POV",

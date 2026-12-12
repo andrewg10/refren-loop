@@ -96,3 +96,9 @@ body {
 /* Rezultate: pe proiector (>=1366px lățime) textul secundar rămâne la 28px; pe ferestre mici scade proporțional */
 :root { --res-t: 28px; }
 @media (max-width: 1365px) { :root { --res-t: clamp(14px, 2.05vw, 28px); } }
+
+/* Textul AI peste video (captions: false): crem cu umbră ca să se citească pe orice cadru; cuvintele urcă pe rând */
+.moment-text { text-shadow: 0 2px 4px rgb(0 0 0 / .85), 0 0 24px rgb(0 0 0 / .6); }
+.moment-label { text-shadow: 0 1px 3px rgb(0 0 0 / .9); animation: word-in 400ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes word-in { from { opacity: 0; transform: translateY(.35em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.moment-word { animation: word-in 420ms cubic-bezier(.2,.8,.2,1) both; }

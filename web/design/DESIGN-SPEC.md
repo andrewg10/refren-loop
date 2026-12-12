@@ -119,7 +119,8 @@ Pagina „Test tokeni” (cerc, bare, puncte, buton) e acum la `/tokeni`.
 - Gradient negru sus (80%) și jos (90%) ca textul să se citească peste orice video.
 - **Header card:** `HookDot` 28px + format mono 12px (`POV`, `Versuri`, `Fan edit`, `Piesa când…`) + interval hook `0:42–0:58` + buton sunet **48×48** cu icon SVG liniar crem (doar când e video).
 - **Footer card:** `Text generat cu AI` (mono 11px) + `reason_ro` (14px dim) + `Titlu · Artist` (mono 11px).
-- Pe clipul cu video, `moment_ro` **nu** se pune peste video (decis în PR #3).
+- **Text AI peste video (`MomentOverlay`, 12 dec):** când `/api/state` are `captions: false` (implicit pe worker din 12 dec 13:55), `moment_ro` se pune peste video în banda de sus a clipului (de la `max(12.5%, 5rem)`, deasupra filmării, unde l-ar arde worker-ul): Caslon bold crem `clamp(1.35rem, 6vw, 1.9rem)` cu umbră, cuvintele apar pe rând (~1,4s total, `word-in`), apoi pastila `Text generat cu AI` (mono 11px pe `bg/70`). Texte >60 caractere: 80%. `captions: true` sau câmp lipsă = text ars, fără overlay.
+- Pe video, footerul are doar `reason_ro`, cu `pb 14%`, ca să nu se suprapună cu eticheta arsă de worker („Fan edit demo · creat cu AI”, la ~92% din înălțime). Titlul piesei e deja sus pe pagină.
 
 ### Interacțiune
 
@@ -201,7 +202,7 @@ Fără scroll în nicio fază (`h-dvh overflow-hidden`). Testat anterior și pe 
 - Rând de carduri: **maximum 3 clipuri** 9:16 (`WallClip`), ordonate: gata întâi, după voturi; apoi în lucru. Gap 2vw. Coloana QR în dreapta (`min(36vh, 19vw)`), cu **„încă N în lucru”**, **„+N pe telefoane”** (când sunt mai multe decât 3) sau **„N clipuri”** dedesubt (mono 28px).
 - **Clipul lider** = `.card-lead` (contur + glow auriu) + bara lui aurie. Restul: bară `dim/60`. Singurul accent.
 
-**`WallClip`:** video mut în buclă (sau poster tipografic, `moment_ro` Caslon `clamp(28px, 2.2vw, 44px)`). Header: `HookDot` 40px + format mono 28px. Footer: `Text generat cu AI` (mono 20px, excepție de la 28px), număr voturi Caslon bold `clamp(44px, 3.6vw, 72px)` + `%` mono 28px, bară 12px.
+**`WallClip`:** video mut în buclă (sau poster tipografic, `moment_ro` Caslon `clamp(28px, 2.2vw, 44px)`). Cu `captions: false`: `MomentOverlay` (Caslon bold `clamp(28px, 1.9vw, 40px)` de la `max(12.5%, 96px)`, pastila AI `clamp(14px, 1.05vw, 20px)` pe un rând = 20px pe proiector; eticheta din footer dispare, ca să nu fie de două ori). Header: `HookDot` 40px + format mono 28px. Footer: `Text generat cu AI` (mono 20px, excepție de la 28px), număr voturi Caslon bold `clamp(44px, 3.6vw, 72px)` + `%` mono 28px, bară 12px.
 Stări card: `ready` → video/poster + voturi; `rendering` → **„Se randează…”** (breathe); `queued` → **„În coadă”**; `failed` → **„Nu a ieșit”**. Pe cele care nu sunt gata nu apar voturi.
 
 | | 1920×1080 | 1366×768 | 1280×720 |

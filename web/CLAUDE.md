@@ -16,9 +16,9 @@ REFREN Loop, Hackstage. Predare 13 dec, 10:00 (București). Mario face `web/` (N
 - `git pull` înainte de push. Verifică `git log origin/main..<branch>` ca să nu rămână commit-uri pe dinafară.
 
 ## Date și API (sursa de adevăr: `contract/CONTRACT.md`)
-- `GET /api/state` (polling 1s): `phase, vote_url, song, hooks, clips, learnings`. Faze: idle → rendering → voting → learning → batch2 (se schimbă singure).
+- `GET /api/state` (polling 1s): `phase, run_id, captions, vote_url, song, hooks, clips, learnings`. Faze: idle → rendering → voting → learning → batch2 (se schimbă singure).
 - `POST /api/vote` {clip_id, voter_id}: 409 vot închis, 429 prea repede, 404 clip necunoscut. `voter_id` = uuid din localStorage.
-- `video_url` vine cu `?v=<n>`: folosește-l exact cum vine. Textul și eticheta „Text generat cu AI” sunt deja arse în video.
+- `video_url` vine cu `?v=<seq>.<rev>`: folosește-l exact cum vine. `captions: false` (implicit) = textul AI NU e ars în video, doar eticheta mică „Fan edit demo · creat cu AI” jos; web-ul pune `moment_ro` peste (`components/MomentOverlay.tsx`). `captions: true` = text ars, fără overlay.
 - Piese pre-randate: `aici`, `my_favourite_man`, `imperfect`. Batch 1 = 6 clipuri (pot fi 12 cu 4 formate), batch 2 = 3.
 - API implicit pe același domeniu; `NEXT_PUBLIC_MOCK=1` = date din `contract/mock.json` (design offline). Nu mai trebuie `.env.local`.
 - Până la primul `/api/state` ecranele arată `LoadingScreen` (`isLoading` în `lib/useRefrenState.ts`).

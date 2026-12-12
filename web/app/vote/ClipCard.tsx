@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
-import { FORMAT_RO, fmtTime, hookToken, type Clip, type RefrenState } from "@/lib/contract";
+import { FORMAT_RO, fmtTime, hookToken, overlayText, type Clip, type RefrenState } from "@/lib/contract";
+import { MomentOverlay } from "@/components/MomentOverlay";
 
 // Cardul 9:16 = același raport ca un Reel/TikTok, ca publicul să judece clipul în forma finală.
 export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenState; active: boolean }) {
@@ -11,6 +12,7 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
   const [muted, setMuted] = useState(true);
   // Pe mock nu există fișiere video => afișăm posterul tipografic.
   const showVideo = !USE_MOCK && clip.status === "ready" && videoOk;
+  const overlay = showVideo && overlayText(state);
 
   return (
     <article
@@ -37,6 +39,10 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
       )}
       {/* Gradient jos/sus ca textul să rămână lizibil peste orice video */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/80 via-transparent to-bg/90" />
+
+      {overlay && (
+        <MomentOverlay text={clip.moment_ro} size="clamp(1.35rem, 6vw, 1.9rem)" labelSize="11px" top="max(12.5%, 5rem)" replayKey={active ? "on" : "off"} />
+      )}
 
       <header className="relative flex items-center gap-2 p-4">
         <span className="grid size-7 place-items-center rounded-full text-sm font-bold text-bg" style={{ background: tok.color }}>
@@ -65,13 +71,22 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
         </div>
       )}
 
-      <footer className="relative mt-auto p-5">
-        <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-dim">Text generat cu AI</p>
-        {hook && <p className="mt-2 text-sm text-dim">{hook.reason_ro}</p>}
-        <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-dim">
-          {state.song.title} · {state.song.artist}
-        </p>
-      </footer>
+      {showVideo ? (
+        // Pe video: jos e eticheta arsă de worker („… creat cu AI”, la ~92% din înălțime).
+        // Ținem textul nostru deasupra ei (pb 14%), ca să nu se suprapună; titlul piesei e deja sus pe pagină.
+        <footer className="relative mt-auto px-5 pb-[14%]">
+          {!overlay && <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-dim">Text generat cu AI</p>}
+          {hook && <p className="text-sm text-dim">{hook.reason_ro}</p>}
+        </footer>
+      ) : (
+        <footer className="relative mt-auto p-5">
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-dim">Text generat cu AI</p>
+          {hook && <p className="mt-2 text-sm text-dim">{hook.reason_ro}</p>}
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-dim">
+            {state.song.title} · {state.song.artist}
+          </p>
+        </footer>
+      )}
     </article>
   );
 }

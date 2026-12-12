@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
-import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contract";
+import { FORMAT_RO, hookToken, overlayText, type Clip, type RefrenState } from "@/lib/contract";
+import { MomentOverlay } from "./MomentOverlay";
 import { noBreak } from "@/lib/text";
 import { HookDot } from "./HookDot";
 
@@ -11,6 +12,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
   const [videoOk, setVideoOk] = useState(true);
   const ready = clip.status === "ready";
   const showVideo = !USE_MOCK && ready && videoOk;
+  const overlay = showVideo && overlayText(state);
 
   return (
     <article
@@ -30,6 +32,11 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
 
+      {overlay && (
+        // Pe perete: Caslon ≥28px; eticheta AI 20px pe proiector (excepția din spec §9), scade doar sub 1900px ca să încapă pe un rând
+        <MomentOverlay text={clip.moment_ro} size="clamp(28px, 1.9vw, 40px)" labelSize="clamp(14px, 1.05vw, 20px)" top="max(12.5%, 96px)" />
+      )}
+
       <header className="relative flex items-center gap-3 p-5">
         <HookDot letter={tok.letter} color={tok.color} size={40} />
         <span className="font-mono text-[28px] uppercase tracking-wider text-ink">{FORMAT_RO[clip.format]}</span>
@@ -48,7 +55,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
       )}
 
       <footer className="relative mt-auto p-5">
-        {ready && <p className="mb-3 font-mono text-[20px] uppercase tracking-wider text-dim">Text generat cu AI</p>}
+        {ready && !overlay && <p className="mb-3 font-mono text-[20px] uppercase tracking-wider text-dim">Text generat cu AI</p>}
         {ready && (
           <>
             <div className="flex items-baseline justify-between gap-3">
