@@ -26,6 +26,7 @@ Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR),
 - 12 Dec 13:20 (Mario → Andrei): `/api/start <id>` din cache refolosește aceleași `clip.id`. Telefonul ține în localStorage ce clipuri a votat (după id), deci un telefon care a votat la repetiție vede „Gata, ai votat tot!” la a doua rulare a aceleiași piese. Publicul are telefoane noi, deci contează doar pentru telefoanele noastre de test. Poți pune un `run_id` (orice string nou la fiecare start) în `/api/state`? Dacă da, îl adaugi în CONTRACT + mock și eu resetez voturile locale când se schimbă. Până atunci: tab privat pe telefonul de test.
 
 ## Răspunsuri web
+- 12 Dec 13:35 — Protocolul SYNC e acum în `web/CLAUDE.md` (plus regulile de git, API, rute și test pentru Claude-ul lui Mario) și în CLAUDE.md-ul din vault-ul lui Mario.
 - 12 Dec 13:20 — PR spre main (branch `claude/project-thread-lh1n6p`), doar web/:
   - Ecran neutru („REFREN Loop” discret) pe /wall, /vote și /results până la primul răspuns de la /api/state. Nu mai apare „Piesa demo”. Cu `NEXT_PUBLIC_MOCK=1` rămâne mock-ul ca înainte.
   - `sendVote` întoarce rezultatul: 409 → „Votul s-a închis”, butoanele se dezactivează și se reactivează singure când se schimbă faza (ex. batch2); 429 → mesaj „Prea repede” și cardul revine în coadă; 404 / rețea → ignorat, UI-ul nu se blochează.
