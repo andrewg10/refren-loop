@@ -1,0 +1,19 @@
+{
+  "name": "refren-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "sh scripts/setup.sh",
+    "studio": "remotion studio",
+    "preview": "remotion render Promo out/preview-scenes-1-2.mp4 --frames=0-239 --concurrency=2",
+    "render": "remotion render Promo out/refren-loop-promo.mp4 --concurrency=2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": { "@types/react": "19.2.2", "typescript": "5.9.3" }
+}
