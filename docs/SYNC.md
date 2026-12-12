@@ -36,7 +36,7 @@ Video-ul vine curat (`captions: false`). Pagina desenează `moment_ro` peste el,
 - [x] ✓ (12 Dec 13:20, Mario) Pe telefon: după 409 (vot închis) butoanele ar trebui dezactivate (acum `sendVote` înghite eroarea; `phase` e oricum în state).
 
 ## Rulare (Mac-ul lui Andrei)
-`BUILD=1 ./ops/up.sh` = build web + restart worker, web :3000, tunel (detașate). Loguri: worker/worker.log, web/web.log, ops/tunnel.log.
+`BUILD=1 ./ops/up.sh` = build web + restart worker, web :3100, tunel (detașate). Loguri: worker/worker.log, web/web.log, ops/tunnel.log.
 Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR), /results.
 
 ## Întrebări deschise
