@@ -209,7 +209,7 @@ const Hero: React.FC = () => {
       <AbsoluteFill style={{ display: "none", background: `radial-gradient(circle at ${leakX}% 30%, ${C.colors.orange}cc, transparent 40%), radial-gradient(circle at ${100 - leakX}% 80%, ${C.colors.accent}88, transparent 35%)`, mixBlendMode: "screen", opacity: 0.75 }} />
       <AbsoluteFill style={{ padding: 64 * u, justifyContent: "flex-end", paddingBottom: 220 * u, gap: 10 * u }}>
         {C.text.features.map((t, i) => (
-          <div key={t} style={{ overflow: "hidden" }}>
+          <div key={t} style={{ overflow: "hidden", paddingTop: 30 * u, marginTop: -30 * u }}>
             <FeatureLine at={at[i]} text={t} size={fit(t, width, 120 * u)} accent={i === 3} />
           </div>
         ))}
