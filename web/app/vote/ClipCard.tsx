@@ -15,11 +15,11 @@ export function ClipCard({ clip, state, active }: { clip: Clip; state: RefrenSta
   return (
     <article
       className="relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-line bg-card select-none"
-      style={{ boxShadow: `0 0 0 1px ${tok.color}22, 0 24px 60px -20px ${tok.color}55` }}
+      style={{ boxShadow: "0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent), 0 24px 60px -20px color-mix(in srgb, var(--glow) 55%, transparent)" }}
       aria-label={`Clip ${FORMAT_RO[clip.format]}: ${clip.moment_ro}`}
     >
       {/* Fundal: video-ul real sau un „poster” tipografic dacă video-ul nu e încă disponibil */}
-      <div className="absolute inset-0" style={{ background: `radial-gradient(120% 70% at 50% 0%, ${tok.color}33, transparent 60%), radial-gradient(90% 60% at 50% 110%, ${tok.color}22, transparent 70%)` }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 60%), radial-gradient(90% 60% at 50% 110%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%)" }} />
       {showVideo && (
         <video
           key={clip.id}
