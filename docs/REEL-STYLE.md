@@ -1,4 +1,4 @@
-# Reel style: what we measured on public festival reels (@beachplease, TikTok, 12 Dec)
+# Reel style: what we measured on public festival reels (@hackstage.ai contest, TikTok, 12 Dec)
 
 Studied 4 public reels locally (worker/media/refs, gitignored, never committed or shown). We copy the editing *style* only: no footage, logo, colors or branding.
 
