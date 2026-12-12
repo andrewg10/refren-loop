@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadDisplay } from "@remotion/google-fonts/InterTight";
 import { loadFont as loadBody } from "@remotion/google-fonts/Inter";
 import { config as C, IconName, TransitionStyle } from "./config";
@@ -186,7 +186,7 @@ const PhoneStage: React.FC = () => {
   const fx = W / 2 + w * 0.2, fy = cy + h * 0.36; // zoom focus: heart + vote buttons
   const scale = (0.82 + 0.18 * en) * (1 + 0.62 * zoom) * (1 + 0.5 * ex);
   // taps on the beat during feature 1
-  const taps = [10, 11, 12].map(S);
+  const taps = C.ui.taps.map(S);
   const last = taps.filter((x) => x <= f).pop();
   const tap = last === undefined ? 0 : Math.min(1, (f - last) / 14);
   const votes = C.ui.votesStart + taps.filter((x) => x <= f).length;
@@ -372,7 +372,9 @@ export const Promo: React.FC = () => (
     <Scene range={[sc.end[0], sc.end[1] + 1]}><EndCard /></Scene>
     <LowerThirds />
     <Sweep at={sc.end[0]} />
-    {C.audio.music && <Audio src={staticFile(C.audio.music)} volume={C.audio.musicVolume} />}
+    {C.audio.music && <Audio src={staticFile(C.audio.music)} trimBefore={S(C.audio.musicStartSec)}
+      volume={(f) => C.audio.musicVolume * ip(f, [0, 12], [0, 1]) * ip(f, [S(sc.end[1]) - 45, S(sc.end[1]) - 1], [1, 0])} />}
+    {C.sfx.map((x, i) => <Sequence key={i} from={S(x.t)}><Audio src={staticFile(x.file)} volume={x.volume} /></Sequence>)}
     {C.audio.voiceover && <Audio src={staticFile(C.audio.voiceover)} />}
   </AbsoluteFill>
 );

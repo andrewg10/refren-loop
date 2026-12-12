@@ -10,6 +10,6 @@ npm run render                 # out/refren-loop-promo.mp4
 npm run studio
 ```
 
-Scene changes on the 120 BPM grid (0.5 s/beat): 0.0 · 3.0 · 8.0 · 14.0 · 20.0 · 24.0 s. Taps on beats 10.0, 11.0, 12.0 s.
-Audio: `config.audio.music` / `config.audio.voiceover` are empty slots (silent render). VO script with timestamps: `config.vo`.
+Music: official "Aici" from 76.46 s of the song (`config.audio`), drop at promo 3.0 s. Scene changes sit on the track's beats (143.5 BPM): 3.0 · 7.92 · 14.1 · 19.86 · 23.97 s; vote taps at 9.99, 10.83, 11.64 s.
+Sound effects: synthesized by `npm run setup` into `public/sfx` (whoosh, shine, pop, tap, impact), timed in `config.sfx`. Voiceover slot is empty; script in `config.vo`.
 Missing: a logo file (`config.brand.logo`, wordmark used meanwhile). Vote numbers and the lesson text in the UI are illustrative.
