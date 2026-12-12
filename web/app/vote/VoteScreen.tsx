@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { sendVote, useRefrenState } from "@/lib/useRefrenState";
+import { isLoading, sendVote, useRefrenState } from "@/lib/useRefrenState";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import type { Phase } from "@/lib/contract";
 import { ClipCard } from "./ClipCard";
 import { liveBatch } from "@/lib/results";
 import { useDemoPhase } from "@/lib/useDemoPhase";
@@ -17,6 +19,22 @@ export function VoteScreen() {
   const [exiting, setExiting] = useState<Decision | null>(null);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; id: number } | null>(null);
+  // 409 de la /api/vote: votul e închis chiar dacă polling-ul încă arată faza veche
+  const [closedPhase, setClosedPhase] = useState<Phase | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const rejected = useRef(new Set<string>()); // voturi respinse (409/429): cardul revine în coadă
+
+  // Faza s-a schimbat (ex. learning -> batch2 sau un start nou): uităm 409-ul vechi
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resetare la schimbarea fazei venite din polling
+    if (closedPhase && state.phase !== closedPhase) setClosedPhase(null);
+  }, [state.phase, closedPhase]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 2500);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   // localStorage doar după montare (altfel HTML-ul de pe server nu se potrivește)
   useEffect(() => {
@@ -36,10 +54,26 @@ export function VoteScreen() {
   const decide = useCallback((d: Decision) => {
     if (!current || exiting) return;
     setExiting(d);
-    if (d === "like") sendVote(current.id);
-    navigator.vibrate?.(12);
     const id = current.id;
+    const phaseNow = state.phase;
+    if (d === "like") {
+      sendVote(id).then((res) => {
+        if (res !== "closed" && res !== "too_fast") return;
+        // votul nu s-a numărat: scoatem decizia, ca să nu pară votat
+        rejected.current.add(id);
+        setDecided((prev) => {
+          if (!(id in prev)) return prev;
+          const { [id]: _, ...rest } = prev; // eslint-disable-line @typescript-eslint/no-unused-vars
+          localStorage.setItem(STORE, JSON.stringify(rest));
+          return rest;
+        });
+        if (res === "closed") setClosedPhase(phaseNow);
+        else setNotice("Prea repede. Mai încearcă peste câteva secunde.");
+      });
+    }
+    navigator.vibrate?.(12);
     setTimeout(() => {
+      if (rejected.current.delete(id)) { setExiting(null); setDrag(0); return; }
       setDecided((prev) => {
         const nextState = { ...prev, [id]: d };
         localStorage.setItem(STORE, JSON.stringify(nextState));
@@ -48,7 +82,7 @@ export function VoteScreen() {
       setExiting(null);
       setDrag(0);
     }, EXIT_MS);
-  }, [current, exiting]);
+  }, [current, exiting, state.phase]);
 
   // Tastatură (pentru test pe laptop și accesibilitate): ← nu, → da
   useEffect(() => {
@@ -82,7 +116,10 @@ export function VoteScreen() {
   const likeO = Math.min(Math.max(dx / SWIPE_PX, 0), 1);
   const skipO = Math.min(Math.max(-dx / SWIPE_PX, 0), 1);
 
-  const votingOpen = state.phase === "voting" || state.phase === "batch2";
+  const votingOpen = (state.phase === "voting" || state.phase === "batch2") && state.phase !== closedPhase;
+  const closed = closedPhase !== null || state.phase === "learning";
+
+  if (isLoading(state)) return <LoadingScreen />;
 
   return (
     <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
@@ -91,7 +128,7 @@ export function VoteScreen() {
           <p className="font-mono text-[11px] uppercase tracking-widest text-gold">REFREN Loop · Votează</p>
           <h1 className="font-display mt-1 truncate text-xl font-bold">{state.song.title}</h1>
         </div>
-        {ready.length > 0 && (
+        {votingOpen && ready.length > 0 && (
           <p className="shrink-0 font-mono text-sm text-dim" aria-live="polite">
             <span className="text-ink">{Math.min(doneCount + 1, ready.length)}</span> / {ready.length}
           </p>
@@ -102,7 +139,11 @@ export function VoteScreen() {
       <section className="relative my-4 min-h-0 flex-1" style={{ containerType: "size" }}>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: "min(100cqw, calc(100cqh * 9 / 16))", aspectRatio: "9 / 16" }}>
           {!votingOpen ? (
-            <Empty title="Votul se deschide curând" text="Clipurile se generează acum. Ține pagina deschisă." />
+            closed ? (
+              <Empty title="Votul s-a închis" text="Uită-te pe ecranul mare: AI-ul învață din voturi și pregătește batch 2. Ține pagina deschisă." />
+            ) : (
+              <Empty title="Votul se deschide curând" text="Clipurile se generează acum. Ține pagina deschisă." />
+            )
           ) : !current ? (
             <Empty
               title={ready.length ? "Gata, ai votat tot!" : "Primele clipuri sunt pe drum"}
@@ -141,7 +182,9 @@ export function VoteScreen() {
         <VoteButton kind="skip" disabled={!current || !votingOpen} onClick={() => decide("skip")} />
         <VoteButton kind="like" disabled={!current || !votingOpen} onClick={() => decide("like")} />
       </div>
-      <p className="mt-3 text-center text-xs text-dim">Trage cardul sau apasă. ♥ = vot pentru clip.</p>
+      <p className={`mt-3 text-center text-xs ${notice ? "text-gold" : "text-dim"}`} role="status" aria-live="polite">
+        {notice ?? "Trage cardul sau apasă. ♥ = vot pentru clip."}
+      </p>
     </main>
   );
 }

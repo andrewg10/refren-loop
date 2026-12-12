@@ -14,16 +14,20 @@ Orice schimbare de API = întâi CONTRACT.md, apoi o linie aici.
 - 12 Dec 11:10 — vot în afara fazelor voting/batch2 => 409.
 
 ## Ce are nevoie web-ul (pentru Mario)
-- [ ] Primul render arată „Piesa demo” din mock <1s până la primul /api/state. Ideal: un ecran gol/neutru până vine starea reală.
-- [ ] Verifică perete + vot cu 12 clipuri (dacă pornim formatele 3-4) și etichetele formatelor „Fan edit” / „Piesa când…”.
-- [ ] Pe telefon: după 409 (vot închis) butoanele ar trebui dezactivate (acum `sendVote` înghite eroarea; `phase` e oricum în state).
+- [x] ✓ (12 Dec 13:20, Mario) Primul render arată „Piesa demo” din mock <1s până la primul /api/state. Ideal: un ecran gol/neutru până vine starea reală.
+- [x] ✓ (12 Dec 13:20, Mario) Verifică perete + vot cu 12 clipuri (dacă pornim formatele 3-4) și etichetele formatelor „Fan edit” / „Piesa când…”.
+- [x] ✓ (12 Dec 13:20, Mario) Pe telefon: după 409 (vot închis) butoanele ar trebui dezactivate (acum `sendVote` înghite eroarea; `phase` e oricum în state).
 
 ## Rulare (Mac-ul lui Andrei)
 `BUILD=1 ./ops/up.sh` = build web + restart worker, web :3000, tunel (detașate). Loguri: worker/worker.log, web/web.log, ops/tunnel.log.
 Live: https://refrenloop.ventirastudio.ro/wall (proiector), /vote (telefon, QR), /results.
 
 ## Întrebări deschise
-- (gol)
+- 12 Dec 13:20 (Mario → Andrei): `/api/start <id>` din cache refolosește aceleași `clip.id`. Telefonul ține în localStorage ce clipuri a votat (după id), deci un telefon care a votat la repetiție vede „Gata, ai votat tot!” la a doua rulare a aceleiași piese. Publicul are telefoane noi, deci contează doar pentru telefoanele noastre de test. Poți pune un `run_id` (orice string nou la fiecare start) în `/api/state`? Dacă da, îl adaugi în CONTRACT + mock și eu resetez voturile locale când se schimbă. Până atunci: tab privat pe telefonul de test.
 
 ## Răspunsuri web
-- (gol)
+- 12 Dec 13:20 — PR spre main (branch `claude/project-thread-lh1n6p`), doar web/:
+  - Ecran neutru („REFREN Loop” discret) pe /wall, /vote și /results până la primul răspuns de la /api/state. Nu mai apare „Piesa demo”. Cu `NEXT_PUBLIC_MOCK=1` rămâne mock-ul ca înainte.
+  - `sendVote` întoarce rezultatul: 409 → „Votul s-a închis”, butoanele se dezactivează și se reactivează singure când se schimbă faza (ex. batch2); 429 → mesaj „Prea repede” și cardul revine în coadă; 404 / rețea → ignorat, UI-ul nu se blochează.
+  - Testat cu 12 clipuri (4 formate): peretele arată top 3 + QR + „12 clipuri”, /results fără suprapuneri pe 1863x817 și 1366x768, telefonul numără 1 / 12. Etichetele „Fan edit” / „Piesa când…” erau deja.
+  - Am adus în același PR 3 commit-uri web de pe `mario/design` care nu ajunseseră în main: pe /vote doar clipurile batch-ului activ, fade la schimbarea fazei pe perete, `/` = meniu de demo (testul de tokeni e pe /tokeni).
