@@ -3,7 +3,9 @@ pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
-festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small UPPERCASE caption + gold song tag under the video.
+festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, BeachPlease POV caption above the video + gold song tag under it.
+Captions follow @beachplease reels: POV layout (black, 16:9 video, sentence-case TikTok Sans Bold above) for pov_text/fan_edit/festival,
+UPPERCASE outlined subtitle for lyric_slideshow, TikTok white box for song_when.
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
@@ -14,7 +16,6 @@ from . import db
 W, H, FPS = 1080, 1920, 30
 CLIPS = db.ROOT / "worker" / "media" / "clips"
 FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-CAPTION_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"  # heavier, reel-caption look
 FG_W, FG_H = 1404, 790  # source fit inside the vertical frame (slightly zoomed), blurred copy fills the rest
 AI_LABEL = "text AI"  # event rule: AI text burned into a file stays labelled (small corner tag); the web UI labels every clip
 
@@ -36,52 +37,73 @@ def _wrap(d, text, font, max_w):
     return lines + [cur] if cur else lines
 
 
+NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
+# BeachPlease reels (@beachplease, studied 12 Dec, docs/REEL-STYLE.md) use the TikTok/IG in-app text font.
+# TikTok Sans (OFL, Google Fonts) is that font; bundled so the look doesn't depend on the Mac's fonts.
+TT_SANS = str(Path(__file__).resolve().parents[1] / "assets" / "fonts" / "TikTokSans.ttf")
+VID_H = W * 9 // 16 // 2 * 2     # BeachPlease POV layout: 16:9 video, full width, centred on black
+VID_Y = (H - VID_H) // 2
+
+
+def tt(size: int, weight: int):
+    f = ImageFont.truetype(TT_SANS, size)
+    f.set_variation_by_axes([weight if a["name"] in (b"Weight", "Weight") else a["default"] for a in f.get_variation_axes()])
+    return f
+
+
+def pov_case(text: str) -> str:
+    """BeachPlease writes captions in sentence case with POV in caps ("POV: It's July 2027 and...")."""
+    t = text.strip()
+    if t.lower().startswith("pov"):
+        rest = t[3:].lstrip(" :")
+        return "POV: " + (rest[:1].upper() + rest[1:])
+    return t[:1].upper() + t[1:]
+
+
+def pov_png(text: str, path: Path, tag: tuple[str, str] | None = None):
+    """BeachPlease POV reel: white TikTok Sans Bold, sentence case, centred on the black band above the video.
+    No stroke, no box, no glow (black background). Measured on their reels: ~36px on a 1080 frame, tight leading,
+    lines up to ~820px, block ~150px above the video. Optional song tag on the black band under the video."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    f, lh = tt(38, 700), 44
+    lines = _wrap(d, pov_case(text), f, 860)
+    y = VID_Y - 150 - lh * len(lines)
+    for ln in lines:
+        d.text((W // 2, y), ln, font=f, fill="white", anchor="ma"); y += lh
+    if tag:
+        y = VID_Y + VID_H + 120
+        d.text((W // 2, y), tag[0].upper(), font=tt(34, 800), fill="#e3c27f", anchor="ma")
+        d.text((W // 2, y + 46), tag[1].upper(), font=tt(24, 600), fill="white", anchor="ma")
+    ai_tag(d)
+    img.save(path)
+
+
 def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False):
+    """Captions over the video. Unboxed = BeachPlease talking-head subtitle: UPPERCASE TikTok Sans SemiBold,
+    white with a thin black outline. Boxed (song_when) = TikTok white box, black TikTok Sans Bold."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    # Andrei's approved caption: UPPERCASE, Helvetica Neue Medium ~58px, white, 3px dark stroke, no box, bottom of the video band
     if text and not boxed:
         text = text.upper()
-    big = ImageFont.truetype(CAPTION_FONT, 60) if boxed else ImageFont.truetype(NEUE, 58, index=10)
-    lines = _wrap(d, text, big, W - 260) if text else []  # stays clear of the reel UI buttons on the right
-    lh = 84 if boxed else 74
+    big = tt(56, 700) if boxed else tt(64, 600)
+    lines = _wrap(d, text, big, W - 220) if text else []  # stays clear of the reel UI buttons on the right
+    lh = 76 if boxed else 70
     y = (H - lh * len(lines)) // 2 if center else (250 if boxed else int(H * 0.705) - lh * len(lines) - 40)
     if boxed and lines:
-        bw = max(d.textlength(ln, font=big) for ln in lines) + 80
-        d.rounded_rectangle(((W - bw) // 2, y - 30, (W + bw) // 2, y + lh * len(lines) + 20), 28, fill="white")
+        bw = max(d.textlength(ln, font=big) for ln in lines) + 70
+        d.rounded_rectangle(((W - bw) // 2, y - 26, (W + bw) // 2, y + lh * len(lines) + 14), 22, fill="white")
     for ln in lines:
         if boxed:
             d.text((W // 2, y), ln, font=big, fill="black", anchor="ma")
         else:
             d.text((W // 2, y), ln, font=big, fill="white", anchor="ma", stroke_width=3, stroke_fill="black")
         y += lh
-    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    shadow.putalpha(img.getchannel("A").point(lambda a: a * 0.7))
-    img = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), img)
+    if text and not boxed:  # the soft shadow under their outline
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * 0.45))
+        img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)), img)
     d = ImageDraw.Draw(img)
     if text:
         ai_tag(d)
-    img.save(path)
-
-
-NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
-
-
-def festival_png(caption: str, title: str, artist: str, path: Path):
-    """Small UPPERCASE caption (same style as the other formats) + gold song tag, text only, under the video + corner AI tag."""
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    cap = ImageFont.truetype(NEUE, 50, index=10)  # Helvetica Neue Medium
-    y = int(H * 0.705)  # bottom (Andrei): just under the video band, above the phone card footer
-    for ln in _wrap(d, caption, cap, W - 300):
-        d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma", stroke_width=3, stroke_fill="black"); y += 62
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * .8))
-    img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img); d = ImageDraw.Draw(img)
-    # song tag: text only, no box (Andrei), gold title under the caption, still inside the top quarter
-    b1, b2 = ImageFont.truetype(NEUE, 26, index=1), ImageFont.truetype(NEUE, 40, index=1)
-    y += 18
-    d.text((W // 2, y), title.upper(), font=b2, fill="#e3c27f", anchor="ma", stroke_width=3, stroke_fill="black")
-    d.text((W // 2, y + 50), artist.upper(), font=b1, fill="white", anchor="ma", stroke_width=3, stroke_fill="black")
-    ai_tag(d)
     img.save(path)
 
 
@@ -117,9 +139,10 @@ def source_fps(video: str) -> str:
     return str(round(int(n) / int(d))) if int(d) else str(FPS)
 
 
-def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=()):
+def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=(), pov=False):
     """Source fit in the middle over a blurred copy of itself, played as in the original video: no zoom pulse,
-    no flash, no grade (Andrei: effects only on the text). `punch`/`beats` are kept for the callers, unused."""
+    no flash, no grade (Andrei: effects only on the text). `punch`/`beats` are kept for the callers, unused.
+    pov=True: BeachPlease POV layout instead: the 16:9 video full width, centred on plain black (caption on the band above)."""
     lb = letterbox_crop(video)
     fps = source_fps(video)
     parts, cuts, t = [], [], 0.0
@@ -135,9 +158,12 @@ def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, bea
     fade_out = max(dur - 0.4, 0)
     graph = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(segs))) + \
         f"concat=n={len(segs)}:v=1:a=0,split[a][b];" \
-        f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];" \
-        f"[b]scale={FG_W}:-2,crop={W}:{FG_H}[fg];" \
-        f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=brightness={dark}[base];[base][2:v]overlay=0:0,format=yuv420p[v];" \
+        (f"[a]nullsink;color=black:s={W}x{H}:r={fps}[bg];[b]scale={W}:{VID_H}:force_original_aspect_ratio=increase,"
+         f"crop={W}:{VID_H},setsar=1[fg];[bg][fg]overlay=0:{VID_Y}:shortest=1[base];" if pov else
+         f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.18[bg];"
+         f"[b]scale={FG_W}:-2,crop={W}:{FG_H}[fg];"
+         f"[bg][fg]overlay=0:{(H - FG_H) // 2},eq=brightness={dark}[base];") + \
+        "[base][2:v]overlay=0:0,format=yuv420p[v];" \
         f"[1:a]loudnorm=I=-11:TP=-1.5:LRA=11,aresample=48000,afade=t=in:d=0.15,afade=t=out:st={fade_out}:d=0.4[a]"
     return ["ffmpeg", "-y", "-v", "error", "-i", video, "-ss", str(start), "-t", str(dur), "-i", audio,
             "-i", str(png), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", str(dur),
@@ -182,12 +208,14 @@ def render_clip(clip: dict):
         png = Path(td) / "o.png"
         with db.pool.connection() as c:
             captions = c.execute("select captions from app_state").fetchone()["captions"]
-        if fest:  # the quiet caption is the format itself: always burned in (web skips its overlay for festival)
-            festival_png(clip["moment_ro"].upper(), clip["title"], clip["artist"], png)
+        # BeachPlease POV layout for the video formats when the caption is burned in; festival always (web skips its overlay)
+        pov = fest or (captions and clip["format"] in ("pov_text", "fan_edit"))
+        if pov:
+            pov_png(clip["moment_ro"], png, tag=(clip["title"], clip["artist"]) if fest else None)
         else:
             overlay_png(clip["moment_ro"] if captions else None, center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
-                                  dur, still, tmp, punch=fan, beats=beats), check=True)
+                                  dur, still, tmp, punch=fan, beats=beats, pov=pov), check=True)
     tmp.replace(out)
 
 
