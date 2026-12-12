@@ -106,20 +106,29 @@ def _bumps(times, amp, decay):
     return "+".join(f"{amp}*exp(-(t-{t:.3f})/{decay})*gte(t,{t:.3f})" for t in times) or "0"
 
 
+def source_fps(video: str) -> str:
+    """Keep the source frame rate (24/25 fps): forcing 30 duplicates frames and makes motion judder."""
+    r = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
+                                 "stream=r_frame_rate", "-of", "csv=p=0", video], text=True).strip()
+    n, d = (r.split("/") + ["1"])[:2]
+    return str(round(int(n) / int(d))) if int(d) else str(FPS)
+
+
 def ffmpeg_cmd(video, audio, png, segs, start, dur, still, out, punch=False, beats=()):
     """Reel look (toned down): source fit in the middle over a blurred copy of itself, light punch-ins on the beat,
     soft flash on every other cut, light grade, loudnorm."""
     lb = letterbox_crop(video)
+    fps = source_fps(video)
     parts, cuts, t = [], [], 0.0
     for i, (s, e) in enumerate(segs):
         r = 1.0  # speed ramp off (Andrei: "a little too much effects")
         src = f"trim=start={s}:end={s + 0.05},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={e - s}" \
             if still else f"trim=start={s}:end={s + (e - s) * r},setpts=(PTS-STARTPTS)/{r}"
         parts.append(f"[0:v]{src},{lb}scale={FG_W}:{FG_H}:force_original_aspect_ratio=increase,"
-                     f"crop={FG_W}:{FG_H},setsar=1,fps={FPS},trim=duration={e - s}[v{i}]")
+                     f"crop={FG_W}:{FG_H},setsar=1,fps={fps},trim=duration={e - s}[v{i}]")
         t += e - s
         cuts.append(t)
-    zoom = f"1+{0.04 / dur:.4f}*t+" + (
+    zoom = "1+" + (
         _bumps(beats[::2], 0.04, 0.12) if punch else _bumps(beats[::4], 0.02, 0.2) if still else _bumps(beats[::4], 0.03, 0.15))
     flash = _bumps(cuts[:-1:2], 0.12, 0.06)  # toned down: soft flash on every other cut
     dark = -0.12 if still else 0
