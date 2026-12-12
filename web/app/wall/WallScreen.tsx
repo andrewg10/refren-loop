@@ -5,6 +5,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { useDemoPhase } from "@/lib/useDemoPhase";
 import { clipsOf, leader, liveBatch, pct, totalVotes, wallOrder } from "@/lib/results";
 import { WallClip } from "@/components/WallClip";
+import { useWallSlots } from "@/lib/wallSlots";
 import { ProgressRing } from "@/components/ProgressRing";
 import { ResultsView } from "@/app/results/ResultsView";
 import { VoteQr } from "@/components/VoteQr";
@@ -120,7 +121,8 @@ function Voting({ state }: { state: ReturnType<typeof useRefrenState> }) {
   const batch = clipsOf(state, b);
   const total = totalVotes(batch);
   const lead = leader(batch);
-  const shown = wallOrder(batch).slice(0, MAX_CARDS);
+  // sloturi stabile: un vot nou nu mută și nu re-montează video-urile (altfel sacadează/îngheață)
+  const shown = useWallSlots(wallOrder(batch), MAX_CARDS);
   const pending = batch.filter((c) => c.status === "queued" || c.status === "rendering").length;
   const hidden = Math.max(0, batch.length - shown.length); // ex. 12 clipuri: 3 pe perete, restul doar pe telefoane
 

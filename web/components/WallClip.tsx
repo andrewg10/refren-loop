@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { API_BASE, USE_MOCK } from "@/lib/useRefrenState";
 import { FORMAT_RO, hookToken, type Clip, type RefrenState } from "@/lib/contract";
 import { noBreak } from "@/lib/text";
@@ -12,6 +12,8 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
   const [videoOk, setVideoOk] = useState(true);
   const ready = clip.status === "ready";
   const showVideo = !USE_MOCK && ready && videoOk;
+  // ref stabil: un callback nou la fiecare poll (1s) ar fi rechemat cu null + element la fiecare randare
+  const videoRef = useCallback((el: HTMLVideoElement | null) => { if (el?.error) setVideoOk(false); }, []);
 
   return (
     <article
@@ -26,7 +28,7 @@ export function WallClip({ clip, state, share, lead }: { clip: Clip; state: Refr
           src={`${API_BASE}${clip.video_url}`}
           autoPlay muted loop playsInline preload="auto"
           onError={() => setVideoOk(false)}
-          ref={(el) => { if (el?.error) setVideoOk(false); }}
+          ref={videoRef}
         />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-transparent to-bg/95" />
