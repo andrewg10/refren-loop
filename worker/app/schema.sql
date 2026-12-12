@@ -48,4 +48,6 @@ insert into app_state (id) values (1) on conflict do nothing;
 alter table app_state add column if not exists run_id text not null default '0';  -- new on every start (phones reset local votes)
 alter table app_state add column if not exists captions boolean not null default false;  -- AI moment text burned into the video
 alter table clips add column if not exists rev int not null default 0;
+alter table clips drop constraint if exists clips_format_check;
+alter table clips add constraint clips_format_check check (format in ('pov_text','lyric_slideshow','fan_edit','song_when','festival'));
 alter table clips add column if not exists beats_s jsonb not null default '[]';  -- beat times in the clip (s from its start), for the web caption overlay  -- bumped on every re-render (busts the edge cache)

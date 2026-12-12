@@ -3,6 +3,7 @@ pov_text: the label's video cut on its own shot list, moment text on top.
 lyric_slideshow: one still per shot (held), darkened, text centered.
 fan_edit: a cut on every beat, shots taken from the whole video, every other cut punched in.
 song_when: like pov_text, text in a white "Piesa asta când…" box (TikTok caption style).
+festival: festival-reel look (docs/REEL-STYLE.md): fast beat cuts, small lowercase caption mid-frame, lower-third song badge.
 Run by hand: `.venv/bin/python -m app.render` (renders every queued clip)."""
 import json, os, re, subprocess, tempfile, traceback
 from pathlib import Path
@@ -51,6 +52,30 @@ def overlay_png(text: str | None, center: bool, path: Path, boxed: bool = False)
     img = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), img)
     d = ImageDraw.Draw(img)
     d.text((W // 2, H - 150), AI_LABEL if text else AI_LABEL_NO_TEXT, font=small, fill=(255, 255, 255, 220), anchor="ma",
+           stroke_width=3, stroke_fill="black")
+    img.save(path)
+
+
+NEUE = "/System/Library/Fonts/HelveticaNeue.ttc"
+
+
+def festival_png(caption: str, title: str, artist: str, path: Path):
+    """Small lowercase caption mid-frame + lower-third badge (song/artist, REFREN violet/gold) + AI label."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    cap = ImageFont.truetype(NEUE, 50, index=10)  # Helvetica Neue Medium
+    y = int(H * 0.40)
+    for ln in _wrap(d, caption, cap, W - 300):
+        d.text((W // 2, y), ln, font=cap, fill="white", anchor="ma"); y += 62
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda a: a * .8))
+    img = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), img); d = ImageDraw.Draw(img)
+    b1, b2 = ImageFont.truetype(NEUE, 26, index=1), ImageFont.truetype(NEUE, 40, index=1)
+    bw = min(max(d.textlength(artist.upper(), font=b1), d.textlength(title.upper(), font=b2)) + 70, W - 80)
+    x0, y0 = (W - bw) // 2, int(H * 0.72)
+    d.rounded_rectangle((x0 - 6, y0 - 6, x0 + bw + 6, y0 + 112), 14, outline="#c9a96e", width=4)
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + 106), 10, fill="#9250e8")
+    d.text((W // 2, y0 + 14), artist.upper(), font=b1, fill="white", anchor="ma")
+    d.text((W // 2, y0 + 50), title.upper(), font=b2, fill="white", anchor="ma")
+    d.text((W // 2, H - 150), AI_LABEL, font=ImageFont.truetype(FONT, 34), fill=(255, 255, 255, 220), anchor="ma",
            stroke_width=3, stroke_fill="black")
     img.save(path)
 
@@ -134,13 +159,13 @@ def render_clip(clip: dict):
     CLIPS.mkdir(parents=True, exist_ok=True)
     start, end = clip["start_s"], clip["end_s"]
     segs = clip["shots"] or [[start, end]]
-    still, fan = clip["format"] == "lyric_slideshow", clip["format"] == "fan_edit"
+    still, fan, fest = clip["format"] == "lyric_slideshow", clip["format"] in ("fan_edit", "festival"), clip["format"] == "festival"
     dur = round(end - start, 2)
     beats = beats_of(clip["audio_path"], start, dur)
     with db.pool.connection() as c:
         c.execute("update clips set beats_s=%s where id=%s", (json.dumps([round(b, 2) for b in beats]), clip["id"]))
     if fan:
-        segs = beat_cuts(clip["audio_path"], start, dur, clip["song_shots"] or [])
+        segs = beat_cuts(clip["audio_path"], start, dur, clip["song_shots"] or [], min_len=0.45 if fest else 0.7)
     out = CLIPS / f"{clip['id']}.mp4"
     # rename at the end: the wall never sees a half-written file; pid in the name so two renderers can't clobber
     tmp = out.with_suffix(f".{os.getpid()}.part.mp4")
@@ -148,7 +173,10 @@ def render_clip(clip: dict):
         png = Path(td) / "o.png"
         with db.pool.connection() as c:
             captions = c.execute("select captions from app_state").fetchone()["captions"]
-        overlay_png(clip["moment_ro"] if captions else None, center=still, path=png, boxed=clip["format"] == "song_when")
+        if fest:  # the quiet caption is the format itself: always burned in (web skips its overlay for festival)
+            festival_png(clip["moment_ro"].lower(), clip["title"], clip["artist"], png)
+        else:
+            overlay_png(clip["moment_ro"] if captions else None, center=still, path=png, boxed=clip["format"] == "song_when")
         subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start,
                                   dur, still, tmp, punch=fan, beats=beats), check=True)
     tmp.replace(out)
@@ -157,7 +185,7 @@ def render_clip(clip: dict):
 def render_queued(song_id: str | None = None):
     with db.pool.connection() as c:
         rows = c.execute(
-            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots
+            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots, s.title, s.artist
                from clips c join hooks h on h.id=c.hook_id join songs s on s.id=h.song_id
                where c.status='queued' and (%s::text is null or s.id=%s) order by c.batch, c.seq""",
             (song_id, song_id)).fetchall()
@@ -184,7 +212,7 @@ def rerender_ready(song_first: str | None = None):
     file until the new one is renamed over it, then rev+1 changes video_url. Current song first."""
     with db.pool.connection() as c:
         rows = c.execute(
-            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots
+            """select c.id, c.format, c.moment_ro, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots, s.title, s.artist
                from clips c join hooks h on h.id=c.hook_id join songs s on s.id=h.song_id
                where c.status='ready' order by (s.id = %s) desc, c.batch, c.seq""", (song_first,)).fetchall()
     for clip in rows:

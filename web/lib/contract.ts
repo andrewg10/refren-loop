@@ -1,6 +1,6 @@
 // Tipuri 1:1 cu contract/CONTRACT.md. Nu redenumi chei (regula din contract).
 export type Phase = "idle" | "rendering" | "voting" | "learning" | "batch2";
-export type ClipFormat = "pov_text" | "lyric_slideshow" | "fan_edit" | "song_when";
+export type ClipFormat = "pov_text" | "lyric_slideshow" | "fan_edit" | "song_when" | "festival";
 export type ClipStatus = "queued" | "rendering" | "ready" | "failed";
 
 export interface Song { id: string; title: string; artist: string; duration_s: number }
@@ -20,6 +20,7 @@ export const FORMAT_RO: Record<ClipFormat, string> = {
   lyric_slideshow: "Versuri",
   fan_edit: "Fan edit",
   song_when: "Piesa când…",
+  festival: "Festival",
 };
 
 // Ordinea hook-urilor din state => A / B / C (aceleași culori ca pe perete).

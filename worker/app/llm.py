@@ -12,6 +12,7 @@ FALLBACK = {
     "pov_text": ["POV: ai ajuns la timp la concert", "POV: începe drop-ul", "POV: o știi pe de rost"],
     "lyric_slideshow": ["Versul care ți-a rămas în cap", "Când intră basul", "Refrenul, încă o dată"],
     "fan_edit": ["Partea asta, pe repeat", "Aici intră refrenul", "Încă o dată, mai tare"],
+    "festival": ["când refrenul ăsta pornește la 2 noaptea", "mood: toată sala cântă", "când zici că pleci, dar mai stai o piesă"],
     "song_when": ["Piesa asta când ajungi acasă după o zi lungă", "Piesa asta când ești cu prietenii în mașină",
                   "Piesa asta când vine vara"],
 }
@@ -40,7 +41,8 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
             "Formate: pov_text = începe cu 'POV:' și descrie o situație relatabilă; "
             "lyric_slideshow = un titlu-întrebare sau o frază care introduce refrenul; "
             "fan_edit = o replică scurtă (max 6 cuvinte) peste un montaj rapid pe beat; "
-            "song_when = începe cu 'Piesa asta când' și descrie un moment din viață. "
+            "song_when = începe cu 'Piesa asta când' și descrie un moment din viață; "
+            "festival = o replică de meme, cu litere mici, ton de festival/after (ex: 'când...', 'mood: ...'). "
             'Răspunde DOAR cu JSON: {"moments":[{"hook":0,"format":"pov_text","text":"..."}]}',
             json.dumps({"song": f'{song["title"]} - {song["artist"]}',
                         "hooks": [{"hook": i, "reason": h["reason_ro"], "dur_s": round(h["end_s"] - h["start_s"], 1)}
@@ -59,7 +61,8 @@ def write_moments(song: dict, hooks: list[dict], formats: list[str]) -> dict[tup
 
 
 FORMAT_RO = {"pov_text": "POV-ul", "lyric_slideshow": "slideshow-ul cu text", "fan_edit": "fan edit-ul",
-             "song_when": "formatul „Piesa asta când…”"}
+             "song_when": "formatul „Piesa asta când…”",
+             "festival": "stilul festival"}
 
 
 def write_batch2(song: dict, ranked: list[dict], fmt: str, hooks: list[dict]) -> tuple[str, list[str]]:
