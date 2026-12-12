@@ -9,9 +9,16 @@ Un singur endpoint de citire pentru perete + vot: `GET /api/state` (polling 1s).
 - phase: "idle" | "rendering" | "voting" | "learning" | "batch2"
 
 ## Scriere
-- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2.
+- `POST /api/vote` {clip_id, voter_id} -> {ok}. voter_id = uuid din localStorage, 1 vot/clip/voter. 409 dacă phase nu e voting/batch2, 429 la >10 voturi/10s de la același voter_id, 404 clip necunoscut.
+- `/api/start` și `/api/phase` cer header `x-admin-token` (altfel 401); se apelează din `ops/admin.sh`, nu din UI.
 - `POST /api/start` {song_id, fresh?} (Andrei, intern) pornește pipeline-ul; fără fresh și cu clipuri gata => le refolosește (vot nou, instant).
 - `POST /api/phase` {phase} (Andrei, intern) schimbă faza. "learning" închide votul, scrie learning-ul + 3 clipuri batch 2, apoi trece singur în "batch2". După /api/start + randare, faza trece singură în "voting".
+
+## Date curente
+- song_id: `aici`, `my_favourite_man`, `sub_pielea_mea` (toate pre-randate).
+- batch 1 = 3 hook-uri × 2 formate (pov_text, lyric_slideshow) = 6 clipuri; cu BATCH1_FORMATS pot fi 12 (toate 4 formatele).
+- batch 2 = 3 clipuri, un hook fiecare, toate în formatul câștigător. learnings[0] = batch 1, text_ro e generat cu AI.
+- Clipurile au deja textul și eticheta „Text generat cu AI” arse în video (1080x1920, ~10.7s, cu sunet).
 
 ## Reguli
 - UI nu așteaptă: clip.status != "ready" => placeholder. video_url = cale relativă servită de worker (poate avea ?v=..., folosește-o exact cum vine).
