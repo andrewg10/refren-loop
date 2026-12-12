@@ -219,6 +219,41 @@ def render_clip(clip: dict):
     tmp.replace(out)
 
 
+def trim_segs(segs: list, in_s: float, out_s: float) -> list[list[float]]:
+    """Keep only [in_s, out_s] of a clip made of source segments (times are offsets inside the clip)."""
+    out, t = [], 0.0
+    for s, e in segs:
+        a, b = max(in_s, t), min(out_s, t + (e - s))
+        if b - a > 0.05:
+            out.append([round(s + a - t, 2), round(s + b - t, 2)])
+        t += e - s
+    return out
+
+
+def render_edit(clip: dict, text: str, in_s: float, out_s: float) -> Path:
+    """Editor (/editor): one ready clip re-cut to [in_s, out_s] with a new caption, into <id>.edit.mp4.
+    The voted file <id>.mp4 and the DB row are never touched, so an edit can't change what the room is voting on."""
+    start, dur = round(clip["start_s"] + in_s, 2), round(out_s - in_s, 2)
+    still, fan, fest = clip["format"] == "lyric_slideshow", clip["format"] in ("fan_edit", "festival"), clip["format"] == "festival"
+    if fan:
+        segs = beat_cuts(clip["audio_path"], start, dur, clip["song_shots"] or [], min_len=0.45 if fest else 0.7)
+    else:
+        segs = trim_segs(clip["shots"] or [[clip["start_s"], clip["end_s"]]], in_s, out_s)
+    CLIPS.mkdir(parents=True, exist_ok=True)
+    out = CLIPS / f"{clip['id']}.edit.mp4"
+    tmp = out.with_suffix(f".{os.getpid()}.part.mp4")
+    with tempfile.TemporaryDirectory() as td:
+        png = Path(td) / "o.png"
+        pov = clip["format"] in ("festival", "pov_text", "fan_edit")  # an edit always burns its caption in
+        if pov:
+            pov_png(text, png, tag=(clip["title"], clip["artist"]) if fest else None)
+        else:
+            overlay_png(text, center=still, path=png, boxed=clip["format"] == "song_when")
+        subprocess.run(ffmpeg_cmd(clip["video_path"], clip["audio_path"], png, segs, start, dur, still, tmp, punch=fan, pov=pov), check=True)
+    tmp.replace(out)
+    return out
+
+
 def render_queued(song_id: str | None = None):
     with db.pool.connection() as c:
         rows = c.execute(

@@ -54,6 +54,12 @@ class Phase(BaseModel):
     phase: str
 
 
+class ClipEdit(BaseModel):
+    moment_ro: str = Field(min_length=1, max_length=140)
+    in_s: float = Field(ge=0)
+    out_s: float = Field(gt=0)
+
+
 # Rate limit per voter_id (NOT per IP: the whole room shares the venue's public IP).
 # shortcut: in-memory, single process, keys never pruned; fine for one night, upgrade if we ever scale out.
 _hits: dict[str, deque] = defaultdict(deque)
@@ -130,6 +136,30 @@ def settings(body: Settings, bg: BackgroundTasks):
             pipeline.RUNNING.release()
     bg.add_task(job)
     return {"ok": True}
+
+
+@app.post("/api/clips/{clip_id}/edit", dependencies=[Depends(require_admin)])
+def edit_clip(clip_id: str, body: ClipEdit):
+    """Editor: re-cut one ready clip (trim + new caption) into its own file. ~10 s, answers when the file is ready.
+    Does not change the clip the room votes on (state, votes and <id>.mp4 stay as they are)."""
+    with db.pool.connection() as c:
+        clip = c.execute(
+            """select c.id, c.format, c.shots, h.start_s, h.end_s, s.audio_path, s.video_path, s.shots as song_shots, s.title, s.artist
+               from clips c join hooks h on h.id=c.hook_id join songs s on s.id=h.song_id
+               where c.id=%s and c.status='ready'""", (clip_id,)).fetchone()
+    if not clip:
+        raise HTTPException(404, "clip necunoscut sau nerandat")
+    if body.out_s - body.in_s < 0.5 or body.out_s > clip["end_s"] - clip["start_s"] + 0.05:
+        raise HTTPException(422, "intrare/ieșire în afara clipului (minim 0,5 s)")
+    if not pipeline.RUNNING.acquire(blocking=False):  # one ffmpeg at a time: don't slow a batch that is rendering
+        raise HTTPException(409, "pipeline deja pornit")
+    try:
+        out = render.render_edit(clip, body.moment_ro.strip(), body.in_s, body.out_s)
+    except Exception:
+        raise HTTPException(500, "randarea a eșuat")
+    finally:
+        pipeline.RUNNING.release()
+    return {"ok": True, "video_url": f"/media/clips/{out.name}?v={int(time.time())}"}
 
 
 @app.post("/api/phase", dependencies=[Depends(require_admin)])
