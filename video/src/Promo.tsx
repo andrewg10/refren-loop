@@ -14,7 +14,10 @@ const ease = Easing.inOut(Easing.cubic);
 const ip = (f: number, a: number[], b: number[]) => interpolate(f, a, b, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 const col = C.colors;
 const sc = C.scenes;
-const useU = () => { const { width: W, height: H } = useVideoConfig(); return { W, H, u: Math.min(W, H) / 1080 }; };
+const useReal = () => { const { width: W, height: H } = useVideoConfig(); return { W, H, u: Math.min(W, H) / 1080 }; };
+// shortcut: landscape shows the 9:16 layout as a centred column over a full-width background; give scenes their own wide layout if 16:9 becomes the main format
+const LAND = C.size === "landscape";
+const useU = () => { const r = useReal(); return LAND ? { W: 1080, H: 1920, u: 1 } : r; };
 
 // ─── scene wrapper: 15-frame ease-in-out transitions, crossing on the cut ────
 const Scene: React.FC<{ range: number[]; style?: TransitionStyle; children: React.ReactNode }> = ({ range, style = C.transition, children }) => {
@@ -29,7 +32,7 @@ const Scene: React.FC<{ range: number[]; style?: TransitionStyle; children: Reac
 // ─── background: gradient, drifting grid + particles, accent glow, vignette ──
 const Background: React.FC = () => {
   const f = useCurrentFrame();
-  const { W, H, u } = useU();
+  const { W, H, u } = useReal();
   const g = 96 * u;
   return (
     <AbsoluteFill style={{ background: `radial-gradient(120% 80% at 50% 35%, #15151a 0%, ${col.bg} 70%)` }}>
@@ -70,7 +73,7 @@ const Chrome: React.FC = () => {
   const label: React.CSSProperties = { fontFamily: body, fontWeight: 600, fontSize: 24 * u, letterSpacing: "0.14em", color: col.dim };
   return (
     <>
-      <div style={{ position: "absolute", inset: `0 0 ${H - 260 * u}px 0`, background: "linear-gradient(rgba(0,0,0,.8), transparent)", opacity: top }} />
+      {!LAND && <div style={{ position: "absolute", inset: `0 0 ${H - 260 * u}px 0`, background: "linear-gradient(rgba(0,0,0,.8), transparent)", opacity: top }} />}
       <div style={{ position: "absolute", left: 64 * u, right: 64 * u, top: 76 * u, display: "flex", justifyContent: "space-between", alignItems: "center", opacity: top * ip(f, [0, 12], [0, 1]) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 * u, fontFamily: display, fontWeight: 700, fontSize: 34 * u, letterSpacing: "-0.03em", color: col.ink }}><Mark size={40 * u} />{C.brand.name}</div>
         <div style={label}><span style={{ color: col.ink }}>{String(n).padStart(2, "0")}</span> / {String(order.length).padStart(2, "0")}</div>
@@ -434,9 +437,17 @@ const Sweep: React.FC<{ at: number }> = ({ at }) => {
   return <div style={{ position: "absolute", top: "-10%", height: "120%", width: W * 0.5, left: ip(f, [0, 18], [-W * 0.6, W * 1.1]), transform: "skewX(-16deg)", background: "linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent)" }} />;
 };
 
+const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { W, H } = useReal();
+  if (!LAND) return <>{children}</>;
+  const k = H / 1920;
+  return <div style={{ position: "absolute", left: (W - 1080 * k) / 2, top: 0, width: 1080, height: 1920, transform: `scale(${k})`, transformOrigin: "top left" }}>{children}</div>;
+};
+
 export const Promo: React.FC = () => (
   <AbsoluteFill style={{ background: col.bg }}>
     <Background />
+    <Stage>
     <Scene range={sc.hook}><Hook /></Scene>
     <PhoneStage />
     <Scene range={sc.feature2}><Loop /></Scene>
@@ -445,6 +456,7 @@ export const Promo: React.FC = () => (
     <LowerThirds />
     <Chrome />
     <Sweep at={sc.end[0]} />
+    </Stage>
     {C.audio.music && <Audio src={staticFile(C.audio.music)} trimBefore={S(C.audio.musicStartSec)}
       volume={(f) => C.audio.musicVolume * ip(f, [0, 12], [0, 1]) * ip(f, [S(sc.end[1]) - 45, S(sc.end[1]) - 1], [1, 0])} />}
     {C.sfx.map((x, i) => <Sequence key={i} from={S(x.t)}><Audio src={staticFile(x.file)} volume={x.volume} /></Sequence>)}
