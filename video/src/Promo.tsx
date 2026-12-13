@@ -151,11 +151,11 @@ const Hook: React.FC = () => {
         <div key={line} style={{ display: "flex", gap: size * 0.22, overflow: "hidden", padding: `${size * 0.06}px ${size * 0.1}px ${size * 0.1}px`, margin: `0 -${size * 0.1}px -${size * 0.1}px` }}>
           {line.split(" ").map((w) => {
             const at = 6 + n++ * 7;
-            const s = spring({ frame: f - at, fps: FPS, config: { damping: 14, stiffness: 170 } });
+            const s = spring({ frame: f - at, fps: FPS, config: { damping: 22, stiffness: 110 } }); // soft, no overshoot
             const hi = w === C.hook.highlight;
             const sweep = hi ? ip(f, [at + 12, at + 26], [0, 1]) : 0;
             return (
-              <span key={w + at} style={{ position: "relative", display: "inline-block", transform: `translateY(${(1 - s) * size * 1.2}px)` }}>
+              <span key={w + at} style={{ position: "relative", display: "inline-block", opacity: Math.min(1, s * 1.4), transform: `translateY(${(1 - s) * size * 0.4}px)` }}>
                 {w}
                 {hi && <span style={{ position: "absolute", inset: `0 -${size * 0.08}px`, padding: `0 ${size * 0.08}px`, background: col.accent, color: col.bg, borderRadius: size * 0.12, clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)` }}>{w}</span>}
               </span>
@@ -363,6 +363,9 @@ const Loop: React.FC = () => {
   );
 };
 
+// optical centring of the digits inside the ring, in em (measured on a rendered frame)
+const NUDGE = [0.0357, -0.0964];
+
 // ─── scene 5: proof ──────────────────────────────────────────────────────────
 const Proof: React.FC = () => {
   const f = useCurrentFrame() - S(sc.proof[0]);
@@ -378,7 +381,7 @@ const Proof: React.FC = () => {
           <circle cx={R + sw / 2} cy={R + sw / 2} r={R} fill="none" stroke={col.line} strokeWidth={sw} />
           <circle cx={R + sw / 2} cy={R + sw / 2} r={R} fill="none" stroke={col.accent} strokeWidth={sw} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - (p * C.proof.ring) / 100)} />
         </svg>
-        <div style={{ fontFamily: display, fontWeight: 800, fontSize: size, letterSpacing: "-0.05em", color: col.ink }}><Rolling value={C.proof.value} size={size} progress={p} /></div>
+        <div style={{ fontFamily: display, fontWeight: 800, fontSize: size, letterSpacing: 0, color: col.ink, transform: `translate(${NUDGE[0] * size}px, ${NUDGE[1] * size}px)` }}><Rolling value={C.proof.value} size={size} progress={p} /></div>
       </div>
       <div style={{ textAlign: "center" }}>
         <div style={{ fontFamily: display, fontWeight: 700, fontSize: 72 * u, letterSpacing: "-0.035em", color: col.ink }}>{C.proof.label}</div>
