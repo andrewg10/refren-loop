@@ -44,8 +44,41 @@ const Background: React.FC = () => {
         const y = (((random(`py${i}`) * H - f * sp) % H) + H) % H;
         return <div key={i} style={{ position: "absolute", left: x + Math.sin(f / 60 + i) * 10, top: y, width: r, height: r, borderRadius: r, background: i % 5 === 0 ? col.accent : col.ink, opacity: 0.12 + sp * 0.4 }} />;
       })}
+      {/* big slow geometry: concentric rings + a dashed orbit */}
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }} fill="none">
+        {[520, 760, 1000].map((r, i) => <circle key={r} cx={W * 0.82} cy={H * 0.16} r={r * u} stroke={col.ink} strokeOpacity={0.05 - i * 0.012} strokeWidth={1.5} />)}
+        <circle cx={W * 0.82} cy={H * 0.16} r={640 * u} stroke={col.accent} strokeOpacity={0.28} strokeWidth={2} strokeDasharray={`${6 * u} ${26 * u}`} transform={`rotate(${f * 0.06} ${W * 0.82} ${H * 0.16})`} />
+        <circle cx={W * 0.1} cy={H * 0.92} r={420 * u} stroke={col.ink} strokeOpacity={0.05} strokeWidth={1.5} />
+      </svg>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%)" }} />
     </AbsoluteFill>
+  );
+};
+
+// provisional brand mark (a loop with a playhead dot); config.brand.logo replaces it
+const Mark: React.FC<{ size: number }> = ({ size }) => C.brand.logo
+  ? <Img src={staticFile(C.brand.logo)} style={{ height: size }} />
+  : <svg viewBox="0 0 24 24" width={size} height={size} fill="none"><circle cx={12} cy={12} r={8.5} stroke={col.accent} strokeWidth={3} strokeLinecap="round" strokeDasharray="42 12" transform="rotate(-50 12 12)" /><circle cx={12} cy={12} r={3} fill={col.ink} /></svg>;
+
+// editorial frame: wordmark, scene counter, progress line
+const Chrome: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u } = useU();
+  const order = Object.values(sc);
+  const n = order.findIndex((r) => f < S(r[1])) + 1 || order.length;
+  const top = 1 - ip(f, [S(sc.end[0]) - 10, S(sc.end[0]) + 5], [0, 1]); // the end card carries the logo itself
+  const label: React.CSSProperties = { fontFamily: body, fontWeight: 600, fontSize: 24 * u, letterSpacing: "0.14em", color: col.dim };
+  return (
+    <>
+      <div style={{ position: "absolute", inset: `0 0 ${H - 260 * u}px 0`, background: "linear-gradient(rgba(0,0,0,.8), transparent)", opacity: top }} />
+      <div style={{ position: "absolute", left: 64 * u, right: 64 * u, top: 76 * u, display: "flex", justifyContent: "space-between", alignItems: "center", opacity: top * ip(f, [0, 12], [0, 1]) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 * u, fontFamily: display, fontWeight: 700, fontSize: 34 * u, letterSpacing: "-0.03em", color: col.ink }}><Mark size={40 * u} />{C.brand.name}</div>
+        <div style={label}><span style={{ color: col.ink }}>{String(n).padStart(2, "0")}</span> / {String(order.length).padStart(2, "0")}</div>
+      </div>
+      <div style={{ position: "absolute", left: 64 * u, right: 64 * u, top: H - 96 * u, height: 3 * u, borderRadius: 9, background: col.line }}>
+        <div style={{ width: `${(f / S(sc.end[1])) * 100}%`, height: "100%", borderRadius: 9, background: col.accent }} />
+      </div>
+    </>
   );
 };
 
@@ -106,19 +139,23 @@ const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const { W, u } = useU();
   const longest = Math.max(...C.hook.lines.map((l) => l.length));
-  const size = Math.min(170 * u, (W * 0.86) / (longest * 0.47));
+  const size = Math.min(190 * u, (W - 128 * u) / (longest * 0.445));
   let n = 0;
+  const lab = ip(f, [2, 14], [0, 1]), sub = ip(f, [58, 74], [0, 1]);
   return (
-    <AbsoluteFill style={{ justifyContent: "center", paddingLeft: W * 0.07, fontFamily: display, fontWeight: 500, fontSize: size, letterSpacing: "-0.04em", lineHeight: 1.06, color: col.ink }}>
+    <AbsoluteFill style={{ justifyContent: "center", padding: `0 ${64 * u}px`, fontFamily: display, fontWeight: 500, fontSize: size, letterSpacing: "-0.045em", lineHeight: 1.04, color: col.ink }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 * u, marginBottom: 44 * u, fontFamily: body, fontWeight: 600, fontSize: 26 * u, letterSpacing: "0.14em", lineHeight: 1, color: col.dim, opacity: lab, transform: `translateX(${(lab - 1) * 30 * u}px)` }}>
+        <span style={{ width: 14 * u, height: 14 * u, borderRadius: 3 * u, background: col.accent }} />{C.hook.label}
+      </div>
       {C.hook.lines.map((line) => (
-        <div key={line} style={{ display: "flex", gap: size * 0.24 }}>
+        <div key={line} style={{ display: "flex", gap: size * 0.22, overflow: "hidden", padding: `${size * 0.06}px ${size * 0.1}px ${size * 0.1}px`, margin: `0 -${size * 0.1}px -${size * 0.1}px` }}>
           {line.split(" ").map((w) => {
             const at = 6 + n++ * 7;
             const s = spring({ frame: f - at, fps: FPS, config: { damping: 14, stiffness: 170 } });
             const hi = w === C.hook.highlight;
             const sweep = hi ? ip(f, [at + 12, at + 26], [0, 1]) : 0;
             return (
-              <span key={w + at} style={{ position: "relative", display: "inline-block", opacity: Math.min(1, s * 1.6), transform: `translateY(${(1 - s) * size * 0.45}px)` }}>
+              <span key={w + at} style={{ position: "relative", display: "inline-block", transform: `translateY(${(1 - s) * size * 1.2}px)` }}>
                 {w}
                 {hi && <span style={{ position: "absolute", inset: `0 -${size * 0.08}px`, padding: `0 ${size * 0.08}px`, background: col.accent, color: col.bg, borderRadius: size * 0.12, clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)` }}>{w}</span>}
               </span>
@@ -126,6 +163,7 @@ const Hook: React.FC = () => {
           })}
         </div>
       ))}
+      <div style={{ marginTop: 56 * u, paddingTop: 36 * u, borderTop: `1.5px solid ${col.line}`, maxWidth: 820 * u, fontFamily: body, fontWeight: 500, fontSize: 36 * u, letterSpacing: "-0.01em", lineHeight: 1.35, color: col.dim, opacity: sub, transform: `translateY(${(1 - sub) * 24 * u}px)`, clipPath: `inset(0 ${(1 - sub) * 100}% 0 0)` }}>{C.hook.sub}</div>
     </AbsoluteFill>
   );
 };
@@ -142,7 +180,12 @@ const Ico: React.FC<{ d: string; s: number }> = ({ d, s }) => <svg viewBox="0 0 
 const Phone: React.FC<{ w: number; shine: number; tap: number }> = ({ w, shine, tap }) => {
   const q = w / 100, h = w * 2.05;
   return (
-    <div style={{ position: "relative", width: w, height: h, background: "#000", border: `${1.4 * q}px solid #1a1a1a`, borderRadius: 9 * q, overflow: "hidden", boxShadow: `0 0 0 1.5px ${col.line}, inset 0 1px 0 rgba(255,255,255,.25), 0 ${14 * q}px ${28 * q}px -${8 * q}px rgba(0,0,0,.9), 0 0 ${40 * q}px -${12 * q}px ${col.accent}66` }}>
+    <div style={{ position: "relative", width: w, height: h, padding: 1.7 * q, boxSizing: "border-box", borderRadius: 10.5 * q, background: "linear-gradient(140deg, #5a5a62 0%, #17171a 22%, #0a0a0c 60%, #3a3a40 100%)", boxShadow: `inset 0 0 0 1px rgba(255,255,255,.22), 0 ${16 * q}px ${30 * q}px -${8 * q}px rgba(0,0,0,.95), 0 0 ${46 * q}px -${12 * q}px ${col.accent}77` }}>
+    {/* side buttons */}
+    <div style={{ position: "absolute", right: -0.7 * q, top: "24%", width: 0.9 * q, height: "9%", borderRadius: q, background: "#2c2c31" }} />
+    <div style={{ position: "absolute", left: -0.7 * q, top: "18%", width: 0.9 * q, height: "5%", borderRadius: q, background: "#2c2c31" }} />
+    <div style={{ position: "absolute", left: -0.7 * q, top: "26%", width: 0.9 * q, height: "5%", borderRadius: q, background: "#2c2c31" }} />
+    <div style={{ position: "relative", width: "100%", height: "100%", background: "#000", borderRadius: 9 * q, overflow: "hidden" }}>
       <OffthreadVideo muted src={staticFile(C.ui.reel)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
       <div style={{ position: "absolute", inset: "0 0 75% 0", background: "linear-gradient(rgba(0,0,0,.75), transparent)" }} />
       <div style={{ position: "absolute", inset: "60% 0 0 0", background: "linear-gradient(transparent, rgba(0,0,0,.85))" }} />
@@ -164,7 +207,10 @@ const Phone: React.FC<{ w: number; shine: number; tap: number }> = ({ w, shine, 
         </div>
         <Ico d={PATH.chat} s={7.5 * q} /><Ico d={PATH.save} s={7.5 * q} /><Ico d={PATH.share} s={7.5 * q} />
       </div>
+      {/* static glass glare + the moving shine pass */}
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(125deg, rgba(255,255,255,.10) 0%, transparent 28%)" }} />
       {shine > 0 && shine < 1 && <div style={{ position: "absolute", top: "-20%", height: "140%", width: "45%", left: `${-50 + shine * 160}%`, transform: "skewX(-18deg)", background: "linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent)" }} />}
+    </div>
     </div>
   );
 };
@@ -191,13 +237,14 @@ const PhoneStage: React.FC = () => {
   const tap = last === undefined ? 0 : Math.min(1, (f - last) / 14);
   const votes = C.ui.votesStart + taps.filter((x) => x <= f).length;
   const floats = [
-    { x: -0.84, y: -0.56, d: 0.6, at: 4.3 }, { x: 0.3, y: -0.3, d: 1.1, at: 4.6 },
-    { x: -0.8, y: 0.2, d: 0.9, at: 4.9 }, { x: 0.22, y: 0.42, d: 0.75, at: 5.2 },
+    { x: -0.6, y: -0.56, d: 0.65, at: 4.3 }, { x: 0.3, y: -0.3, d: 1.1, at: 4.6 },
+    { x: -0.62, y: 0.2, d: 0.9, at: 4.9 },
   ];
   return (
     <AbsoluteFill style={{ opacity: en * (1 - ex) }}>
       <AbsoluteFill style={{ transformOrigin: `${fx}px ${fy}px`, transform: `translate(${(W / 2 - fx) * zoom}px, ${(H * 0.5 - fy) * zoom}px) scale(${scale})` }}>
         <div style={{ position: "absolute", left: W / 2 - w / 2, top: cy - h / 2 - 8 * q, perspective: 1800 * u }}>
+          <div style={{ position: "absolute", left: "-20%", width: "140%", top: h + 26 * q, height: 16 * q, background: "radial-gradient(ellipse, rgba(0,0,0,.9) 0%, transparent 70%)", opacity: en }} />
           <div style={{ transform: `translateY(${(1 - en) * 160 * u}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`, transformStyle: "preserve-3d" }}>
             <Phone w={w} shine={shine} tap={tap} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 3 * q, marginTop: 5 * q, fontFamily: body, fontSize: 4.6 * q }}>
@@ -212,12 +259,17 @@ const PhoneStage: React.FC = () => {
           if (f < S(p.at)) return null;
           return (
             <div key={i} style={{
-              position: "absolute", left: W / 2 + p.x * w - 16 * q, top: cy + p.y * h, padding: `${3 * q}px ${6 * q}px`, ...glass(u),
-              fontFamily: body, fontWeight: 600, fontSize: 5.6 * q, color: col.ink, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 2.4 * q,
+              position: "absolute", left: W / 2 + p.x * w - 16 * q, top: cy + p.y * h, padding: `${2.6 * q}px ${5 * q}px ${2.6 * q}px ${2.6 * q}px`, ...glass(u), borderRadius: 5 * q,
+              fontFamily: body, fontWeight: 600, fontSize: 5.2 * q, color: col.ink, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 2.6 * q,
               opacity: s * (1 - zoom) * (p.d < 0.7 ? 0.7 : 1), filter: p.d < 0.7 ? `blur(${1.5 * u}px)` : undefined,
               transform: `translate(${-rotY * p.d * 2.6 * u + Math.sin(f / 40 + i * 2) * 10 * u * p.d}px, ${Math.cos(f / 50 + i) * 14 * u * p.d + (1 - s) * 40 * u}px) scale(${p.d * (0.9 + 0.1 * s)})`,
             }}>
-              <span style={{ width: 2.6 * q, height: 2.6 * q, borderRadius: 99, background: col.accent }} />{C.floats[i]}
+              <span style={{ width: 11 * q, height: 11 * q, borderRadius: 3.2 * q, background: `${col.accent}26`, border: `1px solid ${col.accent}66`, display: "grid", placeItems: "center" }}>
+                <svg viewBox="0 0 24 24" width={6 * q} height={6 * q} fill="none" stroke={col.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[C.floats[i].icon]} /></svg>
+              </span>
+              <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
+                <span style={{ fontSize: 3.1 * q, letterSpacing: "0.14em", color: col.dim }}>{C.floats[i].k}</span>{C.floats[i].v}
+              </span>
             </div>
           );
         })}
@@ -258,8 +310,8 @@ const Rolling: React.FC<{ value: number; size: number; progress?: number }> = ({
 const Loop: React.FC = () => {
   const f = useCurrentFrame() - S(sc.feature2[0]);
   const { W, H, u } = useU();
-  const cw = Math.min(W * 0.27, H * 0.19), ch = cw * 1.78;
-  const top = H * 0.14, lessonY = top + ch + 250 * u, batchY = lessonY + 330 * u;
+  const cw = Math.min(W * 0.3, H * 0.2), ch = cw * 1.78;
+  const top = H * 0.17, lessonY = top + ch + 250 * u, batchY = lessonY + 330 * u;
   const lay = [{ x: -1.08, z: -220, ry: 20 }, { x: 0, z: 0, ry: 0 }, { x: 1.08, z: -220, ry: -20 }];
   const path1 = ip(f, [S(2), S(2.6)], [0, 1]), lesson = ip(f, [S(2.5), S(2.5) + 14], [0, 1]);
   const path2 = ip(f, [S(3.8), S(4.3)], [0, 1]), batch = ip(f, [S(4.2), S(4.2) + 14], [0, 1]);
@@ -267,6 +319,7 @@ const Loop: React.FC = () => {
   const dotted = (y0: number, y1: number, p: number) => (
     <svg style={{ position: "absolute", left: leadX - 10, top: y0, width: 20, height: y1 - y0, clipPath: `inset(0 0 ${(1 - p) * 100}% 0)` }}>
       <line x1={10} y1={4} x2={10} y2={y1 - y0 - 4} stroke={col.accent} strokeWidth={4 * u} strokeLinecap="round" strokeDasharray={`0.1 ${14 * u}`} />
+      {p > 0 && p < 1 && <circle cx={10} cy={4 + (y1 - y0 - 8) * p} r={8 * u} fill={col.ink} />}
     </svg>
   );
   return (
@@ -278,6 +331,7 @@ const Loop: React.FC = () => {
           const L = lay[i];
           return (
             <div key={i} style={{ position: "absolute", left: W / 2 - cw / 2 + L.x * cw, width: cw, opacity: Math.min(1, s * 1.5), transform: `translateY(${(1 - s) * 140 * u}px) translateZ(${L.z * K * u}px) rotateY(${L.ry * K + Math.sin(f / 70) * 3}deg) rotateX(${(1 - s) * 25}deg)` }}>
+              {c.lead && <div style={{ position: "absolute", top: -22 * u, left: "50%", transform: `translateX(-50%) scale(${ip(f, [S(1.6), S(1.6) + 10], [0, 1])})`, zIndex: 2, padding: `${8 * u}px ${22 * u}px`, borderRadius: 99, background: col.accent, color: col.bg, fontFamily: body, fontWeight: 600, fontSize: 22 * u, letterSpacing: "0.14em" }}>{C.leadBadge}</div>}
               <div style={{ height: ch, borderRadius: cw * 0.11, overflow: "hidden", position: "relative", border: `${5 * u}px solid #1a1a1a`, boxShadow: c.lead ? `0 0 0 ${3 * u}px ${col.accent}, 0 0 ${60 * u}px -${10 * u}px ${col.accent}` : `0 0 0 1.5px ${col.line}, inset 0 1px 0 rgba(255,255,255,.2)` }}>
                 <Img src={staticFile(c.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 <div style={{ position: "absolute", inset: "55% 0 0 0", background: "linear-gradient(transparent, rgba(0,0,0,.85))" }} />
@@ -296,7 +350,9 @@ const Loop: React.FC = () => {
       </div>
       {dotted(top + ch + 150 * u, lessonY - 10 * u, path1)}
       <div style={{ position: "absolute", left: W * 0.08, width: W * 0.84, top: lessonY, padding: `${30 * u}px ${36 * u}px`, ...glass(u), borderRadius: 28 * u, borderLeft: `${6 * u}px solid ${col.accent}`, opacity: lesson, transform: `translateY(${(1 - lesson) * 40 * u}px) scale(${0.96 + 0.04 * lesson})` }}>
-        <div style={{ fontFamily: body, fontWeight: 600, fontSize: 24 * u, letterSpacing: "0.1em", color: col.dim }}>{C.ui.lessonLabel}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 * u, fontFamily: body, fontWeight: 600, fontSize: 24 * u, letterSpacing: "0.12em", color: col.accent }}>
+          <svg viewBox="0 0 24 24" width={30 * u} height={30 * u} fill="none" stroke={col.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={ICONS.loop} /></svg>{C.ui.lessonLabel}
+        </div>
         <div style={{ fontFamily: display, fontWeight: 700, fontSize: 44 * u, letterSpacing: "-0.03em", lineHeight: 1.15, color: col.ink, marginTop: 12 * u }}>{C.ui.lesson}</div>
       </div>
       {dotted(lessonY + 235 * u, batchY - 10 * u, path2)}
@@ -312,12 +368,13 @@ const Proof: React.FC = () => {
   const f = useCurrentFrame() - S(sc.proof[0]);
   const { u } = useU();
   const p = ip(f, [8, 60], [0, 1]);
-  const R = 310 * u, sw = 14 * u, c = 2 * Math.PI * R, size = 330 * u;
+  const R = 290 * u, sw = 12 * u, c = 2 * Math.PI * R, size = 280 * u;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 36 * u }}>
       <div style={{ fontFamily: body, fontWeight: 600, fontSize: 28 * u, letterSpacing: "0.14em", color: col.dim }}>{C.proof.top}</div>
       <div style={{ position: "relative", width: 2 * R + sw, height: 2 * R + sw, display: "grid", placeItems: "center" }}>
         <svg width={2 * R + sw} height={2 * R + sw} style={{ position: "absolute", transform: "rotate(-90deg)" }}>
+          {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * 2 * Math.PI, c0 = R + sw / 2, r0 = R - 34 * u, r1 = R - (i % 5 ? 46 : 58) * u; return <line key={i} x1={c0 + r0 * Math.cos(a)} y1={c0 + r0 * Math.sin(a)} x2={c0 + r1 * Math.cos(a)} y2={c0 + r1 * Math.sin(a)} stroke={i / 60 <= p ? col.accent : col.ink} strokeOpacity={i / 60 <= p ? 0.9 : 0.18} strokeWidth={2.5 * u} strokeLinecap="round" />; })}
           <circle cx={R + sw / 2} cy={R + sw / 2} r={R} fill="none" stroke={col.line} strokeWidth={sw} />
           <circle cx={R + sw / 2} cy={R + sw / 2} r={R} fill="none" stroke={col.accent} strokeWidth={sw} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - (p * C.proof.ring) / 100)} />
         </svg>
@@ -326,6 +383,17 @@ const Proof: React.FC = () => {
       <div style={{ textAlign: "center" }}>
         <div style={{ fontFamily: display, fontWeight: 700, fontSize: 72 * u, letterSpacing: "-0.035em", color: col.ink }}>{C.proof.label}</div>
         <div style={{ fontFamily: body, fontWeight: 500, fontSize: 34 * u, color: col.dim, marginTop: 10 * u }}>{C.proof.sub}</div>
+      </div>
+      <div style={{ display: "flex", marginTop: 20 * u, borderTop: `1.5px solid ${col.line}` }}>
+        {C.proof.stats.map((st, i) => {
+          const a = ip(f, [40 + i * 6, 54 + i * 6], [0, 1]);
+          return (
+            <div key={st.l} style={{ padding: `${26 * u}px ${44 * u}px 0`, borderLeft: i ? `1.5px solid ${col.line}` : undefined, textAlign: "center", opacity: a, transform: `translateY(${(1 - a) * 20 * u}px)` }}>
+              <div style={{ fontFamily: display, fontWeight: 800, fontSize: 64 * u, letterSpacing: "-0.04em", color: col.ink, lineHeight: 1 }}>{st.n}</div>
+              <div style={{ fontFamily: body, fontWeight: 600, fontSize: 22 * u, letterSpacing: "0.14em", textTransform: "uppercase", color: col.dim, marginTop: 8 * u }}>{st.l}</div>
+            </div>
+          );
+        })}
       </div>
     </AbsoluteFill>
   );
@@ -342,12 +410,13 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 30 * u }}>
       <div style={{ position: "absolute", width: 1100 * u, height: 1100 * u, background: `radial-gradient(circle, ${col.accent}55 0%, transparent 60%)`, opacity: glow, transform: `scale(${0.7 + 0.3 * glow})` }} />
+      <div style={{ position: "relative", transform: `scale(${0.6 + 0.4 * s}) rotate(${(1 - s) * -90}deg)`, opacity: Math.min(1, s * 2), marginBottom: 6 * u }}><Mark size={150 * u} /></div>
       <div style={{ position: "relative", transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2) }}>
         {C.brand.logo
-          ? <Img src={staticFile(C.brand.logo)} style={{ height: size * 1.4 }} />
+          ? null
           : <div style={{ fontFamily: display, fontWeight: 800, fontSize: size, letterSpacing: "-0.045em", color: col.ink, whiteSpace: "nowrap" }}>{C.brand.name}</div>}
       </div>
-      <div style={{ fontFamily: display, fontWeight: 500, fontSize: 64 * u, letterSpacing: "-0.03em", color: col.accent, ...line(22) }}>{C.end.cta}</div>
+      <div style={{ fontFamily: display, fontWeight: 700, fontSize: 52 * u, letterSpacing: "-0.03em", color: col.bg, background: col.accent, padding: `${22 * u}px ${52 * u}px`, borderRadius: 99, marginTop: 14 * u, boxShadow: `0 0 ${60 * u}px -${10 * u}px ${col.accent}`, ...line(22) }}>{C.end.cta}</div>
       <div style={{ fontFamily: body, fontWeight: 600, fontSize: 28 * u, letterSpacing: "0.12em", textTransform: "uppercase", color: col.dim, ...line(32) }}>{C.end.meta}</div>
       <div style={{ position: "absolute", bottom: 110 * u, fontFamily: body, fontWeight: 500, fontSize: 26 * u, letterSpacing: "0.1em", color: col.dim, ...line(40) }}>{C.brand.credit}</div>
     </AbsoluteFill>
@@ -371,6 +440,7 @@ export const Promo: React.FC = () => (
     <Scene range={sc.proof} style="slide"><Proof /></Scene>
     <Scene range={[sc.end[0], sc.end[1] + 1]}><EndCard /></Scene>
     <LowerThirds />
+    <Chrome />
     <Sweep at={sc.end[0]} />
     {C.audio.music && <Audio src={staticFile(C.audio.music)} trimBefore={S(C.audio.musicStartSec)}
       volume={(f) => C.audio.musicVolume * ip(f, [0, 12], [0, 1]) * ip(f, [S(sc.end[1]) - 45, S(sc.end[1]) - 1], [1, 0])} />}

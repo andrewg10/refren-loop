@@ -22,7 +22,11 @@ export const config = {
   // With music: the drop lands at 3.0 (reveal) and every later change sits on a beat of the track (143.5 BPM).
   scenes: { hook: [0, 3], reveal: [3, 7.92], feature1: [7.92, 14.1], feature2: [14.1, 19.86], proof: [19.86, 23.97], end: [23.97, 30] },
 
-  hook: { lines: ["O melodie intră.", "Clipurile ies.", "Sala votează."], highlight: "votează." }, // the homepage headline
+  hook: { // the homepage headline + sub line
+    label: "VENTIRA STUDIO · HACKSTAGE 2026",
+    lines: ["O melodie intră.", "Clipurile ies.", "Sala votează."], highlight: "votează.",
+    sub: "AI-ul găsește refrenele, face douăsprezece clipuri și învață din voturile publicului, în direct.",
+  },
 
   // recreated product UI (/vote phone, /wall cards, /results lesson card)
   ui: {
@@ -47,7 +51,13 @@ export const config = {
     batch2: "Batch 2 · 3 clipuri noi",
   },
 
-  floats: ["Hook A · 0:42", "Clip nou gata", "+1 vot", "text generat cu AI"],
+  // floating glass cards around the phone: icon + small label + value
+  floats: [
+    { icon: "wave" as IconName, k: "HOOK A", v: "0:42 – 0:57" },
+    { icon: "bell" as IconName, k: "CLIP NOU", v: "Gata de vot" },
+    { icon: "heart" as IconName, k: "VOT", v: "+1 Aș posta" },
+  ],
+  leadBadge: "LIDER",
 
   // one icon + one label on screen at a time (seconds)
   features: [
@@ -57,7 +67,10 @@ export const config = {
     { icon: "loop" as IconName, label: "Învață din voturi", at: 17.5, until: 19.75 },
   ],
 
-  proof: { value: 12, label: "clipuri verticale", sub: "dintr-un singur videoclip oficial", ring: 100, top: "3 REFRENE GĂSITE" },
+  proof: {
+    value: 12, label: "clipuri verticale", sub: "dintr-un singur videoclip oficial", ring: 100, top: "ÎN MINUTE, NU ÎN ZILE",
+    stats: [{ n: "1", l: "videoclip" }, { n: "3", l: "refrene" }, { n: "5", l: "formate" }],
+  },
 
   end: { cta: "Scanează și votează.", meta: "Hackstage · 13.12.2026" },
 
