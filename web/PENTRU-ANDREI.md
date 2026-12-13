@@ -18,13 +18,13 @@ git checkout mario/pentru-andrei   # după merge în main: git checkout main && 
 curl https://refrenloop.ventirastudio.ro/api/health
 ```
 
-## 3. Web pe portul 3000
-Tunelul trimite tot ce nu e `/api` sau `/media` la `:3000`.
+## 3. Web pe portul 3100
+Tunelul trimite tot ce nu e `/api` sau `/media` la `:3100` (din 12 Dec seara; 3000 era luat de alt proiect).
 ```bash
 cd web
 echo "NEXT_PUBLIC_API_BASE=https://refrenloop.ventirastudio.ro" > .env.local
 npm install
-npm run build && npm run start      # port 3000; ruleaz-o într-un Terminal separat
+npm run build && npx next start -p 3100      # port 3100; ruleaz-o într-un Terminal separat
 ```
 `NEXT_PUBLIC_*` intră în build: dacă schimbi `.env.local`, refaci `npm run build`.
 Fără `.env.local`, web-ul arată datele din `contract/mock.json` (fără video).

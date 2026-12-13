@@ -5,6 +5,7 @@ import { PresentButton } from "./PresentButton";
 const REGIE = [
   { href: "/", label: "Acasă", d: "M4 11l8-7 8 7v9h-5v-6h-6v6H4z" },
   { href: "/live", label: "Dashboard live", d: "M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z" },
+  { href: "/editor", label: "Editor clipuri", d: "M3 6h18M3 12h18M3 18h18M8 4v4M15 10v4M11 16v4" },
   { href: "/raport", label: "Raport", d: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" },
 ];
 const PUBLIC = [

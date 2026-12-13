@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the Cloudflare named tunnel: https://refrenloop.ventirastudio.ro
 #   /api/* and /media/*  -> localhost:8000 (worker)
-#   everything else      -> localhost:3000 (web, Mario)
+#   everything else      -> localhost:3100 (web, Mario)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a

@@ -18,4 +18,6 @@ PySceneDetect + OpenCV (detecție cadre), FFmpeg (randare), Pillow (text overlay
 - Carla's Dreams x INNA x Irina Rimes x The Motans – „Aici” (Global Records, youtube.com/watch?v=5_OntnWzotQ)
 - Irina Rimes – „My Favourite Man” (canalul oficial Irina Rimes, youtube.com/watch?v=WeCckFjG3VU)
 - Carla's Dreams – „Imperfect” (canalul oficial Carla's Dreams, youtube.com/watch?v=K9HO23XjfZc)
+- INNA – „Yalla” (Global Records, youtube.com/watch?v=Yqz_Pks0sE8)
+- Vanotek feat. Eneli – „Back to Me” (Global Records, youtube.com/watch?v=ok4i1aPrecw)
 Descărcate cu yt-dlp. Fișierele stau doar local (worker/media/demo, gitignored).

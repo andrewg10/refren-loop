@@ -1,4 +1,5 @@
 import json, os, subprocess
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
@@ -9,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://refren:refren@localhost:5432/refren")
 VOTE_URL = os.getenv("VOTE_URL", "https://example.invalid/vote")
+# A vote round (phase voting/batch2) closes by itself after this many minutes -> phase idle. 0 = never.
+VOTE_MAX_MIN = float(os.getenv("VOTE_MAX_MIN", "60"))
 DEMO = ROOT / "worker" / "media" / "demo"
 
 pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=8, open=False, kwargs={"row_factory": dict_row})
@@ -16,7 +19,9 @@ pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=8, open=False, kwargs={
 # Metadata for the demo files we have; any other demo/<name>.mp3 gets title=<name>.
 KNOWN = {"aici": ("Aici", "Carla's Dreams x INNA x Irina Rimes x The Motans"),
          "my_favourite_man": ("My Favourite Man", "Irina Rimes"),
-         "imperfect": ("Imperfect", "Carla's Dreams")}
+         "imperfect": ("Imperfect", "Carla's Dreams"),
+         "yalla": ("Yalla", "INNA"),
+         "back_to_me": ("Back to Me", "Vanotek feat. Eneli")}
 
 
 def init():
@@ -46,10 +51,25 @@ def set_phase(phase: str):
         c.execute("update app_state set phase=%s", (phase,))
 
 
+def expire_vote() -> bool:
+    """Close the round if it has been open longer than VOTE_MAX_MIN. Votes stay in the DB (results, learning);
+    the next `start` wipes them as usual. Returns True if it closed something."""
+    if VOTE_MAX_MIN <= 0:
+        return False
+    with pool.connection() as c:
+        row = c.execute("""update app_state set phase='idle'
+                           where phase in ('voting','batch2') and vote_opened_at is not null
+                             and vote_opened_at < now() - make_interval(secs => %s)
+                           returning song_id""", (VOTE_MAX_MIN * 60,)).fetchone()
+    if row:
+        print(f"[vote] {row['song_id']}: open > {VOTE_MAX_MIN:g} min -> closed (phase idle)")
+    return bool(row)
+
+
 def build_state() -> dict:
     """Exactly the shape of contract/mock.json."""
     with pool.connection() as c:
-        st = c.execute("select phase, song_id, run_id, captions from app_state").fetchone()
+        st = c.execute("select phase, song_id, run_id, captions, vote_opened_at from app_state").fetchone()
         song = c.execute("select id,title,artist,duration_s from songs where id=%s", (st["song_id"],)).fetchone()
         hooks = c.execute(
             "select id,song_id,start_s,end_s,score,reason_ro from hooks where song_id=%s order by pos", (st["song_id"],)
@@ -64,5 +84,8 @@ def build_state() -> dict:
         learn = c.execute(
             "select batch, ranked_clip_ids, text_ro from learnings where song_id=%s order by batch", (st["song_id"],)
         ).fetchall()
+    closes = None  # additive field: when the open round auto-closes (ISO, UTC), null if not voting / no limit
+    if st["phase"] in ("voting", "batch2") and st["vote_opened_at"] and VOTE_MAX_MIN > 0:
+        closes = (st["vote_opened_at"] + timedelta(minutes=VOTE_MAX_MIN)).isoformat()
     return {"phase": st["phase"], "run_id": st["run_id"], "captions": st["captions"], "vote_url": VOTE_URL, "song": song, "hooks": hooks, "clips": clips,
-            "learnings": learn}
+            "learnings": learn, "vote_closes_at": closes}

@@ -37,7 +37,7 @@ export function ClipCard({ clip, state, active, feed, onLike }: { clip: Clip; st
       )}
       {/* Gradient doar sus, pentru antet; jos captionul are contur propriu */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-bg/75 to-transparent" />
-      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} beats={clip.beats_s} band="top-[35%] h-[30%] pl-[6%] pr-[20%]" className="text-[clamp(15px,5.6cqw,26px)]" />}
+      {showVideo && !state.captions && clip.format !== "festival" && <KineticCaption text={clip.moment_ro} band="top-[54%] h-[15%] pl-[6%] pr-[20%]" className="text-[clamp(15px,5.6cqw,26px)]" />}
 
       {/* pe telefon real (fără ramă) antetul stă sub bara de progres a paginii */}
       <header className="relative flex items-start gap-2 px-4 max-sm:!pt-[calc(env(safe-area-inset-top)+3.5rem)]" style={{ paddingTop: ph.headerPad }}>
