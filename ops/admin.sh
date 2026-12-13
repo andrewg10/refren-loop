@@ -8,6 +8,7 @@
 #   ./ops/admin.sh close            -> closes the vote now (phase idle), votes kept
 #   (a round also closes by itself after VOTE_MAX_MIN minutes, default 60; set VOTE_MAX_MIN=0 in .env to disable)
 #   ./ops/admin.sh captions off      -> POST /api/settings {captions} (re-renders every clip, ~min)
+# API=https://refrenloop.ventirastudio.ro ./ops/admin.sh ... => operates the Railway deployment (same ADMIN_TOKEN)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
@@ -21,5 +22,5 @@ case "${1:-}" in
   captions) [ "$2" = on ] && v=true || v=false; body="{\"captions\":$v}"; set -- settings ;;  # re-renders all ready clips
   *) echo "usage: $0 start|fresh <song_id> | reset | close | phase <phase> | captions on|off | addformat <song_id> <format>"; exit 1 ;;
 esac
-curl -sS -X POST "http://localhost:8000/api/$1" -H "content-type: application/json" \
+curl -sS -X POST "${API:-http://localhost:8000}/api/$1" -H "content-type: application/json" \
   -H "x-admin-token: $ADMIN_TOKEN" -d "$body"; echo
